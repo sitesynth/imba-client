@@ -36,7 +36,8 @@ data class DesktopUiSettings(
     val language: String = "system",
     val connectionMode: String = "tun",
     val dynamicTheme: Boolean = false,
-    val lightTheme: Boolean = false,
+    // IMBA light (cream) theme by default, same as the Android app
+    val lightTheme: Boolean = true,
     val accentArgb: Int? = null,
     val textArgb: Int? = null,
     val backgroundArgb: Int? = null,
@@ -77,7 +78,7 @@ class DesktopSettingsController {
 
     private val _dynamicTheme = MutableStateFlow(false)
     val dynamicTheme: StateFlow<Boolean> = _dynamicTheme.asStateFlow()
-    private val _lightTheme = MutableStateFlow(false)
+    private val _lightTheme = MutableStateFlow(true)
     val lightTheme: StateFlow<Boolean> = _lightTheme.asStateFlow()
 
     init {
