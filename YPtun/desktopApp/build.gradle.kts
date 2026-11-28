@@ -974,9 +974,6 @@ compose.desktop {
             // C1 only: the window shows up ~25% sooner (about 3.7 s -> 2.8 s measured). The heavy
             // lifting (xray / sing-box / tunnels) is native Go, so the JVM never needs C2's peak speed.
             "-XX:TieredStopAtLevel=1",
-            // Direct3D graphics acceleration on Windows (skips fallback detection)
-            "-Dskiko.renderApi=DIRECT3D",
-            "-Dsun.java2d.d3d=true",
             // issue #54: on a PC where Java Access Bridge was ever switched on (jabswitch, some screen
             // readers write ~/.accessibility.properties with assistive_technologies=...AccessBridge) AWT
             // tries to load that class at the first Swing call. Our trimmed runtime has no jdk.accessibility
@@ -984,6 +981,13 @@ compose.desktop {
             // A non-null (empty) property wins over those files, so nothing is looked up at all.
             "-Djavax.accessibility.assistive_technologies=",
         )
+
+        // Direct3D graphics acceleration on Windows (skips fallback detection). Windows ONLY: skiko throws
+        // "MacOS does not support DirectX rendering API" while creating the window anywhere else, which left
+        // the macOS build with no UI at all (macOS defaults to Metal, Linux to OpenGL).
+        if (currentBuildOs.isWindows) {
+            jvmArgs += listOf("-Dskiko.renderApi=DIRECT3D", "-Dsun.java2d.d3d=true")
+        }
 
         buildTypes.release.proguard {
             isEnabled.set(false)
