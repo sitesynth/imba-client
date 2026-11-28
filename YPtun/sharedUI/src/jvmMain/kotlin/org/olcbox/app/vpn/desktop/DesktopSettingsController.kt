@@ -102,7 +102,9 @@ class DesktopSettingsController {
         // raises a UAC prompt. Tunnel mode is one click away — picking «ТУННЕЛЬ» is what asks for
         // rights — and an already-elevated portable (i.e. the copy that came back through UAC for
         // exactly that reason) keeps whatever mode was saved.
-        val forceProxy = DesktopRuntimeMode.isPortable && !DesktopElevation.isElevated()
+        // macOS has no tunnel mode (system proxy + PAC only), so it always starts, and stays, in proxy mode.
+        val forceProxy = DesktopPaths.os == DesktopOs.MacOS ||
+            (DesktopRuntimeMode.isPortable && !DesktopElevation.isElevated())
         _connectionMode.value = if (forceProxy) {
             AndroidConnectionMode.Proxy
         } else {
