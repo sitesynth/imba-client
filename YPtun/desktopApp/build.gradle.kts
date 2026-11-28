@@ -609,7 +609,8 @@ fun registerYpTunCoreBuildTask(
     taskName: String,
     goos: String,
     goarch: String,
-    outputName: String
+    outputName: String,
+    tags: String = ypTunCoreBuildTags
 ) = tasks.register<Exec>(taskName) {
     val outputFile = generatedNativeResources.map { it.file("native/$outputName") }
 
@@ -636,7 +637,7 @@ fun registerYpTunCoreBuildTask(
                 }
             )
         }
-    inputs.property("tags", ypTunCoreBuildTags)
+    inputs.property("tags", tags)
     inputs.property("singboxVersion", ypTunCoreSingboxVersion)
     outputs.file(outputFile)
     workingDir = coresRepoDir
@@ -649,7 +650,7 @@ fun registerYpTunCoreBuildTask(
         "-buildmode=c-shared",
         "-trimpath",
         "-tags",
-        ypTunCoreBuildTags,
+        tags,
         "-ldflags",
         "-X github.com/sagernet/sing-box/constant.Version=$ypTunCoreSingboxVersion -s -w",
         "-o",
@@ -715,14 +716,13 @@ if (currentBuildOs.isMacOsX) {
         taskName = "buildYpTunCoreMac${hostDesktopArch.replaceFirstChar { it.uppercase() }}",
         goos = "darwin",
         goarch = hostDesktopArch,
-        outputName = "yptuncore-darwin-$hostDesktopArch.dylib"
+        outputName = "yptuncore-darwin-$hostDesktopArch.dylib",
+        // The cronet-go darwin modules ship only a static libcronet.a (no .dylib to bundle), so here cronet
+        // is linked statically through cgo, i.e. without with_purego.
+        tags = ypTunCoreBuildTags.replace(",with_purego", "")
     )
     desktopNativeAssetTasks.add(buildYpTunCoreMac)
     hostDesktopNativeAssetTasks.add(buildYpTunCoreMac)
-
-    val copyCronetMac = registerCronetCopyTask("darwin", hostDesktopArch, "libcronet.dylib")
-    desktopNativeAssetTasks.add(copyCronetMac)
-    hostDesktopNativeAssetTasks.add(copyCronetMac)
 }
 
 // Windows natives are built/downloaded for the HOST arch only: the cores are CGo (a c-shared .dll),
@@ -817,7 +817,6 @@ fun requiredHostNativeResourcePaths(): List<String> = buildList {
             add("native/olcrtc-darwin-$hostDesktopArch")
             add("native/libolcrtc-darwin-$hostDesktopArch.dylib")
             add("native/yptuncore-darwin-$hostDesktopArch.dylib")
-            add("native/libcronet.dylib")
             add("native/openflux-darwin-$hostDesktopArch")
         }
         currentBuildOs.isWindows -> {

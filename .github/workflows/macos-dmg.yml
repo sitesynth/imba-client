@@ -1,7 +1,7 @@
 # macOS .dmg for the desktop client, Apple Silicon (arm64) and Intel (amd64).
 #
 # The Go cores are CGo (a c-shared .dylib), and jpackage emits a launcher for the host architecture
-# only, so each arch is built on its own native runner. macos-14 is Apple Silicon, macos-15-intel is
+# only, so each arch is built on its own native runner. macos-15 is Apple Silicon, macos-15-intel is
 # the last Intel image. The result is NOT signed or notarized (no Apple Developer account is
 # configured): on first launch macOS asks to confirm, open it with right click -> Open.
 #
@@ -45,7 +45,7 @@ jobs:
         include:
           - arch: arm64
             goarch: arm64
-            runner: macos-14
+            runner: macos-15
           - arch: x64
             goarch: amd64
             runner: macos-15-intel
@@ -100,7 +100,7 @@ jobs:
           want="${{ matrix.goarch }}"; [ "$want" = amd64 ] && want=x86_64
           native=YPtun/desktopApp/build/generated/desktopNativeResources/native
           ls -la "$native"
-          for f in "$native"/yptuncore-darwin-${{ matrix.goarch }}.dylib "$native"/olcrtc-darwin-${{ matrix.goarch }} "$native"/libcronet.dylib; do
+          for f in "$native"/yptuncore-darwin-${{ matrix.goarch }}.dylib "$native"/olcrtc-darwin-${{ matrix.goarch }}; do
             [ -f "$f" ] || { echo "missing: $f"; exit 1; }
             info=$(lipo -archs "$f")
             echo "$(basename "$f"): $info"
