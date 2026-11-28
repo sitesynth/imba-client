@@ -26,6 +26,9 @@ internal data class SplashConfig(
     val theme: SplashThemeConfig = SplashThemeConfig(),
     val day: SplashLottieRef = SplashLottieRef("day.json"),
     val night: SplashLottieRef = SplashLottieRef("night.json"),
+    /** Landscape variants for desktop windows (wider than tall); phones keep using [day] / [night]. */
+    @SerialName("day_wide") val dayWide: SplashLottieRef = SplashLottieRef("day_wide.json"),
+    @SerialName("night_wide") val nightWide: SplashLottieRef = SplashLottieRef("night_wide.json"),
 )
 
 @Serializable
@@ -76,10 +79,12 @@ internal object SplashRemote {
             ?: SplashConfig()
 
     /** Lottie text for [file]: the last download, else the bundled day/night copy. */
-    suspend fun lottie(file: String, night: Boolean): String? {
+    suspend fun lottie(file: String, night: Boolean, wide: Boolean = false): String? {
         val name = safeName(file)
         val text = name?.let { SplashDisk.read(it) }?.decodeToString()
         if (text != null && looksLikeLottie(text)) return text
+        // the landscape files are not bundled (they would double the app's resource size on every platform):
+        // before the first download a wide window plays the portrait copy instead
         return bundled(if (night) "night.json" else "day.json")?.decodeToString()
     }
 
@@ -101,7 +106,7 @@ internal object SplashRemote {
                 Fetched.Unchanged -> config()                    // same config: the animations may still have changed
                 Fetched.Failed -> return
             }
-            for (ref in listOf(cfg.day, cfg.night).distinct()) {
+            for (ref in listOf(cfg.day, cfg.night, cfg.dayWide, cfg.nightWide).distinct()) {
                 val name = safeName(ref.lottie) ?: continue
                 val r = fetch(client, name) as? Fetched.Body ?: continue
                 if (looksLikeLottie(r.bytes.decodeToString())) SplashDisk.write(name, r.bytes)

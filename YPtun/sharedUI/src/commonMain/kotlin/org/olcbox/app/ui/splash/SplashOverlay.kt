@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -78,14 +79,16 @@ internal fun SplashOverlay() {
     }
 
     AnimatedVisibility(visible = visible, exit = fadeOut(tween(350))) {
-        Box(
+        BoxWithConstraints(
             Modifier
                 .fillMaxSize()
                 .background(SplashGround)
                 .pointerInput(Unit) { detectTapGestures(onTap = { visible = false }) }
         ) {
+            // desktop windows are wider than tall: they get the landscape animation from the same config
+            val wide = maxWidth > maxHeight * 1.2f
             config?.let { cfg ->
-                SplashPlayer(cfg, signedIn) { openLogin ->
+                SplashPlayer(cfg, signedIn, wide) { openLogin ->
                     if (openLogin) openCabinet()
                     visible = false
                 }
@@ -96,18 +99,24 @@ internal fun SplashOverlay() {
 }
 
 @Composable
-private fun SplashPlayer(cfg: SplashConfig, signedIn: Boolean, onFinish: (openLogin: Boolean) -> Unit) {
+private fun SplashPlayer(cfg: SplashConfig, signedIn: Boolean, wide: Boolean, onFinish: (openLogin: Boolean) -> Unit) {
     val night = remember(cfg) { isNight(cfg.theme) }
-    val file = if (night) cfg.night.lottie else cfg.day.lottie
-    val text by produceState<String?>(null, file, night) { value = SplashRemote.lottie(file, night) }
+    val file = when {
+        wide && night -> cfg.nightWide.lottie
+        wide -> cfg.dayWide.lottie
+        night -> cfg.night.lottie
+        else -> cfg.day.lottie
+    }
+    val text by produceState<String?>(null, file, night, wide) { value = SplashRemote.lottie(file, night, wide) }
     val lottie = text ?: return
 
-    val composition by rememberLottieComposition(night, lottie.length) {
+    val composition by rememberLottieComposition(night, wide, lottie.length) {
         LottieCompositionSpec.JsonString(lottie)
     }
     val (fps, totalFrames) = remember(lottie) { frameInfo(lottie) }
     val progress = remember { Animatable(0f) }
-    val morph = cfg.morph && !signedIn
+    // the landscape scene has no sign-in screen: it only plays the logo part
+    val morph = cfg.morph && !signedIn && !wide
 
     LaunchedEffect(composition) {
         if (composition == null) return@LaunchedEffect
