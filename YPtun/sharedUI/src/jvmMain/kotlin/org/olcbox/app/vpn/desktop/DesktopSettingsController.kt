@@ -18,6 +18,7 @@ import org.olcbox.app.data.model.RoutingProfilesState
 import org.olcbox.app.data.model.RoutingRules
 import org.olcbox.app.data.model.TrafficSettings
 import org.olcbox.app.desktop.DesktopElevation
+import org.olcbox.app.desktop.DesktopOs
 import org.olcbox.app.desktop.DesktopPaths
 import org.olcbox.app.desktop.DesktopRuntimeMode
 import org.olcbox.app.ui.i18n.AppLanguage
