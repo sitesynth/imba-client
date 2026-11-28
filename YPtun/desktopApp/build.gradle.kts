@@ -707,6 +707,24 @@ if (currentBuildOs.isLinux) {
     hostDesktopNativeAssetTasks.add(extractTrustTunnelWizardLinux)
 }
 
+// macOS: the same one-runtime core as a c-shared .dylib (YpTunCore.kt already looks for
+// yptuncore-darwin-<arch>.dylib). Without it every engine falls back to the olcrtc subprocess. Host arch
+// only (CGo): arm64 off a macos-14 runner, amd64 off an Intel one (see .github/workflows/macos-dmg.yml).
+if (currentBuildOs.isMacOsX) {
+    val buildYpTunCoreMac = registerYpTunCoreBuildTask(
+        taskName = "buildYpTunCoreMac${hostDesktopArch.replaceFirstChar { it.uppercase() }}",
+        goos = "darwin",
+        goarch = hostDesktopArch,
+        outputName = "yptuncore-darwin-$hostDesktopArch.dylib"
+    )
+    desktopNativeAssetTasks.add(buildYpTunCoreMac)
+    hostDesktopNativeAssetTasks.add(buildYpTunCoreMac)
+
+    val copyCronetMac = registerCronetCopyTask("darwin", hostDesktopArch, "libcronet.dylib")
+    desktopNativeAssetTasks.add(copyCronetMac)
+    hostDesktopNativeAssetTasks.add(copyCronetMac)
+}
+
 // Windows natives are built/downloaded for the HOST arch only: the cores are CGo (a c-shared .dll),
 // so cross-building them needs a full cross C toolchain. amd64 comes off a normal runner, arm64 off a
 // native windows-11-arm runner (see .github/workflows/windows-desktop.yml).
@@ -798,6 +816,9 @@ fun requiredHostNativeResourcePaths(): List<String> = buildList {
         currentBuildOs.isMacOsX -> {
             add("native/olcrtc-darwin-$hostDesktopArch")
             add("native/libolcrtc-darwin-$hostDesktopArch.dylib")
+            add("native/yptuncore-darwin-$hostDesktopArch.dylib")
+            add("native/libcronet.dylib")
+            add("native/openflux-darwin-$hostDesktopArch")
         }
         currentBuildOs.isWindows -> {
             add("native/olcrtc-windows-$hostDesktopArch.exe")

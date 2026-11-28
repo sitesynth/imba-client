@@ -1,0 +1,124 @@
+# macOS .dmg for the desktop client, Apple Silicon (arm64) and Intel (amd64).
+#
+# The Go cores are CGo (a c-shared .dylib), and jpackage emits a launcher for the host architecture
+# only, so each arch is built on its own native runner. macos-14 is Apple Silicon, macos-15-intel is
+# the last Intel image. The result is NOT signed or notarized (no Apple Developer account is
+# configured): on first launch macOS asks to confirm, open it with right click -> Open.
+#
+# macOS runs in "Proxy" mode (local SOCKS5 + system PAC), see README.
+
+name: macOS dmg desktop
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to stamp (defaults to olcbox.version in gradle.properties)"
+        required: false
+        type: string
+  push:
+    tags:
+      - "v*"
+    branches:
+      - Beta
+    paths:
+      - ".github/workflows/macos-dmg.yml"
+      - "YPtun/desktopApp/**"
+      - "YPtun/sharedUI/src/jvmMain/**"
+      - "YPtun/sharedUI/src/commonMain/**"
+      - "YPtun/gradle.properties"
+      - "cores/**"
+      - "olcrtc/**"
+      - "openflux/**"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.arch }} dmg
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            goarch: arm64
+            runner: macos-14
+          - arch: x64
+            goarch: amd64
+            runner: macos-15-intel
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: cores/go.mod
+          cache: false
+
+      # Gradle configures every project, including the Android modules, so AGP wants a valid SDK
+      # location even though only :desktopApp is built. Nothing is installed.
+      - name: Set up Android SDK (only to satisfy AGP's SDK-location check)
+        uses: android-actions/setup-android@v3
+        with:
+          packages: ""
+
+      - name: Report toolchain
+        run: |
+          java -version
+          go version
+          clang --version | head -1
+          uname -m
+
+      - name: Override version
+        if: inputs.version != ''
+        working-directory: YPtun
+        run: |
+          sed -i '' "s/^olcbox\.version=.*/olcbox.version=${{ inputs.version }}/" gradle.properties
+
+      # --no-daemon, one worker: the Exec tasks that shell out to `go build` must inherit this
+      # environment (same lesson as the Windows build).
+      - name: Build dmg
+        working-directory: YPtun
+        env:
+          CGO_ENABLED: "1"
+        run: ./gradlew --no-daemon --max-workers=1 :desktopApp:packageReleaseDmg --stacktrace
+
+      # Catches a core silently built for the wrong arch, which would only show up at runtime
+      # (a JNA load failure).
+      - name: Verify native architecture
+        run: |
+          want="${{ matrix.goarch }}"; [ "$want" = amd64 ] && want=x86_64
+          native=YPtun/desktopApp/build/generated/desktopNativeResources/native
+          ls -la "$native"
+          for f in "$native"/yptuncore-darwin-${{ matrix.goarch }}.dylib "$native"/olcrtc-darwin-${{ matrix.goarch }} "$native"/libcronet.dylib; do
+            [ -f "$f" ] || { echo "missing: $f"; exit 1; }
+            info=$(lipo -archs "$f")
+            echo "$(basename "$f"): $info"
+            case " $info " in *" $want "*) ;; *) echo "wrong arch in $f (want $want)"; exit 1;; esac
+          done
+
+      - name: Collect dmg
+        run: |
+          mkdir -p release
+          for f in YPtun/desktopApp/build/compose/binaries/main-release/dmg/*.dmg; do
+            base=$(basename "$f" .dmg)
+            cp "$f" "release/${base}-macos-${{ matrix.arch }}.dmg"
+          done
+          ls -la release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yptun-macos-${{ matrix.arch }}
+          path: release/*.dmg
+          if-no-files-found: error
+          retention-days: 30
