@@ -863,7 +863,8 @@ private fun runApp(args: Array<String>) = application {
         )
     }
 
-    val windowState = rememberWindowState(width = 1100.dp, height = 720.dp)
+    // portrait, like the phone app (a user can still widen it: from 700 dp the two-pane layout kicks in)
+    val windowState = rememberWindowState(width = 430.dp, height = 880.dp)
 
     // Ctrl+V (Cmd+V) imports a config link from the clipboard from anywhere in the app — the desktop
     // equivalent of the "Вставить ссылку" button, which was the ONLY way in. Declared before the
@@ -881,7 +882,7 @@ private fun runApp(args: Array<String>) = application {
     }
 
     Window(
-        title = "YPtun",
+        title = "IMBA",
         icon = painterResource("LinuxIcon.png"),
         visible = isWindowVisible,
         state = windowState,

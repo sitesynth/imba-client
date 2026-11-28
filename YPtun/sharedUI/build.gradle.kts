@@ -330,6 +330,7 @@ kotlin {
         }
 
         jvmMain.dependencies {
+            implementation(libs.compottie.desktop)
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.swing)
             implementation(libs.ktor.client.okhttp)
