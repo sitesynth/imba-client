@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 2,
+  "rev": 3,
   "screen": "card",
   "top": [
     {
@@ -16,30 +16,20 @@
         {
           "type": "column",
           "align": "center",
-          "padding_h": 10,
-          "padding_v": 4,
+          "padding_h": 14,
+          "padding_v": 6,
           "radius": 16,
           "spacing": 0,
           "children": [
             {
               "type": "icon_button",
               "icon": "vpn",
-              "size": 26,
+              "size": 28,
               "color": "#9A9A9A",
               "text": "VPN",
               "action": {
                 "name": "home"
               }
-            },
-            {
-              "type": "text",
-              "i18n": {
-                "ru": "VPN",
-                "en": "VPN"
-              },
-              "size": 11,
-              "bold": true,
-              "color": "#9A9A9A"
             }
           ],
           "when": {
@@ -49,30 +39,20 @@
         {
           "type": "column",
           "align": "center",
-          "padding_h": 10,
-          "padding_v": 4,
+          "padding_h": 14,
+          "padding_v": 6,
           "radius": 16,
           "spacing": 0,
           "children": [
             {
               "type": "icon_button",
               "icon": "vpn",
-              "size": 26,
+              "size": 28,
               "color": "#111111",
               "text": "VPN",
               "action": {
                 "name": "home"
               }
-            },
-            {
-              "type": "text",
-              "i18n": {
-                "ru": "VPN",
-                "en": "VPN"
-              },
-              "size": 11,
-              "bold": true,
-              "color": "#111111"
             }
           ],
           "when": {
@@ -82,31 +62,21 @@
         {
           "type": "column",
           "align": "center",
-          "padding_h": 10,
-          "padding_v": 4,
+          "padding_h": 14,
+          "padding_v": 6,
           "radius": 16,
           "spacing": 0,
           "children": [
             {
               "type": "icon_button",
               "icon": "sim",
-              "size": 26,
+              "size": 28,
               "color": "#9A9A9A",
               "text": "eSIM",
               "action": {
                 "name": "switch_screen",
                 "screen": "esim"
               }
-            },
-            {
-              "type": "text",
-              "i18n": {
-                "ru": "eSIM",
-                "en": "eSIM"
-              },
-              "size": 11,
-              "bold": true,
-              "color": "#9A9A9A"
             }
           ],
           "show_if": "{{me_esims_count}}==0"
@@ -114,31 +84,21 @@
         {
           "type": "column",
           "align": "center",
-          "padding_h": 10,
-          "padding_v": 4,
+          "padding_h": 14,
+          "padding_v": 6,
           "radius": 16,
           "spacing": 0,
           "children": [
             {
               "type": "icon_button",
               "icon": "sim",
-              "size": 26,
+              "size": 28,
               "color": "#111111",
               "text": "eSIM",
               "action": {
                 "name": "switch_screen",
                 "screen": "esim"
               }
-            },
-            {
-              "type": "text",
-              "i18n": {
-                "ru": "eSIM",
-                "en": "eSIM"
-              },
-              "size": 11,
-              "bold": true,
-              "color": "#111111"
             }
           ],
           "show_if": "{{me_esims_count}}!=0"
@@ -146,31 +106,21 @@
         {
           "type": "column",
           "align": "center",
-          "padding_h": 10,
-          "padding_v": 4,
+          "padding_h": 14,
+          "padding_v": 6,
           "radius": 16,
           "spacing": 0,
           "children": [
             {
               "type": "icon_button",
               "icon": "card",
-              "size": 26,
+              "size": 28,
               "color": "#9A9A9A",
               "text": "Карта",
               "action": {
                 "name": "switch_screen",
                 "screen": "card"
               }
-            },
-            {
-              "type": "text",
-              "i18n": {
-                "ru": "Карта",
-                "en": "Card"
-              },
-              "size": 11,
-              "bold": true,
-              "color": "#9A9A9A"
             }
           ],
           "bg": "#FFD731",
@@ -179,31 +129,21 @@
         {
           "type": "column",
           "align": "center",
-          "padding_h": 10,
-          "padding_v": 4,
+          "padding_h": 14,
+          "padding_v": 6,
           "radius": 16,
           "spacing": 0,
           "children": [
             {
               "type": "icon_button",
               "icon": "card",
-              "size": 26,
+              "size": 28,
               "color": "#111111",
               "text": "Карта",
               "action": {
                 "name": "switch_screen",
                 "screen": "card"
               }
-            },
-            {
-              "type": "text",
-              "i18n": {
-                "ru": "Карта",
-                "en": "Card"
-              },
-              "size": 11,
-              "bold": true,
-              "color": "#111111"
             }
           ],
           "bg": "#FFD731",

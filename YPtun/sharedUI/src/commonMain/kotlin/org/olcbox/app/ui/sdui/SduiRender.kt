@@ -42,9 +42,6 @@ import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.SimCard
-import androidx.compose.material.icons.rounded.CreditCard
-import androidx.compose.material.icons.rounded.VpnKey
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Button
@@ -219,7 +216,9 @@ internal fun SduiNodes(nodes: List<SduiNode>, host: SduiHost) {
 }
 
 @Composable
-internal fun SduiNodeView(n: SduiNode, host: SduiHost, extra: Modifier) {
+internal fun SduiNodeView(n: SduiNode, host: SduiHost, extra0: Modifier) {
+    // any node with an action is tappable (cards, rows, columns); buttons handle their own tap
+    val extra = if (n.action != null && n.type != "button" && n.type != "icon_button") extra0.clickable { host.dispatch(n.action) } else extra0
     when (n.type) {
         "column" -> Column(
             modifier = n.mod(extra),
@@ -534,7 +533,7 @@ internal fun sduiColor(s: String?): Color? {
     }
 }
 
-private fun sduiIcon(name: String?): ImageVector? = when (name) {
+private fun sduiIcon(name: String?): ImageVector? = svgIcon(name) ?: when (name) {
     "bolt" -> Icons.Rounded.Bolt
     "settings" -> Icons.Rounded.Settings
     "public" -> Icons.Rounded.Public
@@ -553,9 +552,6 @@ private fun sduiIcon(name: String?): ImageVector? = when (name) {
     "share" -> Icons.Rounded.Share
     "search" -> Icons.Rounded.Search
     "check" -> Icons.Rounded.Check
-    "sim" -> Icons.Rounded.SimCard
-    "card" -> Icons.Rounded.CreditCard
-    "vpn" -> Icons.Rounded.VpnKey
     "folder_add" -> Icons.Outlined.CreateNewFolder
     "delete" -> Icons.Outlined.Delete
     else -> null

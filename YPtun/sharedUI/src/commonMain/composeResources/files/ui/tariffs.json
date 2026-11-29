@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 5,
+  "rev": 6,
   "screen": "tariffs",
   "on_open": {
     "name": "refresh_account"
@@ -196,7 +196,7 @@
                       "children": [
                         {
                           "type": "text",
-                          "text": "✨ Выгоднее всех",
+                          "text": "Выгоднее всех",
                           "bold": true,
                           "size": 11,
                           "bg": "#55DB9C",
@@ -315,7 +315,7 @@
                       "children": [
                         {
                           "type": "text",
-                          "text": "🔥 Популярный",
+                          "text": "Популярный",
                           "bold": true,
                           "size": 11,
                           "bg": "#FFD731",

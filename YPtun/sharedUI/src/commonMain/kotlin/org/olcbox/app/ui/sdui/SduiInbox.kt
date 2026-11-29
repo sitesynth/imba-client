@@ -131,7 +131,7 @@ internal fun InboxPanel(token: String?, notices: List<Pair<String, String>>, onL
                             Text(if (ru()) "Не удалось загрузить переписку. Проверьте сеть." else "Could not load the chat. Check your connection.",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                         } else {
-                            Text("👋", fontSize = androidx.compose.ui.unit.TextUnit(28f, androidx.compose.ui.unit.TextUnitType.Sp))
+                            androidx.compose.material3.Icon(svgIcon("support")!!, contentDescription = null, tint = ink, modifier = Modifier.size(40.dp))
                             Text(if (ru()) "Что-то сломалось?" else "Something broken?", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = ink.copy(alpha = 0.75f))
                             Text(if (ru()) "Опиши проблему — и мы разберёмся." else "Describe the issue and we’ll sort it out.",
                                 style = MaterialTheme.typography.bodySmall, color = ink.copy(alpha = 0.45f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
@@ -146,9 +146,9 @@ internal fun InboxPanel(token: String?, notices: List<Pair<String, String>>, onL
                 if (system) {
                     val ev = m.event ?: "opened"
                     val (icon, label, bg) = when (ev) {
-                        "closed" -> Triple("✅", if (ru()) "Тикет закрыт" else "Ticket closed", androidx.compose.ui.graphics.Color(0xFFDCFCE7))
-                        "reopened" -> Triple("↩️", if (ru()) "Тикет открыт снова" else "Ticket reopened", androidx.compose.ui.graphics.Color(0xFFFEFCE8))
-                        else -> Triple("🎫", if (ru()) "Тикет создан" else "Ticket opened", androidx.compose.ui.graphics.Color(0xFFE9CCFF))
+                        "closed" -> Triple("done", if (ru()) "Тикет закрыт" else "Ticket closed", androidx.compose.ui.graphics.Color(0xFFDCFCE7))
+                        "reopened" -> Triple("undo", if (ru()) "Тикет открыт снова" else "Ticket reopened", androidx.compose.ui.graphics.Color(0xFFFEFCE8))
+                        else -> Triple("ticket", if (ru()) "Тикет создан" else "Ticket opened", androidx.compose.ui.graphics.Color(0xFFE9CCFF))
                     }
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                         Column(
@@ -159,7 +159,10 @@ internal fun InboxPanel(token: String?, notices: List<Pair<String, String>>, onL
                                 .padding(horizontal = 14.dp, vertical = 8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            Text("$icon $label", style = MaterialTheme.typography.labelMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, color = ink)
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                androidx.compose.material3.Icon(svgIcon(icon)!!, contentDescription = null, tint = ink, modifier = Modifier.size(18.dp))
+                                Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, color = ink)
+                            }
                             if (ev == "closed") Text(
                                 if (ru()) "Напиши сюда, если понадобится ещё что-то — тикет откроется снова." else "Write here if you need anything else — the ticket reopens.",
                                 style = MaterialTheme.typography.labelSmall, color = ink.copy(alpha = 0.5f), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -244,7 +247,7 @@ private fun ChatAvatar(support: Boolean, ink: androidx.compose.ui.graphics.Color
         contentAlignment = Alignment.Center,
     ) {
         androidx.compose.material3.Icon(
-            if (support) androidx.compose.material.icons.Icons.Rounded.SupportAgent else androidx.compose.material.icons.Icons.Rounded.Person,
+            if (support) svgIcon("support")!! else androidx.compose.material.icons.Icons.Rounded.Person,
             contentDescription = null,
             tint = if (support) ink else yellow,
             modifier = Modifier.size(18.dp),
