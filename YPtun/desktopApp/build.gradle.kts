@@ -1020,6 +1020,19 @@ compose.desktop {
             macOS {
                 iconFile.set(project.file("appIcons/MacosIcon.icns"))
                 bundleID = "org.olcbox.app.desktopApp"
+                // yptun://login?code=.. brings the browser sign-in back into the app (and yptun://import/..)
+                infoPlist {
+                    extraKeysRawXml = """
+                        <key>CFBundleURLTypes</key>
+                        <array>
+                          <dict>
+                            <key>CFBundleURLName</key><string>IMBA</string>
+                            <key>CFBundleURLSchemes</key>
+                            <array><string>yptun</string></array>
+                          </dict>
+                        </array>
+                    """.trimIndent()
+                }
             }
         }
     }

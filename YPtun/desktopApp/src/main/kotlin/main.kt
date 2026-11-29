@@ -269,6 +269,15 @@ fun main(args: Array<String>) {
     }
     if (!claimed) return
 
+    // macOS hands URL-scheme links (yptun://login?..) over through the application event, never as arguments.
+    runCatching {
+        if (java.awt.Desktop.isDesktopSupported() &&
+            java.awt.Desktop.getDesktop().isSupported(java.awt.Desktop.Action.APP_OPEN_URI)
+        ) {
+            java.awt.Desktop.getDesktop().setOpenURIHandler { event -> requestWindowToFront(event.uri.toString()) }
+        }
+    }
+
     runApp(args)
 }
 
@@ -280,8 +289,12 @@ fun main(args: Array<String>) {
 @Volatile
 private var showWindowRequest: ((link: String?) -> Unit)? = null
 
+/** A link that arrived before the window existed (macOS delivers yptun:// this way on a cold start). */
+@Volatile
+private var pendingLink: String? = null
+
 private fun requestWindowToFront(link: String?) {
-    val request = showWindowRequest ?: return
+    val request = showWindowRequest ?: run { if (link != null) pendingLink = link; return }
     javax.swing.SwingUtilities.invokeLater { runCatching { request(link) } }
 }
 
@@ -361,6 +374,8 @@ private fun runApp(args: Array<String>) = application {
     // A share link the app was opened with through a registered URL scheme — at startup, or handed
     // over by a second launch (see DesktopSingleInstance).
     fun importLink(link: String) {
+        // yptun://login?code=..&state=.. is the browser sign-in coming back, not a config to import
+        if (org.olcbox.app.ui.auth.ImbaAuth.handleLoginLink(link)) return
         dependencies.homeViewModel.onImportFullConfig(
             link,
             onComplete = {
@@ -938,6 +953,7 @@ private fun runApp(args: Array<String>) = application {
                 }
                 link?.let(::importLink)
             }
+            pendingLink?.let { l -> pendingLink = null; showWindowRequest?.invoke(l) }
             onDispose { showWindowRequest = null }
         }
 

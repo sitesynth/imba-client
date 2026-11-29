@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "rev": 1,
+  "screen": "login",
+  "top": [
+    {
+      "type": "row",
+      "padding_h": 8,
+      "padding_v": 8,
+      "children": [
+        {
+          "type": "button",
+          "variant": "text",
+          "icon": "close",
+          "i18n": {
+            "ru": "Закрыть",
+            "en": "Close"
+          },
+          "action": {
+            "name": "back"
+          }
+        }
+      ]
+    }
+  ],
+  "body": [
+    {
+      "type": "scroll",
+      "fill": "both",
+      "padding": 20,
+      "spacing": 14,
+      "align": "center",
+      "children": [
+        {
+          "type": "text",
+          "style": "title",
+          "size": 24,
+          "bold": true,
+          "align": "center",
+          "i18n": {
+            "ru": "Вход в IMBA",
+            "en": "Sign in to IMBA"
+          }
+        },
+        {
+          "type": "text",
+          "align": "center",
+          "color": "onSurfaceVariant",
+          "i18n": {
+            "ru": "Откроется браузер: войдите через Google, VK, Telegram или почту и вернитесь в приложение.",
+            "en": "Your browser opens: sign in with Google, VK, Telegram or email and come back to the app."
+          }
+        },
+        {
+          "type": "button",
+          "icon": "person",
+          "fill": "width",
+          "i18n": {
+            "ru": "Войти через браузер",
+            "en": "Sign in with browser"
+          },
+          "action": {
+            "name": "login"
+          }
+        },
+        {
+          "type": "button",
+          "variant": "outlined",
+          "icon": "link",
+          "fill": "width",
+          "i18n": {
+            "ru": "Войти по коду из бота",
+            "en": "Sign in with a bot code"
+          },
+          "action": {
+            "name": "login_code"
+          }
+        },
+        {
+          "type": "text",
+          "size": 12,
+          "align": "center",
+          "color": "onSurfaceVariant",
+          "i18n": {
+            "ru": "Код выдаёт команда /app в @imba_run_bot.",
+            "en": "The code comes from the /app command in @imba_run_bot."
+          }
+        }
+      ]
+    }
+  ],
+  "bottom": []
+}

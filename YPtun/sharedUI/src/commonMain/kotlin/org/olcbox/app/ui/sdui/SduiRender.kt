@@ -128,6 +128,7 @@ internal class SduiHost(
     fun text(n: SduiNode): String {
         val base = n.i18n?.let { it[env.lang] ?: it["en"] ?: it["ru"] ?: it.values.firstOrNull() } ?: n.text ?: ""
         return data.entries.fold(base) { acc, e -> acc.replace("{{" + e.key + "}}", e.value) }
+            .replace(Regex("\\{\\{[A-Za-z0-9_]+\\}\\}"), "")
     }
 }
 
@@ -477,4 +478,5 @@ private fun SduiNode.boxAlign(): Alignment = when (align) {
 internal val LocalSduiPlatform = androidx.compose.runtime.staticCompositionLocalOf { "" }
 internal val LocalSduiLoggedIn = androidx.compose.runtime.staticCompositionLocalOf { false }
 /** Platform-specific actions (login, cabinet, ...) that the common code cannot perform itself. */
-internal val LocalSduiActions = androidx.compose.runtime.staticCompositionLocalOf<(SduiAction) -> Unit> { { } }
+/** Returns true when it handled the action. */
+internal val LocalSduiActions = androidx.compose.runtime.staticCompositionLocalOf<(SduiAction) -> Boolean> { { false } }

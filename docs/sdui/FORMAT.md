@@ -38,10 +38,23 @@ surfaceLow background onSurface onSurfaceVariant outline error. `action` у лю
 
 ## Виджеты home
 `app_bar`, `update_banner`, `free_servers_strip`, `nav_bar`, `connection_timer`, `connect_button`, `session_chip`,
-`mode_switch`, `connection_status` — обычные. «Ленивые» (только прямо внутри `scroll`, по одному на экран):
+`mode_switch`, `connection_status` — обычные. «Ленивые» (только прямо внутри `scroll`, по одному на список):
 `subscriptions_refresh`, `selection_bar`, `server_list`.
 
-## Действия (белый список) `action: { "name": ..., "url": ... }`
-connect_toggle, auto_connect, open_add_sheet, open_settings, open_logs, open_url (`url`, https, imba.run/imba.live/usdc.lu/t.me/vk.com),
-paste_clipboard, refresh_subscriptions, copy_config, exit. Зарезервированы для фазы 2: open_cabinet, login, login_code, logout, open_screen, back.
-Незнакомое имя действия ничего не делает.
+## Действия (белый список) `action: { "name": ..., "url": ..., "screen": ... }`
+connect_toggle, auto_connect, open_add_sheet, open_settings, open_logs, paste_clipboard, refresh_subscriptions, copy_config, exit.
+- `open_url` — `url`, только https и домены imba.run/imba.live/usdc.lu/t.me/vk.com/vk.ru.
+- `open_screen` — `screen`: открывает поверх главной полноэкранный JSON-экран (`login`, `cabinet`, свои); `back` закрывает.
+- `login` — вход через СИСТЕМНЫЙ браузер (Google/VK не пускают встроенный): PKCE, `url` — необязательный сайт
+  (по умолчанию https://www.imba.live; можно указать https://www.imba.run), возврат по `yptun://login?code=..&state=..`
+  и обмен кода на токен (`POST api.imba.live/v1/auth/app/exchange`).
+- `login_code` — окно ввода 8-значного кода из `/app` в @imba_run_bot (обмен без verifier).
+- `logout` — выйти. `open_cabinet` — страница сайта (`url` — путь, напр. `/dashboard/billing/topup`): на Android во встроенном
+  окне, на десктопе пока в системном браузере (https://www.imba.run + путь).
+Неизвестное имя действия ничего не делает.
+
+## Данные аккаунта в текстах
+После входа в `{{...}}` доступны скалярные поля `/v1/me` как `{{me_email}}`, `{{me_balance}}`, `{{me_plan_name}}`,
+`{{me_plan_expires_at}}`, `{{me_name}}`. Условия `logged_in: true|false` показывают блоки только вошедшим / гостям.
+Нераскрытые `{{...}}` выводятся пустыми. Токен хранится в `~/.imba/keep_token` (права только владельцу).
+Ссылки подписок аккаунта (`/v1/me/vpn`) импортируются автоматически, один раз на ссылку.

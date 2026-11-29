@@ -96,8 +96,9 @@ import org.olcbox.app.ui.features.home.components.RelayStatus
 import org.olcbox.app.ui.features.locations.LocationViewModel
 import androidx.compose.ui.graphics.luminance
 import org.olcbox.app.ui.i18n.LocalizationState
+import org.olcbox.app.ui.auth.ImbaAuth
+import org.olcbox.app.ui.sdui.SduiOverlayScreen
 import org.olcbox.app.ui.sdui.LocalSduiActions
-import org.olcbox.app.ui.sdui.LocalSduiLoggedIn
 import org.olcbox.app.ui.sdui.LocalSduiPlatform
 import org.olcbox.app.ui.sdui.SduiEnv
 import org.olcbox.app.ui.sdui.SduiHost
@@ -764,6 +765,23 @@ fun HomeScreen(
 
     // ---- Server-driven UI: the layout comes from JSON (downloaded copy, else bundled); the logic stays here. ----
     var sduiScreen by remember { mutableStateOf<SduiScreen?>(null) }
+    var sduiOverlay by remember { mutableStateOf<String?>(null) }
+    var loginCodeOpen by remember { mutableStateOf(false) }
+    val authToken by ImbaAuth.token.collectAsState()
+    val authProfile by ImbaAuth.profile.collectAsState()
+    LaunchedEffect(Unit) {
+        ImbaAuth.start()
+        launch {
+            ImbaAuth.imports.collect { link ->
+                onImportTextRequested(
+                    link,
+                    { scope.launch { snackbarHostState.showSnackbar(s.importedFromClipboard) } },
+                    { message -> scope.launch { snackbarHostState.showSnackbar(message) } }
+                )
+            }
+        }
+        ImbaAuth.notices.collect { snackbarHostState.showSnackbar(it) }
+    }
     LaunchedEffect(Unit) {
         sduiScreen = SduiRemote.current("home")
         SduiRemote.refresh("home")
@@ -773,7 +791,7 @@ fun HomeScreen(
     val sduiEnv = SduiEnv(
         platform = LocalSduiPlatform.current.ifEmpty { if (wideLayout) "desktop" else "mobile" },
         dark = MaterialTheme.colorScheme.background.luminance() < 0.5f,
-        loggedIn = LocalSduiLoggedIn.current,
+        loggedIn = authToken != null,
         hasSubscription = hasSubscriptions,
         connected = state.isVpnConnected,
         lang = LocalizationState.effective.id,
@@ -826,7 +844,7 @@ fun HomeScreen(
             put("selection_bar") { selectionBarItem() }
             put("server_list") { serverListItems() }
         },
-        data = mapOf("connection_status" to connectionStatusText, "servers_count" to locations.size.toString()),
+        data = mapOf("connection_status" to connectionStatusText, "servers_count" to locations.size.toString()) + authProfile,
         scrollState = scrollState,
         uriHandler = sduiUriHandler,
         onAction = { a ->
@@ -847,8 +865,17 @@ fun HomeScreen(
                     { scope.launch { snackbarHostState.showSnackbar(s.importedFromClipboard) } },
                     { message -> scope.launch { snackbarHostState.showSnackbar(message) } }
                 )
-                else -> sduiExtraActions(a)
+                "login" -> sduiUriHandler.openUri(ImbaAuth.loginUrl(a.url))
+                "login_code" -> loginCodeOpen = true
+                "logout" -> ImbaAuth.logout()
+                "open_screen" -> sduiOverlay = a.screen
+                "back" -> sduiOverlay = null
+                else -> if (!sduiExtraActions(a) && a.name == "open_cabinet") {
+                    val path = a.url?.takeIf { it.startsWith("/") } ?: "/dashboard"
+                    sduiUriHandler.openUri("https://www.imba.run$path")
+                }
             }
+            Unit
         },
     )
     val sdui = sduiScreen
@@ -858,11 +885,13 @@ fun HomeScreen(
             SnackbarHost(snackbarHostState)
         },
         topBar = {
-            if (sdui != null) SduiNodes(sdui.top, sduiHost) else appBarContent()
+            if (sduiOverlay != null) Unit else if (sdui != null) SduiNodes(sdui.top, sduiHost) else appBarContent()
         },
         bottomBar = {
             Column {
-                if (sdui != null) {
+                if (sduiOverlay != null) {
+                    // a JSON screen (login, cabinet) covers the whole window: no bars
+                } else if (sdui != null) {
                     SduiNodes(sdui.bottom, sduiHost)
                 } else {
                     if (updateAvailable) updateBannerContent()
@@ -940,6 +969,34 @@ fun HomeScreen(
                 locationItems()
             }
         }
+        }
+
+        sduiOverlay?.let { SduiOverlayScreen(it, sduiHost) }
+
+        if (loginCodeOpen) {
+            var code by remember { mutableStateOf("") }
+            AlertDialog(
+                onDismissRequest = { loginCodeOpen = false },
+                title = { Text("Код из бота") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Отправьте команду /app боту @imba_run_bot и введите 8 цифр кода.", style = MaterialTheme.typography.bodySmall)
+                        OutlinedTextField(
+                            value = code,
+                            onValueChange = { code = it.filter { c -> c.isDigit() }.take(8) },
+                            singleLine = true,
+                            label = { Text("8 цифр") }
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(enabled = code.length == 8, onClick = {
+                        loginCodeOpen = false
+                        ImbaAuth.loginWithCode(code)
+                    }) { Text("Войти") }
+                },
+                dismissButton = { TextButton(onClick = { loginCodeOpen = false }) { Text(s.cancel) } }
+            )
         }
 
         if (isLogsSheetOpen) {

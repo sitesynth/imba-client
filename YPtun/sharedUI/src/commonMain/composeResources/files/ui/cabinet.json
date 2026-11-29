@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "rev": 1,
+  "screen": "cabinet",
+  "top": [
+    {
+      "type": "row",
+      "padding_h": 8,
+      "padding_v": 8,
+      "children": [
+        {
+          "type": "button",
+          "variant": "text",
+          "icon": "close",
+          "i18n": {
+            "ru": "Закрыть",
+            "en": "Close"
+          },
+          "action": {
+            "name": "back"
+          }
+        }
+      ]
+    }
+  ],
+  "body": [
+    {
+      "type": "scroll",
+      "fill": "both",
+      "padding": 20,
+      "spacing": 12,
+      "children": [
+        {
+          "type": "text",
+          "style": "title",
+          "size": 24,
+          "bold": true,
+          "i18n": {
+            "ru": "Кабинет",
+            "en": "Account"
+          }
+        },
+        {
+          "type": "card",
+          "padding": 16,
+          "spacing": 6,
+          "fill": "width",
+          "children": [
+            {
+              "type": "text",
+              "size": 13,
+              "color": "onSurfaceVariant",
+              "text": "{{me_email}}"
+            },
+            {
+              "type": "text",
+              "style": "title",
+              "bold": true,
+              "i18n": {
+                "ru": "Баланс: {{me_balance}}",
+                "en": "Balance: {{me_balance}}"
+              }
+            },
+            {
+              "type": "text",
+              "size": 13,
+              "color": "onSurfaceVariant",
+              "i18n": {
+                "ru": "Тариф: {{me_plan_name}}",
+                "en": "Plan: {{me_plan_name}}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "button",
+          "icon": "add",
+          "fill": "width",
+          "i18n": {
+            "ru": "Пополнить",
+            "en": "Top up"
+          },
+          "action": {
+            "name": "open_cabinet",
+            "url": "/dashboard/billing/topup"
+          }
+        },
+        {
+          "type": "button",
+          "variant": "tonal",
+          "icon": "account",
+          "fill": "width",
+          "i18n": {
+            "ru": "Открыть кабинет",
+            "en": "Open account"
+          },
+          "action": {
+            "name": "open_cabinet",
+            "url": "/dashboard"
+          }
+        },
+        {
+          "type": "button",
+          "variant": "tonal",
+          "icon": "info",
+          "fill": "width",
+          "i18n": {
+            "ru": "Поддержка",
+            "en": "Support"
+          },
+          "action": {
+            "name": "open_cabinet",
+            "url": "/dashboard/settings"
+          }
+        },
+        {
+          "type": "button",
+          "variant": "text",
+          "fill": "width",
+          "i18n": {
+            "ru": "Выйти из аккаунта",
+            "en": "Sign out"
+          },
+          "action": {
+            "name": "logout"
+          }
+        },
+        {
+          "type": "banner",
+          "when": {
+            "logged_in": false
+          },
+          "icon": "lock",
+          "i18n": {
+            "ru": "Вы не вошли. Нажмите «Закрыть» и «Войти».",
+            "en": "You are not signed in."
+          }
+        }
+      ]
+    }
+  ],
+  "bottom": []
+}
