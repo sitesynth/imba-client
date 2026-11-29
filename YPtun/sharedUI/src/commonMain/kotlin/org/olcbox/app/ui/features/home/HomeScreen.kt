@@ -101,6 +101,8 @@ import org.olcbox.app.ui.sdui.SduiOverlayScreen
 import org.olcbox.app.ui.sdui.LocalSduiActions
 import org.olcbox.app.ui.sdui.LocalSduiOs
 import org.olcbox.app.ui.sdui.LocalSduiPlatform
+import org.olcbox.app.ui.sdui.BypassMode
+import org.olcbox.app.ui.sdui.BypassSwitch
 import org.olcbox.app.ui.sdui.InboxPanel
 import org.olcbox.app.ui.sdui.SduiEnv
 import org.olcbox.app.ui.sdui.matches
@@ -466,6 +468,56 @@ fun HomeScreen(
     var sduiOverlay by remember { mutableStateOf<String?>(null) }
     // screens opened on top of each other: back returns to the previous one
     val overlayStack = remember { mutableStateListOf<String>() }
+    val bypassMode by BypassMode.mode.collectAsState()
+    var userStopped by remember { mutableStateOf(false) }
+    var lastFallbackAt by remember { mutableStateOf(0L) }
+    // Connect honouring «Обход блокировок»: AUTO = usual servers first, then WDTT; ON = WDTT only. OFF = as always.
+    fun connectWithMode(preferWdtt: Boolean = false) {
+        if (state.isVpnConnected || state.isVpnLoading || bypassMode == BypassMode.OFF) {
+            userStopped = state.isVpnConnected || state.isVpnLoading
+            onToggleClick()
+            return
+        }
+        val ready = locations.filter { it.config?.isComplete() == true }
+        val wdtt = ready.filter { it.config?.vkturn?.usesWdtt() == true }
+        val wdttIds = wdtt.map { it.storageId }.toSet()
+        val selected = locationViewModel.selectedLocationId
+        val normal = ready.filter { it.storageId !in wdttIds }.sortedBy { if (it.storageId == selected) 0 else 1 }
+        val order = when {
+            bypassMode == BypassMode.ON -> wdtt
+            preferWdtt -> wdtt + normal
+            else -> normal + wdtt
+        }
+        if (wdtt.isEmpty()) {
+            scope.launch {
+                snackbarHostState.showSnackbar(
+                    if (org.olcbox.app.ui.i18n.LocalizationState.effective == org.olcbox.app.ui.i18n.AppLanguage.Russian)
+                        "Каналы обхода появятся после входа в аккаунт с действующей подпиской"
+                    else "Bypass channels appear after you sign in with an active subscription"
+                )
+            }
+            if (bypassMode == BypassMode.ON) return
+        }
+        userStopped = false
+        if (order.isEmpty()) { onToggleClick(); return }
+        viewModel.autoConnectInOrder(order.map { it.storageId }) { name ->
+            scope.launch { snackbarHostState.showSnackbar(if (name != null) s.autoConnectConnected(name) else s.autoConnectFailed) }
+        }
+    }
+    // AUTO: when the connection drops by itself, bring it back through the WDTT channel (at most once a minute)
+    var wasConnected by remember { mutableStateOf(false) }
+    LaunchedEffect(state.isVpnConnected) {
+        val dropped = wasConnected && !state.isVpnConnected && !state.isVpnLoading
+        wasConnected = state.isVpnConnected
+        val now = kotlin.time.TimeSource.Monotonic.markNow()
+        if (dropped && !userStopped && bypassMode == BypassMode.AUTO) {
+            val t = kotlin.time.Clock.System.now().toEpochMilliseconds()
+            if (t - lastFallbackAt > 60_000L) {
+                lastFallbackAt = t
+                connectWithMode(preferWdtt = true)
+            }
+        }
+    }
     val panelMessages: List<Pair<String, String>> = locations
             .mapNotNull { l ->
                 val sub = l.metadata?.subscription ?: return@mapNotNull null
@@ -540,7 +592,7 @@ fun HomeScreen(
                             } else if (requiresSetup) {
                                 isAddSheetOpen = true
                             } else {
-                                onToggleClick()
+                                connectWithMode()
                             }
                         }
                     )
@@ -838,6 +890,7 @@ fun HomeScreen(
                 )
             })
             put("connect_button", SduiWidget { startControls() })
+            put("bypass_switch", SduiWidget { BypassSwitch(bypassMode) { BypassMode.set(it) } })
             put("session_chip", SduiWidget(visible = { state.isVpnConnected && appBehavior?.hideSessionButton != true }) {
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     androidx.compose.material3.FilledTonalButton(onClick = { isSessionSheetOpen = true }) {
@@ -875,7 +928,7 @@ fun HomeScreen(
                 "connect_toggle" -> {
                     if (needsVkLink) vkPromptOpen = true
                     else if (requiresSetup) isAddSheetOpen = true
-                    else onToggleClick()
+                    else connectWithMode()
                 }
                 "auto_connect" -> autoConnectFastest()
                 "open_add_sheet" -> isAddSheetOpen = true

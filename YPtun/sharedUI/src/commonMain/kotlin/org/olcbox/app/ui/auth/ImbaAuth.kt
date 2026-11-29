@@ -170,6 +170,20 @@ object ImbaAuth {
                         keep("keep_imported", (done + fresh).joinToString("\n"))
                         fresh.forEach { imports.emit(it) }
                     }
+                    // the WDTT channels of the same subscription (personal passwords): used by «Обход блокировок»
+                    val short = arr.firstNotNullOfOrNull { ((it as? JsonObject)?.get("server_key") as? JsonPrimitive)?.contentOrNull }
+                        ?.takeIf { it.startsWith("http") }?.trimEnd('/')?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
+                    if (short != null) {
+                        val w = client.get("$API/v1/sub/wdtt/$short.txt")
+                        if (w.status.isSuccess()) {
+                            val seen = readKept("keep_imported")?.lines()?.toSet().orEmpty()
+                            val links = w.bodyAsText().lines().map { it.trim() }.filter { it.startsWith("qwdtt://") && it !in seen }
+                            if (links.isNotEmpty()) {
+                                keep("keep_imported", (seen + links).joinToString("\n"))
+                                links.forEach { imports.emit(it) }
+                            }
+                        }
+                    }
                 }
             } finally {
                 runCatching { client.close() }

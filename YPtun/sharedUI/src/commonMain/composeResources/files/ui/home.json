@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 12,
+  "rev": 13,
   "screen": "home",
   "top": [
     {
@@ -218,6 +218,83 @@
         },
         {
           "type": "widget",
+          "widget": "bypass_switch",
+          "when": {
+            "logged_in": true
+          }
+        },
+        {
+          "type": "list",
+          "url": "/v1/me/vpn/ips",
+          "fill": "width",
+          "spacing": 8,
+          "when": {
+            "logged_in": true
+          },
+          "children": [
+            {
+              "type": "card",
+              "fill": "width",
+              "padding": 14,
+              "radius": 24,
+              "bg": "#FFFFFF",
+              "children": [
+                {
+                  "type": "row",
+                  "fill": "width",
+                  "align": "center",
+                  "spacing": 10,
+                  "children": [
+                    {
+                      "type": "column",
+                      "weight": 1,
+                      "spacing": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "size": 12,
+                          "bold": true,
+                          "color": "onSurfaceVariant",
+                          "i18n": {
+                            "ru": "Мой IP · {{item.city}}",
+                            "en": "My IP · {{item.city}}"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "size": 18,
+                          "bold": true,
+                          "text": "{{item.ip}}"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "button",
+                      "bg": "#FFD731",
+                      "color": "#111111",
+                      "radius": 24,
+                      "icon": "refresh",
+                      "i18n": {
+                        "ru": "Сменить",
+                        "en": "Change"
+                      },
+                      "action": {
+                        "name": "api",
+                        "url": "/v1/me/vpn/ips/{{item.id}}/rotate",
+                        "success_text": "IP изменён",
+                        "then": {
+                          "name": "refresh_account"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "widget",
           "widget": "session_chip"
         },
         {
@@ -325,6 +402,83 @@
             {
               "type": "widget",
               "widget": "connect_button"
+            },
+            {
+              "type": "widget",
+              "widget": "bypass_switch",
+              "when": {
+                "logged_in": true
+              }
+            },
+            {
+              "type": "list",
+              "url": "/v1/me/vpn/ips",
+              "fill": "width",
+              "spacing": 8,
+              "when": {
+                "logged_in": true
+              },
+              "children": [
+                {
+                  "type": "card",
+                  "fill": "width",
+                  "padding": 14,
+                  "radius": 24,
+                  "bg": "#FFFFFF",
+                  "children": [
+                    {
+                      "type": "row",
+                      "fill": "width",
+                      "align": "center",
+                      "spacing": 10,
+                      "children": [
+                        {
+                          "type": "column",
+                          "weight": 1,
+                          "spacing": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "size": 12,
+                              "bold": true,
+                              "color": "onSurfaceVariant",
+                              "i18n": {
+                                "ru": "Мой IP · {{item.city}}",
+                                "en": "My IP · {{item.city}}"
+                              }
+                            },
+                            {
+                              "type": "text",
+                              "size": 18,
+                              "bold": true,
+                              "text": "{{item.ip}}"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "button",
+                          "bg": "#FFD731",
+                          "color": "#111111",
+                          "radius": 24,
+                          "icon": "refresh",
+                          "i18n": {
+                            "ru": "Сменить",
+                            "en": "Change"
+                          },
+                          "action": {
+                            "name": "api",
+                            "url": "/v1/me/vpn/ips/{{item.id}}/rotate",
+                            "success_text": "IP изменён",
+                            "then": {
+                              "name": "refresh_account"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "widget",
