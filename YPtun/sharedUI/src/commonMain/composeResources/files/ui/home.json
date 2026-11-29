@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 21,
+  "rev": 22,
   "screen": "home",
   "top": [
     {
@@ -231,7 +231,8 @@
           "icon": "settings",
           "text": "Settings",
           "action": {
-            "name": "open_settings"
+            "name": "open_screen",
+            "screen": "settings"
           }
         },
         {

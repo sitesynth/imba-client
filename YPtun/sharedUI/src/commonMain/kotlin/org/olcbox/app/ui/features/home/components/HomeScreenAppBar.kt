@@ -25,6 +25,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import org.olcbox.app.ui.sdui.imbaHover
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -91,7 +92,12 @@ fun HomeScreenAppBar(
         )
     }
     val bellButton: @Composable () -> Unit = {
-            IconButton(onClick = { if (onBellClick != null) onBellClick() else { bellOpen = true; seenKey = messagesKey } }) {
+            val bellSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+            IconButton(
+                onClick = { if (onBellClick != null) onBellClick() else { bellOpen = true; seenKey = messagesKey } },
+                modifier = Modifier.imbaHover(bellSource),
+                interactionSource = bellSource,
+            ) {
                 androidx.compose.material3.BadgedBox(
                     badge = {
                         if (messages.isNotEmpty() && seenKey != messagesKey) {
@@ -110,7 +116,8 @@ fun HomeScreenAppBar(
     val menuButton: @Composable () -> Unit = {
             val hasViewItems = onListViewClick != null || onCreateGroupClick != null
             if (showOverflowMenu || hasViewItems) {
-                IconButton(onClick = { overflowExpanded = true }) {
+                val menuSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                IconButton(onClick = { overflowExpanded = true }, modifier = Modifier.imbaHover(menuSource), interactionSource = menuSource) {
                     Icon(
                         imageVector = org.olcbox.app.ui.sdui.svgIcon("more")!!,
                         contentDescription = "More",

@@ -60,6 +60,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -230,7 +232,10 @@ internal fun SduiNodeView(n0: SduiNode, host: SduiHost, extra0: Modifier) {
     // colors may come from data: "bg": "{{tab_bg_esim}}" (empty = none)
     val n = if (n0.bg?.contains("{{") == true) n0.copy(bg = host.fill(n0.bg)) else n0
     // any node with an action is tappable (cards, rows, columns); buttons handle their own tap
-    val extra = if (n.action != null && n.type != "button" && n.type != "icon_button") extra0.clickable { host.dispatch(n.action) } else extra0
+    val tapSource = remember { MutableInteractionSource() }
+    val extra = if (n.action != null && n.type != "button" && n.type != "icon_button") {
+        extra0.imbaHover(tapSource, lift = 2f, grow = 1.02f).clickable(interactionSource = tapSource, indication = null) { host.dispatch(n.action) }
+    } else extra0
     when (n.type) {
         "column" -> Column(
             modifier = n.mod(extra),
@@ -346,7 +351,8 @@ internal fun SduiNodeView(n0: SduiNode, host: SduiHost, extra0: Modifier) {
             }
         }
         "icon_button" -> sduiIcon(n.icon)?.let { img ->
-            androidx.compose.material3.IconButton(onClick = { host.dispatch(n.action) }, modifier = n.mod(extra)) {
+            val src = remember { MutableInteractionSource() }
+            androidx.compose.material3.IconButton(onClick = { host.dispatch(n.action) }, modifier = n.mod(extra).imbaHover(src), interactionSource = src) {
                 Icon(img, contentDescription = n.text, modifier = Modifier.size((n.size ?: 24f).dp), tint = sduiColor(n.color) ?: MaterialTheme.colorScheme.onSurface)
             }
         }
@@ -397,7 +403,8 @@ private fun androidx.compose.foundation.layout.RowScope.SduiRowKids(n: SduiNode,
 private fun SduiMenu(n: SduiNode, host: SduiHost, extra: Modifier) {
     var open by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     Box(n.mod(extra).size(48.dp), contentAlignment = Alignment.Center) {
-        androidx.compose.material3.IconButton(onClick = { open = true }) {
+        val src = remember { MutableInteractionSource() }
+        androidx.compose.material3.IconButton(onClick = { open = true }, modifier = Modifier.imbaHover(src), interactionSource = src) {
             Icon(sduiIcon(n.icon) ?: svgIcon("more")!!, contentDescription = "Menu", tint = MaterialTheme.colorScheme.onSurface)
         }
         androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -509,19 +516,21 @@ private fun SduiButton(n: SduiNode, host: SduiHost, extra: Modifier) {
     }
     val onClick = { host.dispatch(n.action) }
     val shape = RoundedCornerShape((n.radius ?: 24f).dp)
-    val shadowed = n.mod(extra, withPadding = false).let { m ->
+    val src = remember { MutableInteractionSource() }
+    val shadowed = n.mod(extra, withPadding = false).imbaHover(src, lift = 2f, grow = 1.03f).let { m ->
         if (n.shadow != null) m.imbaHardShadow(shape, n.shadow.dp, sduiColor(n.shadowColor) ?: ink) else m
     }
     val stroke = n.border?.let { BorderStroke(it.dp, ink) }
     val bg = sduiColor(n.bg)
     val fg = sduiColor(n.color)
     when (n.variant) {
-        "tonal" -> FilledTonalButton(onClick = onClick, modifier = shadowed, shape = shape, border = stroke, content = { content() })
-        "outlined" -> OutlinedButton(onClick = onClick, modifier = shadowed, shape = shape, content = { content() })
-        "text" -> TextButton(onClick = onClick, modifier = shadowed, content = { content() })
+        "tonal" -> FilledTonalButton(onClick = onClick, modifier = shadowed, shape = shape, border = stroke, interactionSource = src, content = { content() })
+        "outlined" -> OutlinedButton(onClick = onClick, modifier = shadowed, shape = shape, interactionSource = src, content = { content() })
+        "text" -> TextButton(onClick = onClick, modifier = shadowed, interactionSource = src, content = { content() })
         else -> Button(
             onClick = onClick,
             modifier = shadowed,
+            interactionSource = src,
             shape = shape,
             border = stroke,
             colors = if (bg != null || fg != null) ButtonDefaults.buttonColors(

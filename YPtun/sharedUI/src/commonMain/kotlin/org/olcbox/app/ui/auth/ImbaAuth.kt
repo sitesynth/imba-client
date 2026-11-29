@@ -2,6 +2,7 @@ package org.olcbox.app.ui.auth
 
 import io.ktor.client.request.get
 import io.ktor.client.request.header
+import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
@@ -299,6 +300,12 @@ object ImbaAuth {
                 val token = _token.value
                 val r = if (method.equals("GET", ignoreCase = true)) {
                     client.get("$API$path") { if (token != null) header(HttpHeaders.Authorization, "Bearer $token") }
+                } else if (method.equals("PATCH", ignoreCase = true)) {
+                    client.patch("$API$path") {
+                        if (token != null) header(HttpHeaders.Authorization, "Bearer $token")
+                        contentType(ContentType.Application.Json)
+                        setBody(buildJsonObject { body.forEach { (k, v) -> put(k, v) } }.toString())
+                    }
                 } else {
                     client.post("$API$path") {
                         if (token != null) header(HttpHeaders.Authorization, "Bearer $token")
