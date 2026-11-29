@@ -61,7 +61,8 @@ object BypassMode {
     }
 }
 
-private val BypassRed = Color(0xFFE53935)
+private val BypassGreen = Color(0xFF55DB9C)
+private val BypassYellow = Color(0xFFFFD731)
 
 /**
  * Three-position 3D switch: a recessed cream track, a raised knob with a glossy top, ink outline and the site's hard
@@ -72,36 +73,35 @@ private val BypassRed = Color(0xFFE53935)
 internal fun BypassSwitch(mode: Int, onChange: (Int) -> Unit) {
     val ink = Color(0xFF111111)
     val trackShape = RoundedCornerShape(26.dp)
-    val knobShape = RoundedCornerShape(22.dp)
-    val trackW = 270.dp
-    val pad = 5.dp
+    val knobShape = RoundedCornerShape(20.dp)
+    val trackW = 228.dp
+    val pad = 4.dp
     val knobW = (trackW - pad * 2) / 3
-    val knobH = 44.dp
+    val knobH = 34.dp
     val pos by androidx.compose.animation.core.animateFloatAsState(
         targetValue = mode.toFloat(),
         animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.62f, stiffness = 520f),
         label = "bypassKnob",
     )
     val on = mode != BypassMode.OFF
-    val knobTop = if (on) Color(0xFFFF8A80) else Color(0xFFFFFFFF)
-    val knobBottom = if (on) BypassRed else Color(0xFFCFCABD)
+    // flat knob in the site's style: white = off, yellow = auto, green = on
+    val knobColor = when (mode) { BypassMode.ON -> BypassGreen; BypassMode.AUTO -> BypassYellow; else -> Color.White }
     val labels = listOf("OFF", "AUTO", "ON")
     val density = androidx.compose.ui.platform.LocalDensity.current
 
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         androidx.compose.material3.Icon(
-            svgIcon("bypass")!!,
+            svgIcon("unlock")!!,
             contentDescription = null,
-            tint = if (on) BypassRed else ink,
-            modifier = Modifier.size(28.dp),
+            tint = when (mode) { BypassMode.ON -> Color(0xFF1FA76B); BypassMode.AUTO -> ink; else -> Color(0xFF9A9A9A) },
+            modifier = Modifier.size(24.dp),
         )
         Box(
             Modifier
                 .width(trackW)
                 .height(knobH + pad * 2)
                 .clip(trackShape)
-                // recessed track: darker at the top edge, lighter at the bottom
-                .background(Brush.verticalGradient(listOf(Color(0xFFD8D3C6), Color(0xFFF1EEE6))))
+                .background(Color(0xFFF1EFE8))
                 .border(2.dp, ink, trackShape)
                 .pointerInput(Unit) {
                     detectTapGestures { o ->
@@ -133,28 +133,17 @@ internal fun BypassSwitch(mode: Int, onChange: (Int) -> Unit) {
                     .offset(x = with(density) { (knobW.toPx() * pos).toDp() })
                     .width(knobW)
                     .height(knobH)
-                    .imbaHardShadow(knobShape, 3.dp)
+                    .imbaHardShadow(knobShape, 2.dp)
                     .clip(knobShape)
-                    .background(Brush.verticalGradient(listOf(knobTop, knobBottom)))
+                    .background(knobColor)
                     .border(2.dp, ink, knobShape),
                 contentAlignment = Alignment.Center,
             ) {
-                // glossy highlight on the top edge
-                Box(
-                    Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = 3.dp)
-                        .fillMaxWidth(0.72f)
-                        .height(7.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(Color.White.copy(alpha = 0.55f))
-                )
                 Text(
                     labels[mode.coerceIn(0, 2)],
-                    fontSize = 13.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = if (on) Color.White else ink,
-                    modifier = Modifier.padding(top = 6.dp),
+                    color = ink,
                 )
             }
         }

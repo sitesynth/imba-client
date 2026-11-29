@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 80,
+  "rev": 81,
   "screen": "esim",
   "on_open": {
     "name": "refresh_account"
@@ -214,7 +214,90 @@
                   "text": "ICCID {{item.iccid}}",
                   "show_if": "{{item.iccid}}!="
                 }
-              ]
+              ],
+              "show_if": "{{item.status}}==active"
+            },
+            {
+              "type": "card",
+              "fill": "width",
+              "padding": 14,
+              "radius": 24,
+              "bg": "#E4E1D8",
+              "spacing": 12,
+              "children": [
+                {
+                  "type": "row",
+                  "fill": "width",
+                  "align": "center",
+                  "spacing": 12,
+                  "children": [
+                    {
+                      "type": "icon",
+                      "icon": "country:{{item.country}}",
+                      "size": 40
+                    },
+                    {
+                      "type": "column",
+                      "weight": 1,
+                      "spacing": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "bold": true,
+                          "size": 18,
+                          "i18n": {
+                            "ru": "{{item.data_gb}} ГБ",
+                            "en": "{{item.data_gb}} GB"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "size": 12,
+                          "color": "onSurfaceVariant",
+                          "i18n": {
+                            "ru": "{{item.used_gb}} из {{item.data_gb}} ГБ",
+                            "en": "{{item.used_gb}} of {{item.data_gb}} GB"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "icon",
+                      "icon": "check",
+                      "size": 24,
+                      "show_if": "{{item.status}}==active"
+                    },
+                    {
+                      "type": "icon",
+                      "icon": "refresh",
+                      "size": 24,
+                      "color": "#9A9A9A",
+                      "show_if": "{{item.status}}==pending"
+                    },
+                    {
+                      "type": "icon",
+                      "icon": "close",
+                      "size": 24,
+                      "color": "#9A9A9A",
+                      "show_if": "{{item.status}}==expired"
+                    }
+                  ]
+                },
+                {
+                  "type": "progress",
+                  "value": "{{item.used_gb}}",
+                  "max": "{{item.data_gb}}",
+                  "size": 10
+                },
+                {
+                  "type": "text",
+                  "size": 11,
+                  "color": "onSurfaceVariant",
+                  "text": "ICCID {{item.iccid}}",
+                  "show_if": "{{item.iccid}}!="
+                }
+              ],
+              "show_if": "{{item.status}}!=active"
             }
           ]
         },
