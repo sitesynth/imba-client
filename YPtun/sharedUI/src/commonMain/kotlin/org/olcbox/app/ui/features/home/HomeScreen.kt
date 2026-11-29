@@ -722,6 +722,17 @@ fun HomeScreen(
 
         }
 
+        // The account's servers are measured once when the list is ready (there is no ping button in the IMBA list),
+        // so every row shows its latency.
+        var autoPinged by remember { mutableStateOf(false) }
+        LaunchedEffect(locationViewModel.hasLoadedLocations, locations.size) {
+            if (!autoPinged && locationViewModel.hasLoadedLocations && locations.isNotEmpty()) {
+                autoPinged = true
+                kotlinx.coroutines.delay(1_500)
+                refreshHttpPings()
+            }
+        }
+
         fun androidx.compose.foundation.lazy.LazyListScope.serverListItems(hideAdd: Boolean = false) {
             locationSelectorContent(
                 hideAddCards = hideAdd,
