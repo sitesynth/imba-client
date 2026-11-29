@@ -2014,7 +2014,7 @@ private fun LocationSelectorRow(
             isChecked = isChecked,
             onSettingsClick = onSettings,
             // servers from a subscription are managed by the provider: no per-server settings for them
-            settingsEnabled = location.subscriptionUrl.isNullOrBlank(),
+            settingsEnabled = location.subscriptionUrl.isNullOrBlank() && org.olcbox.app.remote.AppConfig.flag("server_settings", false),
             onLongClick = onLongPress,
             onClick = onClick,
             isPinned = isPinned,
@@ -2032,7 +2032,7 @@ private fun LocationSelectorRow(
             isChecked = isChecked,
             onSettingsClick = onSettings,
             // servers from a subscription are managed by the provider: no per-server settings for them
-            settingsEnabled = location.subscriptionUrl.isNullOrBlank(),
+            settingsEnabled = location.subscriptionUrl.isNullOrBlank() && org.olcbox.app.remote.AppConfig.flag("server_settings", false),
             onLongClick = onLongPress,
             onClick = onClick,
             isPinned = isPinned,

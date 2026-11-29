@@ -762,11 +762,13 @@ fun HomeScreen(
                         viewModel.restartVpnIfRunning()
                     }
                 },
+                // The per-server settings screen (engines, DNS, routing...) is not for IMBA users: hidden unless
+                // config.json turns "server_settings" on.
                 onLocationSettingsClick = { id ->
-                    onOpenLocationSettings(id)
+                    if (org.olcbox.app.remote.AppConfig.flag("server_settings", false)) onOpenLocationSettings(id)
                 },
                 onAddLocationClick = {
-                    onAddLocation()
+                    if (org.olcbox.app.remote.AppConfig.flag("server_settings", false)) onAddLocation()
                 },
                 onDeleteSubscription = { ids ->
                     requestDelete(PendingDelete.Subscription(ids))
