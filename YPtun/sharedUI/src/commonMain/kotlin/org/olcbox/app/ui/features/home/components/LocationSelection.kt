@@ -875,9 +875,10 @@ private fun TrafficProgressBar(location: LocationItem?) {
                 fontWeight = FontWeight.SemiBold
             )
         }
-        if (supportUrl != null) {
+        // the provider's support link (a globe) is replaced by the in-app support chat
+        if (false && supportUrl != null) {
             IconButton(
-                onClick = { runCatching { uriHandler.openUri(supportUrl) } },
+                onClick = { runCatching { uriHandler.openUri(supportUrl!!) } },
                 modifier = Modifier.size(32.dp)
             ) {
                 Icon(

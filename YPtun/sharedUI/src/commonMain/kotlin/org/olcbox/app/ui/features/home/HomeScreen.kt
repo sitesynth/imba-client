@@ -940,6 +940,7 @@ fun HomeScreen(
         },
         data = mapOf("connection_status" to connectionStatusText, "servers_count" to locations.size.toString(), "_v" to accountVersion.toString(),
         // highlight of the current tab in the top strip
+        "panel_notice" to (panelMessages.firstOrNull()?.second?.replace(Regex("\\s+"), " ")?.trim() ?: ""),
         "tab_bg_vpn" to (if (sduiOverlay == null) "#FFD731" else ""),
         "tab_bg_esim" to (if (sduiOverlay == "esim") "#FFD731" else ""),
         "tab_bg_card" to (if (sduiOverlay == "card") "#FFD731" else "")) + authProfile,

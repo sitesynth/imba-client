@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 22,
+  "rev": 23,
   "screen": "home",
   "top": [
     {
@@ -318,6 +318,17 @@
           ]
         }
       ]
+    },
+    {
+      "type": "marquee",
+      "show_if": "{{panel_notice}}!=",
+      "options": {
+        "items": "{{panel_notice}}"
+      },
+      "action": {
+        "name": "open_screen",
+        "screen": "inbox"
+      }
     }
   ],
   "body": [

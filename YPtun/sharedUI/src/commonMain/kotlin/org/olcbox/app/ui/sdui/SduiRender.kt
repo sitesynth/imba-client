@@ -306,7 +306,7 @@ internal fun SduiNodeView(n0: SduiNode, host: SduiHost, extra0: Modifier) {
         }
         "marquee" -> org.olcbox.app.ui.splash.SplashMarquee(
             org.olcbox.app.ui.splash.SplashMarqueeConfig(
-                items = (n.options?.get("items") ?: "").split("|").map { it.trim() }.filter { it.isNotEmpty() },
+                items = host.fill(n.options?.get("items") ?: "").split("|").map { it.trim() }.filter { it.isNotEmpty() },
             ),
             n.mod(extra).fillMaxWidth(),
         )

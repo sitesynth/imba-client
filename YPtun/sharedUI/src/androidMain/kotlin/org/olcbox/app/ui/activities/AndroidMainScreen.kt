@@ -465,7 +465,7 @@ fun AndroidMainScreen(
         org.olcbox.app.ui.features.locations.components.LocalShowSubscriptionAliveCount provides appBehavior.showSubscriptionAliveCount,
         org.olcbox.app.ui.features.locations.components.LocalShowPingControls provides appBehavior.showPingControls,
         org.olcbox.app.ui.features.locations.components.LocalAllowConfigEditing provides appBehavior.allowConfigEditing,
-        org.olcbox.app.ui.features.locations.components.LocalShowSubscriptionDescription provides appBehavior.showSubscriptionDescription,
+        org.olcbox.app.ui.features.locations.components.LocalShowSubscriptionDescription provides false,
         org.olcbox.app.ui.features.locations.components.LocalSubscriptionDescriptionLines provides appBehavior.subscriptionDescriptionLines,
         org.olcbox.app.ui.features.locations.components.LocalShowSubscriptionIcons provides appBehavior.showSubscriptionIcons,
         org.olcbox.app.ui.features.locations.components.LocalHideEndpointWhenDescription provides appBehavior.hideEndpointWhenDescription,

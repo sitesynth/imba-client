@@ -1019,7 +1019,7 @@ private fun runApp(args: Array<String>) = application {
                 org.olcbox.app.ui.features.locations.components.LocalAllowConfigEditing provides
                     appBehavior.allowConfigEditing,
                 org.olcbox.app.ui.features.locations.components.LocalShowSubscriptionDescription provides
-                    appBehavior.showSubscriptionDescription,
+                    false,   // the announcement runs as a ticker under the header and sits in the bell, not in the card
                 org.olcbox.app.ui.features.locations.components.LocalSubscriptionDescriptionLines provides
                     appBehavior.subscriptionDescriptionLines,
                 org.olcbox.app.ui.features.locations.components.LocalShowSubscriptionIcons provides

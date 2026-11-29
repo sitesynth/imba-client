@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 1,
+  "rev": 2,
   "screen": "settings",
   "on_open": {
     "name": "refresh_account"
@@ -455,6 +455,77 @@
                       "type": "text",
                       "bold": true,
                       "text": "{{me_plan_name}}"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "card",
+          "fill": "width",
+          "padding": 16,
+          "radius": 24,
+          "bg": "#FFFFFF",
+          "spacing": 10,
+          "children": [
+            {
+              "type": "text",
+              "style": "title",
+              "bold": true,
+              "size": 18,
+              "i18n": {
+                "ru": "История платежей",
+                "en": "Payment history"
+              }
+            },
+            {
+              "type": "list",
+              "url": "/v1/payments/history",
+              "fill": "width",
+              "spacing": 10,
+              "i18n": {
+                "ru": "Платежей пока нет.",
+                "en": "No payments yet."
+              },
+              "children": [
+                {
+                  "type": "row",
+                  "fill": "width",
+                  "align": "center",
+                  "spacing": 10,
+                  "children": [
+                    {
+                      "type": "icon",
+                      "icon": "check",
+                      "size": 22,
+                      "show_if": "{{item.status}}==confirmed"
+                    },
+                    {
+                      "type": "icon",
+                      "icon": "refresh",
+                      "size": 22,
+                      "color": "#9A9A9A",
+                      "show_if": "{{item.status}}!=confirmed"
+                    },
+                    {
+                      "type": "column",
+                      "weight": 1,
+                      "spacing": 0,
+                      "children": [
+                        {
+                          "type": "text",
+                          "bold": true,
+                          "text": "$ {{item.amount}}"
+                        },
+                        {
+                          "type": "text",
+                          "size": 12,
+                          "color": "onSurfaceVariant",
+                          "text": "{{item.provider}} · {{item.note}}"
+                        }
+                      ]
                     }
                   ]
                 }
