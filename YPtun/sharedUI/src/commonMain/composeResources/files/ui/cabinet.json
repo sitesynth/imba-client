@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 66,
+  "rev": 100,
   "screen": "cabinet",
   "on_open": {
     "name": "refresh_account"
@@ -12,7 +12,7 @@
       "padding_h": 8,
       "padding_v": 8,
       "align": "center",
-      "spacing": 4,
+      "spacing": 8,
       "children": [
         {
           "type": "button",
@@ -29,13 +29,26 @@
         },
         {
           "type": "text",
+          "weight": 1,
+          "style": "title",
+          "bold": true,
+          "size": 20,
           "i18n": {
             "ru": "Аккаунт",
             "en": "Account"
-          },
-          "style": "title",
-          "bold": true,
-          "size": 20
+          }
+        },
+        {
+          "type": "button",
+          "height": 40,
+          "radius": 20,
+          "bg": "#FFD731",
+          "color": "#111111",
+          "icon": "add",
+          "text": "$ {{me_balance}}",
+          "action": {
+            "name": "refresh_account"
+          }
         }
       ]
     }
@@ -61,23 +74,6 @@
               "size": 13,
               "color": "onSurfaceVariant",
               "text": "{{me_email}}"
-            },
-            {
-              "type": "text",
-              "i18n": {
-                "ru": "Баланс",
-                "en": "Balance"
-              },
-              "size": 13,
-              "bold": true,
-              "color": "onSurfaceVariant",
-              "padding_top": 10
-            },
-            {
-              "type": "text",
-              "size": 34,
-              "bold": true,
-              "text": "$ {{me_balance}}"
             },
             {
               "type": "row",
@@ -119,52 +115,175 @@
           ]
         },
         {
+          "type": "text",
+          "bold": true,
+          "size": 12,
+          "caps": true,
+          "color": "onSurfaceVariant",
+          "i18n": {
+            "ru": "Пополнить",
+            "en": "Top up"
+          }
+        },
+        {
           "type": "row",
           "fill": "width",
-          "spacing": 10,
+          "spacing": 8,
           "children": [
             {
               "type": "button",
               "weight": 1,
-              "bg": "#FFD731",
-              "color": "#111111",
-              "radius": 24,
-              "icon": "add",
-              "i18n": {
-                "ru": "Пополнить",
-                "en": "Top up"
-              },
+              "height": 44,
+              "radius": 22,
+              "variant": "tonal",
+              "text": "500 ₽",
               "action": {
-                "name": "open_screen",
-                "screen": "topup"
+                "name": "set",
+                "key": "amount",
+                "value": "500"
               }
             },
             {
               "type": "button",
               "weight": 1,
-              "bg": "#111111",
-              "color": "#FFFFFF",
-              "radius": 24,
-              "icon": "bolt",
-              "i18n": {
-                "ru": "Тарифы",
-                "en": "Plans"
-              },
+              "height": 44,
+              "radius": 22,
+              "variant": "tonal",
+              "text": "1000 ₽",
               "action": {
-                "name": "open_screen",
-                "screen": "tariffs"
+                "name": "set",
+                "key": "amount",
+                "value": "1000"
+              }
+            },
+            {
+              "type": "button",
+              "weight": 1,
+              "height": 44,
+              "radius": 22,
+              "variant": "tonal",
+              "text": "2000 ₽",
+              "action": {
+                "name": "set",
+                "key": "amount",
+                "value": "2000"
               }
             }
           ]
         },
         {
+          "type": "input",
+          "id": "amount",
+          "variant": "number",
+          "i18n": {
+            "ru": "Сумма, ₽ (например 500)",
+            "en": "Amount, ₽ (e.g. 500)"
+          },
+          "options": {
+            "font": "14",
+            "pad_v": "11",
+            "pad_h": "20",
+            "radius": "23"
+          }
+        },
+        {
+          "type": "text",
+          "size": 13,
+          "color": "onSurfaceVariant",
+          "i18n": {
+            "ru": "Выберите способ оплаты — откроется страница оплаты.",
+            "en": "Pick a payment method: the payment page opens."
+          }
+        },
+        {
+          "type": "list",
+          "url": "/v1/payments/providers",
+          "spacing": 10,
+          "fill": "width",
+          "i18n": {
+            "ru": "Способы оплаты не загрузились.",
+            "en": "Could not load payment methods."
+          },
+          "children": [
+            {
+              "type": "card",
+              "fill": "width",
+              "padding": 14,
+              "spacing": 6,
+              "children": [
+                {
+                  "type": "text",
+                  "style": "title",
+                  "bold": true,
+                  "text": "{{item.display_name}}"
+                },
+                {
+                  "type": "text",
+                  "size": 12,
+                  "color": "onSurfaceVariant",
+                  "text": "{{item.description}}"
+                },
+                {
+                  "type": "button",
+                  "fill": "width",
+                  "i18n": {
+                    "ru": "Оплатить",
+                    "en": "Pay"
+                  },
+                  "action": {
+                    "name": "api",
+                    "url": "/v1/payments/invoice",
+                    "open": "payment_url",
+                    "body": {
+                      "provider": "{{item.name}}",
+                      "amount_rub": "{{form.amount}}",
+                      "success_url": "https://imba.run/dashboard/billing/topup/result"
+                    },
+                    "success_text": "Открыли страницу оплаты. После оплаты вернитесь сюда и нажмите «Обновить баланс»."
+                  }
+                }
+              ],
+              "bg": "#FFFFFF",
+              "radius": 24
+            }
+          ]
+        },
+        {
+          "type": "button",
+          "variant": "tonal",
+          "fill": "width",
+          "icon": "refresh",
+          "i18n": {
+            "ru": "Обновить баланс",
+            "en": "Refresh balance"
+          },
+          "action": {
+            "name": "refresh_account",
+            "then": null
+          }
+        },
+        {
+          "type": "button",
+          "bg": "#111111",
+          "color": "#FFFFFF",
+          "radius": 26,
+          "icon": "bolt",
+          "i18n": {
+            "ru": "Тарифы",
+            "en": "Plans"
+          },
+          "action": {
+            "name": "open_screen",
+            "screen": "tariffs"
+          },
+          "fill": "width",
+          "height": 52
+        },
+        {
           "type": "button",
           "fill": "width",
-          "height": 52,
-          "bg": "#FFFFFF",
+          "height": 44,
           "color": "#E53935",
-          "border": 2,
-          "shadow": 3,
           "radius": 26,
           "icon": "logout",
           "i18n": {
@@ -173,7 +292,9 @@
           },
           "action": {
             "name": "logout"
-          }
+          },
+          "variant": "text",
+          "bold": false
         }
       ]
     }

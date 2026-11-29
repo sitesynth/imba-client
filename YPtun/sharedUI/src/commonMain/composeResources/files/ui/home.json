@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 83,
+  "rev": 84,
   "screen": "home",
   "top": [
     {
@@ -214,7 +214,7 @@
           "text": "$ {{me_balance}}",
           "action": {
             "name": "open_screen",
-            "screen": "topup"
+            "screen": "cabinet"
           },
           "radius": 24
         },

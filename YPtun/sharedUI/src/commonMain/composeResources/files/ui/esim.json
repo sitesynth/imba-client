@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 90,
+  "rev": 91,
   "screen": "esim",
   "on_open": {
     "name": "refresh_account"
@@ -326,7 +326,7 @@
               "text": "$ {{me_balance}}",
               "action": {
                 "name": "open_screen",
-                "screen": "topup"
+                "screen": "cabinet"
               }
             }
           ]

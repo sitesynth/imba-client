@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 66,
+  "rev": 67,
   "screen": "tariffs",
   "on_open": {
     "name": "refresh_account"
@@ -93,7 +93,7 @@
                   },
                   "action": {
                     "name": "open_screen",
-                    "screen": "topup"
+                    "screen": "cabinet"
                   },
                   "radius": 24
                 }
