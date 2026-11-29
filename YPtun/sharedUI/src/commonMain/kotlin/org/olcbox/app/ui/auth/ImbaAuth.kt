@@ -62,6 +62,10 @@ object ImbaAuth {
     /** Short messages for the user (snackbar). */
     val notices = MutableSharedFlow<String>(extraBufferCapacity = 8)
 
+    /** Subscription links of the signed-in account (from /v1/me/vpn): the app keeps ONLY these subscriptions. */
+    private val _accountSubs = MutableStateFlow<Set<String>>(emptySet())
+    val accountSubs: StateFlow<Set<String>> = _accountSubs
+
     private var pending: Pair<String, String>? = null   // verifier to state of the login in progress
 
     private fun readKept(name: String): String? =
@@ -117,7 +121,9 @@ object ImbaAuth {
     fun logout() {
         _token.value = null
         _profile.value = emptyMap()
+        _accountSubs.value = emptySet()
         keep("keep_token", "")
+        keep("keep_imported", "")      // the next account imports its own subscription again
     }
 
     private suspend fun finish(token: String?) {
@@ -191,6 +197,8 @@ object ImbaAuth {
                 if (vpn.status.isSuccess()) {
                     val arr = json.parseToJsonElement(vpn.bodyAsText()) as? JsonArray ?: return@runCatching
                     val done = readKept("keep_imported")?.lines()?.toSet().orEmpty()
+                    _accountSubs.value = arr.mapNotNull { ((it as? JsonObject)?.get("server_key") as? JsonPrimitive)?.contentOrNull }
+                        .filter { it.startsWith("http") }.map { it.trim().trimEnd('/').lowercase() }.toSet()
                     val fresh = arr.mapNotNull { ((it as? JsonObject)?.get("server_key") as? JsonPrimitive)?.contentOrNull }
                         .filter { it.startsWith("http") && it !in done }.distinct()
                     if (fresh.isNotEmpty()) {

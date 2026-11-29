@@ -846,6 +846,18 @@ fun HomeScreen(
     val authToken by ImbaAuth.token.collectAsState()
     val authProfile by ImbaAuth.profile.collectAsState()
     val accountVersion by ImbaAuth.version.collectAsState()
+    // One account = one subscription. Whatever else is in the list (a subscription from another account, one added
+    // earlier, one left after sign-out) is removed; the WDTT channels of the bypass switch are never touched.
+    val accountSubs by ImbaAuth.accountSubs.collectAsState()
+    LaunchedEffect(authToken, accountSubs, locations.size, locationViewModel.hasLoadedLocations) {
+        if (!locationViewModel.hasLoadedLocations) return@LaunchedEffect
+        val stray = locations.filter { l ->
+            val url = l.subscriptionUrl?.trim()?.trimEnd('/')?.lowercase()
+            l.config?.engine != org.olcbox.app.data.model.EngineType.VkTurn && !url.isNullOrBlank() &&
+                (authToken == null || (accountSubs.isNotEmpty() && url !in accountSubs))
+        }.map { it.storageId }
+        if (stray.isNotEmpty()) locationViewModel.deleteLocations(stray) { viewModel.loadCurrentConfig() }
+    }
     LaunchedEffect(Unit) {
         ImbaAuth.start()
         launch {
