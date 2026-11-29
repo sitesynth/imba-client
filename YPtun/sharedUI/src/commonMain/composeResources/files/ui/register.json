@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 30,
+  "rev": 31,
   "screen": "register",
   "top": [
     {
@@ -131,12 +131,12 @@
             {
               "type": "button",
               "fill": "width",
-              "height": 46,
+              "height": 52,
               "bg": "#FFFFFF",
               "color": "#111111",
               "shadow": 3,
               "shadow_color": "#111111",
-              "radius": 23,
+              "radius": 26,
               "icon": "google",
               "i18n": {
                 "ru": "Продолжить с Google",
@@ -151,12 +151,12 @@
             {
               "type": "button",
               "fill": "width",
-              "height": 46,
+              "height": 52,
               "bg": "#4A86F0",
               "color": "#FFFFFF",
               "shadow": 3,
               "shadow_color": "#CFCFCF",
-              "radius": 23,
+              "radius": 26,
               "icon": "vk",
               "i18n": {
                 "ru": "Продолжить с VK ID",
@@ -170,12 +170,12 @@
             {
               "type": "button",
               "fill": "width",
-              "height": 46,
+              "height": 52,
               "bg": "#2AABEE",
               "color": "#FFFFFF",
               "shadow": 3,
               "shadow_color": "#CFCFCF",
-              "radius": 23,
+              "radius": 26,
               "icon": "telegram",
               "i18n": {
                 "ru": "Продолжить с Telegram",
@@ -234,8 +234,8 @@
                 "en": "Your name"
               },
               "options": {
-                "font": "15",
-                "pad_v": "12",
+                "font": "14",
+                "pad_v": "11",
                 "pad_h": "20",
                 "radius": "23"
               }
@@ -258,8 +258,8 @@
                 "en": "you@example.com"
               },
               "options": {
-                "font": "15",
-                "pad_v": "12",
+                "font": "14",
+                "pad_v": "11",
                 "pad_h": "20",
                 "radius": "23"
               }
@@ -282,8 +282,8 @@
                 "en": "••••••••"
               },
               "options": {
-                "font": "15",
-                "pad_v": "12",
+                "font": "14",
+                "pad_v": "11",
                 "pad_h": "20",
                 "radius": "23"
               }
@@ -291,12 +291,12 @@
             {
               "type": "button",
               "fill": "width",
-              "height": 46,
+              "height": 52,
               "bg": "#111111",
               "color": "#FFFFFF",
               "shadow": 3,
               "shadow_color": "#CFCFCF",
-              "radius": 23,
+              "radius": 26,
               "i18n": {
                 "ru": "Создать аккаунт →",
                 "en": "Create account →"
