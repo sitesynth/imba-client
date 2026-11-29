@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 6,
+  "rev": 7,
   "screen": "login",
   "top": [
     {
@@ -81,14 +81,14 @@
       "fill": "both",
       "padding_h": 16,
       "padding_v": 10,
-      "spacing": 14,
+      "spacing": 8,
       "align": "center",
       "children": [
         {
           "type": "box",
-          "width": 60,
-          "height": 60,
-          "radius": 30,
+          "width": 44,
+          "height": 44,
+          "radius": 22,
           "bg": "#55DB9C",
           "border": 2,
           "align": "center",
@@ -96,7 +96,7 @@
             {
               "type": "icon",
               "icon": "check",
-              "size": 30
+              "size": 22
             }
           ]
         },
@@ -108,7 +108,7 @@
           },
           "style": "display",
           "caps": true,
-          "size": 26,
+          "size": 20,
           "align": "center"
         },
         {
@@ -123,57 +123,59 @@
         {
           "type": "card",
           "fill": "width",
-          "padding": 16,
-          "radius": 28,
+          "padding": 14,
+          "radius": 24,
           "bg": "#FFFFFF",
-          "spacing": 12,
+          "spacing": 9,
           "children": [
             {
               "type": "button",
               "fill": "width",
-              "height": 56,
+              "height": 46,
               "bg": "#FFFFFF",
               "color": "#111111",
               "shadow": 3,
               "shadow_color": "#111111",
-              "radius": 28,
+              "radius": 23,
               "icon": "google",
               "i18n": {
                 "ru": "Войти через Google",
                 "en": "Sign in with Google"
               },
               "action": {
-                "name": "login"
+                "name": "login",
+                "url": "https://www.imba.run"
               },
               "border": 2
             },
             {
               "type": "button",
               "fill": "width",
-              "height": 56,
+              "height": 46,
               "bg": "#4A86F0",
               "color": "#FFFFFF",
               "shadow": 3,
               "shadow_color": "#CFCFCF",
-              "radius": 28,
+              "radius": 23,
               "icon": "vk",
               "i18n": {
                 "ru": "Войти через VK ID",
                 "en": "Sign in with VK ID"
               },
               "action": {
-                "name": "login"
+                "name": "login",
+                "url": "https://www.imba.run"
               }
             },
             {
               "type": "button",
               "fill": "width",
-              "height": 56,
+              "height": 46,
               "bg": "#2AABEE",
               "color": "#FFFFFF",
               "shadow": 3,
               "shadow_color": "#CFCFCF",
-              "radius": 28,
+              "radius": 23,
               "icon": "telegram",
               "i18n": {
                 "ru": "Войти через Telegram",
@@ -185,6 +187,30 @@
                 "then": {
                   "name": "login_code"
                 }
+              }
+            },
+            {
+              "type": "button",
+              "fill": "width",
+              "height": 46,
+              "bg": "#FFF0B8",
+              "color": "#111111",
+              "border": 2,
+              "shadow": 3,
+              "shadow_color": "#111111",
+              "radius": 23,
+              "i18n": {
+                "ru": "Войти по ссылке из письма (без пароля)",
+                "en": "Email me a sign-in link (no password)"
+              },
+              "action": {
+                "name": "api",
+                "url": "/v1/auth/magic-link",
+                "body": {
+                  "email": "{{form.email}}",
+                  "frontend_url": "https://imba.run"
+                },
+                "success_text": "Если такой аккаунт есть, ссылка для входа уже в почте."
               }
             },
             {
@@ -278,12 +304,12 @@
             {
               "type": "button",
               "fill": "width",
-              "height": 56,
+              "height": 46,
               "bg": "#111111",
               "color": "#FFFFFF",
               "shadow": 3,
               "shadow_color": "#CFCFCF",
-              "radius": 28,
+              "radius": 23,
               "i18n": {
                 "ru": "Войти →",
                 "en": "Sign in →"
