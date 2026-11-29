@@ -124,7 +124,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
+import org.olcbox.app.ui.sdui.ImbaOutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -727,7 +727,7 @@ private fun ColorPickerDialog(
                         .clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
                         .background(color)
                 )
-                OutlinedTextField(
+                ImbaOutlinedTextField(
                     value = hex,
                     onValueChange = { input ->
                         hex = input.uppercase()
@@ -1596,7 +1596,7 @@ private fun SplitTunnelingAppListContent(
 
         Spacer(Modifier.height(16.dp))
 
-        OutlinedTextField(
+        ImbaOutlinedTextField(
             value = query,
             onValueChange = { value ->
                 if (value != query) {
@@ -2562,7 +2562,7 @@ private fun SocksProxyTextField(
     supportingText: String?,
     keyboardOptions: KeyboardOptions
 ) {
-    OutlinedTextField(
+    ImbaOutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = Modifier.fillMaxWidth(),
@@ -3109,7 +3109,7 @@ private fun SingBoxRuleCard(
                 }
             }
             // Optional label for the rule (UI only; not part of the sing-box config).
-            OutlinedTextField(
+            ImbaOutlinedTextField(
                 value = draft.name,
                 onValueChange = { onChange(draft.copy(name = it)) },
                 label = { Text(s.routingRuleName) },
@@ -3153,7 +3153,7 @@ private fun SingBoxRuleCard(
                     }
                 }
             }
-            OutlinedTextField(
+            ImbaOutlinedTextField(
                 value = draft.domains,
                 onValueChange = { onChange(draft.copy(domains = it)) },
                 label = { Text(s.routingRuleDomains) },
@@ -3161,7 +3161,7 @@ private fun SingBoxRuleCard(
                 minLines = 1,
                 modifier = Modifier.fillMaxWidth()
             )
-            OutlinedTextField(
+            ImbaOutlinedTextField(
                 value = draft.ip,
                 onValueChange = { onChange(draft.copy(ip = it)) },
                 label = { Text(s.routingRuleIps) },
@@ -3169,7 +3169,7 @@ private fun SingBoxRuleCard(
                 minLines = 1,
                 modifier = Modifier.fillMaxWidth()
             )
-            OutlinedTextField(
+            ImbaOutlinedTextField(
                 value = draft.source,
                 onValueChange = { onChange(draft.copy(source = it)) },
                 label = { Text(s.routingRuleSource) },
@@ -3178,7 +3178,7 @@ private fun SingBoxRuleCard(
                 modifier = Modifier.fillMaxWidth()
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
+                ImbaOutlinedTextField(
                     value = draft.port,
                     onValueChange = { onChange(draft.copy(port = it)) },
                     label = { Text(s.routingRulePort) },
@@ -3186,7 +3186,7 @@ private fun SingBoxRuleCard(
                     singleLine = true,
                     modifier = Modifier.weight(1f)
                 )
-                OutlinedTextField(
+                ImbaOutlinedTextField(
                     value = draft.protocol,
                     onValueChange = { onChange(draft.copy(protocol = it)) },
                     label = { Text(s.routingRuleProtocol) },
@@ -3195,7 +3195,7 @@ private fun SingBoxRuleCard(
                     modifier = Modifier.weight(1f)
                 )
             }
-            OutlinedTextField(
+            ImbaOutlinedTextField(
                 value = draft.sourcePort,
                 onValueChange = { onChange(draft.copy(sourcePort = it)) },
                 label = { Text(s.routingRuleSourcePort) },
@@ -3203,7 +3203,7 @@ private fun SingBoxRuleCard(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
-            OutlinedTextField(
+            ImbaOutlinedTextField(
                 value = draft.client,
                 onValueChange = { onChange(draft.copy(client = it)) },
                 label = { Text(s.routingRuleClient) },
@@ -3211,7 +3211,7 @@ private fun SingBoxRuleCard(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
-            OutlinedTextField(
+            ImbaOutlinedTextField(
                 value = draft.clashMode,
                 onValueChange = { onChange(draft.copy(clashMode = it)) },
                 label = { Text(s.routingRuleClashMode) },
@@ -3219,7 +3219,7 @@ private fun SingBoxRuleCard(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
-            OutlinedTextField(
+            ImbaOutlinedTextField(
                 value = draft.packageNames,
                 onValueChange = { onChange(draft.copy(packageNames = it)) },
                 label = { Text(s.routingRuleApps) },
@@ -3228,7 +3228,7 @@ private fun SingBoxRuleCard(
                 minLines = 1,
                 modifier = Modifier.fillMaxWidth()
             )
-            OutlinedTextField(
+            ImbaOutlinedTextField(
                 value = draft.packageRegex,
                 onValueChange = { onChange(draft.copy(packageRegex = it)) },
                 label = { Text(s.routingRulePackageRegex) },
@@ -3347,7 +3347,7 @@ private fun TrafficSettingsContent(
         }
 
         SettingsSectionLabel(s.dns)
-        OutlinedTextField(
+        ImbaOutlinedTextField(
             value = remoteDns,
             onValueChange = { remoteDns = it },
             label = { Text(s.remoteDnsLabel) },
@@ -3356,7 +3356,7 @@ private fun TrafficSettingsContent(
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
-        OutlinedTextField(
+        ImbaOutlinedTextField(
             value = remoteDns2,
             onValueChange = { remoteDns2 = it },
             label = { Text(s.remoteDns2Label) },
@@ -3364,7 +3364,7 @@ private fun TrafficSettingsContent(
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
-        OutlinedTextField(
+        ImbaOutlinedTextField(
             value = directDns,
             onValueChange = { directDns = it },
             label = { Text(s.directDnsLabel) },
@@ -3401,7 +3401,7 @@ private fun TrafficSettingsContent(
                     )
                 }
             }
-            OutlinedTextField(
+            ImbaOutlinedTextField(
                 value = muxMax,
                 onValueChange = { muxMax = it.filter { ch -> ch.isDigit() }.take(2) },
                 label = { Text(s.muxMaxConnections) },
@@ -3419,21 +3419,21 @@ private fun TrafficSettingsContent(
         ) { fragEnabled = it }
 
         if (fragEnabled) {
-            OutlinedTextField(
+            ImbaOutlinedTextField(
                 value = fragPackets,
                 onValueChange = { fragPackets = it },
                 label = { Text(s.fragmentPackets) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
-            OutlinedTextField(
+            ImbaOutlinedTextField(
                 value = fragLength,
                 onValueChange = { fragLength = it },
                 label = { Text(s.fragmentLength) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
-            OutlinedTextField(
+            ImbaOutlinedTextField(
                 value = fragInterval,
                 onValueChange = { fragInterval = it },
                 label = { Text(s.fragmentInterval) },
@@ -3443,7 +3443,7 @@ private fun TrafficSettingsContent(
         }
 
         SettingsSectionLabel("MTU")
-        OutlinedTextField(
+        ImbaOutlinedTextField(
             value = mtu,
             onValueChange = { mtu = it.filter { ch -> ch.isDigit() }.take(4) },
             label = { Text(s.mtuLabel) },
@@ -3808,7 +3808,7 @@ private fun ExperimentalContent(
             subtitle = s.useTelemostCookiesSubtitle,
             checked = settings.telemostCookiesEnabled
         ) { onChanged(settings.copy(telemostCookiesEnabled = it)) }
-        OutlinedTextField(
+        ImbaOutlinedTextField(
             value = settings.telemostCookies,
             onValueChange = { onChanged(settings.copy(telemostCookies = it)) },
             label = { Text(s.telemostCookieHeader) },

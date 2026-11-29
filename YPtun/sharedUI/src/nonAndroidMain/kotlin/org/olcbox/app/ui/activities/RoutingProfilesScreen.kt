@@ -32,7 +32,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import org.olcbox.app.ui.sdui.ImbaOutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -96,7 +96,7 @@ internal fun RoutingProfilesContent(
                         Spacer(Modifier.width(8.dp))
                         Text(s.routingExportCopy)
                     }
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = shareImportText,
                         onValueChange = { shareImportText = it; importError = null },
                         label = { Text(s.routingImportPaste) },
@@ -260,14 +260,14 @@ internal fun RoutingProfilesContent(
         )
         var geoipUrl by remember(state.geoipUrl) { mutableStateOf(state.geoipUrl) }
         var geositeUrl by remember(state.geositeUrl) { mutableStateOf(state.geositeUrl) }
-        OutlinedTextField(
+        ImbaOutlinedTextField(
             value = geoipUrl,
             onValueChange = { geoipUrl = it },
             label = { Text(s.routingGeoipUrl) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        OutlinedTextField(
+        ImbaOutlinedTextField(
             value = geositeUrl,
             onValueChange = { geositeUrl = it },
             label = { Text(s.routingGeositeUrl) },
@@ -338,7 +338,7 @@ internal fun RoutingProfilesContent(
                         )
                         Spacer(Modifier.height(4.dp))
                     }
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = link,
                         onValueChange = { link = it; importError = null },
                         label = { Text(s.routingProfileImportLink) },
@@ -450,7 +450,7 @@ private fun RoutingProfileEditor(
             )
         }
 
-        OutlinedTextField(
+        ImbaOutlinedTextField(
             value = name,
             onValueChange = { name = it },
             label = { Text(s.routingProfileName) },
@@ -485,7 +485,7 @@ private fun RoutingProfileEditor(
         }
 
         SectionLabel(s.routingProfileDnsHint)
-        OutlinedTextField(
+        ImbaOutlinedTextField(
             value = remoteDns,
             onValueChange = { remoteDns = it },
             label = { Text(s.remoteDnsLabel) },
@@ -493,7 +493,7 @@ private fun RoutingProfileEditor(
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        OutlinedTextField(
+        ImbaOutlinedTextField(
             value = directDns,
             onValueChange = { directDns = it },
             label = { Text(s.directDnsLabel) },
@@ -510,7 +510,7 @@ private fun RoutingProfileEditor(
         BucketField(s.routingBlockIp, s.routingIpSelectorsHint, blockIp) { blockIp = it }
 
         SectionLabel(s.routingGeoDatabases)
-        OutlinedTextField(
+        ImbaOutlinedTextField(
             value = geoipUrl,
             onValueChange = { geoipUrl = it },
             label = { Text(s.routingGeoipUrl) },
@@ -518,7 +518,7 @@ private fun RoutingProfileEditor(
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        OutlinedTextField(
+        ImbaOutlinedTextField(
             value = geositeUrl,
             onValueChange = { geositeUrl = it },
             label = { Text(s.routingGeositeUrl) },
@@ -593,7 +593,7 @@ private fun RoutingProfileEditor(
 
 @Composable
 private fun BucketField(label: String, hint: String, value: String, onChange: (String) -> Unit) {
-    OutlinedTextField(
+    ImbaOutlinedTextField(
         value = value,
         onValueChange = onChange,
         label = { Text(label) },

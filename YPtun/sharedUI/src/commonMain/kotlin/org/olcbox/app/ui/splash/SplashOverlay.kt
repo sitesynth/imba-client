@@ -53,7 +53,7 @@ import kotlinx.datetime.toLocalDateTime
 import org.olcbox.app.ui.theme.imbaDisplayFamily
 
 private val SplashGround = Color(0xFF2E7DF6)        // the system splash colour, so the hand-over has no flash
-private const val LOGO_ONLY_END_FRAME = 160f         // returning users: ~2.7 s of the logo, no sign-in morph
+private const val LOGO_ONLY_END_FRAME = 180f         // returning users: the whole logo part (~3 s, stickers switch at 180), no sign-in morph
 private var refreshStarted = false
 
 /**
@@ -78,7 +78,8 @@ internal fun SplashOverlay() {
         }
     }
 
-    AnimatedVisibility(visible = visible, exit = fadeOut(tween(350))) {
+    // dissolves into the screen underneath instead of cutting to it
+    AnimatedVisibility(visible = visible, exit = fadeOut(tween(700, easing = androidx.compose.animation.core.FastOutSlowInEasing))) {
         BoxWithConstraints(
             Modifier
                 .fillMaxSize()
