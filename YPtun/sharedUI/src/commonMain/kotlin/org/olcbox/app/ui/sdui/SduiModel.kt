@@ -134,7 +134,7 @@ internal object SduiSchema {
     private const val MAX_DEPTH = 24
 
     val containers = setOf("column", "row", "box", "card", "scroll", "grid", "list", "menu")
-    val leaves = setOf("text", "button", "icon", "image", "divider", "spacer", "banner", "widget", "input", "icon_button", "progress", "qr", "marquee")
+    val leaves = setOf("text", "button", "icon", "image", "divider", "spacer", "banner", "widget", "input", "icon_button", "progress", "qr", "marquee", "lottie")
     /** Widgets that emit several rows into a scrolling list; each may appear once per scroll list. */
     val lazyWidgets = setOf("server_list", "subscriptions_refresh", "selection_bar")
     /** A screen without these is rejected, so a bad file cannot leave the user unable to connect. */

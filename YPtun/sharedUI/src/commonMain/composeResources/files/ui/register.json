@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 4,
+  "rev": 5,
   "screen": "register",
   "top": [
     {
@@ -232,7 +232,11 @@
               "i18n": {
                 "ru": "Как к вам обращаться",
                 "en": "Your name"
-              }
+              },
+              "size": 14,
+              "padding_v": 7,
+              "padding_h": 14,
+              "radius": 18
             },
             {
               "type": "text",
@@ -250,7 +254,11 @@
               "i18n": {
                 "ru": "you@example.com",
                 "en": "you@example.com"
-              }
+              },
+              "size": 14,
+              "padding_v": 7,
+              "padding_h": 14,
+              "radius": 18
             },
             {
               "type": "text",
@@ -268,7 +276,11 @@
               "i18n": {
                 "ru": "••••••••",
                 "en": "••••••••"
-              }
+              },
+              "size": 14,
+              "padding_v": 7,
+              "padding_h": 14,
+              "radius": 18
             },
             {
               "type": "button",

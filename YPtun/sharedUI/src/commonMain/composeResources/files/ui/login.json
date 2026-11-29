@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 11,
+  "rev": 12,
   "screen": "login",
   "top": [
     {
@@ -203,7 +203,11 @@
                   "i18n": {
                     "ru": "Email — вход без пароля",
                     "en": "Email — sign in without password"
-                  }
+                  },
+                  "size": 14,
+                  "padding_v": 7,
+                  "padding_h": 14,
+                  "radius": 18
                 },
                 {
                   "type": "box",
@@ -275,7 +279,11 @@
               "i18n": {
                 "ru": "you@example.com",
                 "en": "you@example.com"
-              }
+              },
+              "size": 14,
+              "padding_v": 7,
+              "padding_h": 14,
+              "radius": 18
             },
             {
               "type": "text",
@@ -294,7 +302,11 @@
                 "ru": "••••••••",
                 "en": "••••••••"
               },
-              "show_if": "{{form.pwshow}}!=1"
+              "show_if": "{{form.pwshow}}!=1",
+              "size": 14,
+              "padding_v": 7,
+              "padding_h": 14,
+              "radius": 18
             },
             {
               "type": "input",
@@ -304,7 +316,11 @@
                 "ru": "Пароль",
                 "en": "Password"
               },
-              "show_if": "{{form.pwshow}}==1"
+              "show_if": "{{form.pwshow}}==1",
+              "size": 14,
+              "padding_v": 7,
+              "padding_h": 14,
+              "radius": 18
             },
             {
               "type": "row",

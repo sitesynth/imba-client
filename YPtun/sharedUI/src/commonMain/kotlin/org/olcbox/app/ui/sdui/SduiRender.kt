@@ -310,6 +310,7 @@ internal fun SduiNodeView(n0: SduiNode, host: SduiHost, extra0: Modifier) {
             ),
             n.mod(extra).fillMaxWidth(),
         )
+        "lottie" -> SduiLottieView(host.fill(n.url.orEmpty()).trim(), n.value != "once", n.mod(extra))
         "qr" -> {
             val code = host.fill(n.text.orEmpty()).trim()
             if (code.isNotEmpty()) QrCodeView(code, (n.size ?: 200f).toInt(), n.mod(extra))
@@ -365,6 +366,11 @@ internal fun SduiNodeView(n0: SduiNode, host: SduiHost, extra0: Modifier) {
                 label = host.text(n),
                 modifier = n.mod(extra).fillMaxWidth(),
                 password = password,
+                eye = n.options?.get("eye") == "1",
+                fontSize = n.size,
+                radius = n.radius,
+                padV = n.paddingV,
+                padH = n.paddingH,
                 keyboardType = when (n.variant) {
                     "email" -> androidx.compose.ui.text.input.KeyboardType.Email
                     "password" -> androidx.compose.ui.text.input.KeyboardType.Password

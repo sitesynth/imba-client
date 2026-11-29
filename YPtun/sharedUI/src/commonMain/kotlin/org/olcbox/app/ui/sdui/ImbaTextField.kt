@@ -23,6 +23,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /**
  * Text field on plain foundation BasicTextField. Material3's OutlinedTextField crashes the desktop build
@@ -35,12 +36,18 @@ internal fun ImbaTextField(
     label: String,
     modifier: Modifier = Modifier,
     password: Boolean = false,
+    eye: Boolean = false,
+    fontSize: Float? = null,
+    radius: Float? = null,
+    padV: Float? = null,
+    padH: Float? = null,
     keyboardType: KeyboardType = KeyboardType.Text,
     singleLine: Boolean = true,
     maxLines: Int = 1,
 ) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape((radius ?: 20f).dp)
     val cs = MaterialTheme.colorScheme
+    val textStyle = MaterialTheme.typography.bodyMedium.let { if (fontSize != null) it.copy(fontSize = fontSize.sp) else it }
     var shown by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     BasicTextField(
         value = value,
@@ -48,8 +55,8 @@ internal fun ImbaTextField(
         modifier = modifier
             .background(Color(0xFFF1EFE8), shape)
             .border(2.dp, Color(0xFF111111), shape)
-            .padding(start = 16.dp, end = if (password) 8.dp else 16.dp, top = 10.dp, bottom = 10.dp),
-        textStyle = MaterialTheme.typography.bodyMedium.copy(color = cs.onSurface),
+            .padding(start = (padH ?: 16f).dp, end = if (eye) 8.dp else (padH ?: 16f).dp, top = (padV ?: 10f).dp, bottom = (padV ?: 10f).dp),
+        textStyle = textStyle.copy(color = cs.onSurface),
         singleLine = singleLine,
         maxLines = if (singleLine) 1 else maxLines,
         visualTransformation = if (password && !shown) PasswordVisualTransformation() else VisualTransformation.None,
@@ -58,10 +65,10 @@ internal fun ImbaTextField(
         decorationBox = { inner ->
             androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
-                    if (value.isEmpty()) Text(label, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+                    if (value.isEmpty()) Text(label, style = textStyle, color = cs.onSurfaceVariant)
                     inner()
                 }
-                if (password) {
+                if (eye) {
                     Box(
                         Modifier.size(28.dp).clickable(
                             interactionSource = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
