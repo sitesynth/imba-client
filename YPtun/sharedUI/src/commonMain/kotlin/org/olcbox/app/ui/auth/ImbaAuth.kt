@@ -244,6 +244,7 @@ object ImbaAuth {
         )
         known[detail]?.let { return if (ru) it.first else it.second }
         return when {
+            code == 402 -> if (ru) "Недостаточно средств на балансе — пополните его." else "Not enough balance, top it up."
             code == 429 -> if (ru) "Слишком много попыток. Подождите пару минут." else "Too many attempts. Wait a couple of minutes."
             code == 422 -> if (ru) "Проверьте, правильно ли заполнены поля." else "Check the fields."
             detail != null -> detail
@@ -260,8 +261,8 @@ object ImbaAuth {
         login: Boolean,
         successText: String?,
         errorText: String?,
-    ): Boolean {
-        if (!path.startsWith("/v1/") || ".." in path || "://" in path || ' ' in path) return false
+    ): JsonObject? {
+        if (!path.startsWith("/v1/") || ".." in path || "://" in path || ' ' in path) return null
         var code = 0
         var answer: JsonObject? = null
         runCatching {
@@ -287,7 +288,7 @@ object ImbaAuth {
         if (!ok) {
             val detail = (answer?.get("detail") as? JsonPrimitive)?.contentOrNull
             notices.emit(errorText ?: humanError(code, detail))
-            return false
+            return null
         }
         if (login) {
             val t = (answer?.get("token") as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
@@ -298,6 +299,30 @@ object ImbaAuth {
             }
         }
         successText?.let { notices.emit(it) }
-        return true
+        return answer ?: JsonObject(emptyMap())
+    }
+
+    fun refreshAccount() {
+        scope.launch { refresh() }
+    }
+
+    /** GET of an array of objects for JSON lists; scalar fields as text ("790.0" -> "790"). Null when it failed. */
+    internal suspend fun getList(path: String): List<Map<String, String>>? {
+        if (!path.startsWith("/v1/") || ".." in path || "://" in path || ' ' in path) return null
+        return runCatching {
+            val client = createProxyHttpClient(requestTimeoutMs = 15_000, socketTimeoutMs = 15_000)
+            try {
+                val token = _token.value
+                val r = client.get("$API$path") { if (token != null) header(HttpHeaders.Authorization, "Bearer $token") }
+                if (!r.status.isSuccess()) return@runCatching null
+                (json.parseToJsonElement(r.bodyAsText()) as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.map { o ->
+                    o.entries.mapNotNull { (k, v) ->
+                        (v as? JsonPrimitive)?.contentOrNull?.let { txt -> k to (if (txt.endsWith(".0")) txt.dropLast(2) else txt) }
+                    }.toMap()
+                }
+            } finally {
+                runCatching { client.close() }
+            }
+        }.getOrNull()
     }
 }

@@ -55,6 +55,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -121,6 +122,10 @@ internal class SduiHost(
     /** Runs a whitelisted action; the host decides how (unknown names are never passed in). */
     val onAction: (SduiAction) -> Unit,
 ) {
+    /** The same host with extra template values (list items: item.<field>). */
+    fun withData(extra: Map<String, String>) =
+        SduiHost(env, widgets, lazyWidgets, data + extra, scrollState, uriHandler, form, scope, onAction)
+
     /** {{form.x}} from the inputs, then {{key}} from [data]. */
     fun fill(s: String): String {
         var out = s
@@ -142,8 +147,19 @@ internal class SduiHost(
                     successText = a.successText,
                     errorText = a.errorText,
                 )
-                if (ok) dispatch(a.then)
+                if (ok != null) {
+                    a.open?.let { field ->
+                        (ok[field] as? kotlinx.serialization.json.JsonPrimitive)?.content
+                            ?.takeIf { it.startsWith("https://") }
+                            ?.let { runCatching { uriHandler.openUri(it) } }
+                    }
+                    dispatch(a.then)
+                }
             }
+            return
+        }
+        if (a.name == "refresh_account") {
+            org.olcbox.app.ui.auth.ImbaAuth.refreshAccount()
             return
         }
         if (a.name == "open_url") {
@@ -157,7 +173,7 @@ internal class SduiHost(
     fun text(n: SduiNode): String {
         val base = n.i18n?.let { it[env.lang] ?: it["en"] ?: it["ru"] ?: it.values.firstOrNull() } ?: n.text ?: ""
         return data.entries.fold(base) { acc, e -> acc.replace("{{" + e.key + "}}", e.value) }
-            .replace(Regex("\\{\\{[A-Za-z0-9_]+\\}\\}"), "")
+            .replace(Regex("\\{\\{[A-Za-z0-9_.]+\\}\\}"), "")
     }
 }
 
@@ -209,6 +225,7 @@ internal fun SduiNodeView(n: SduiNode, host: SduiHost, extra: Modifier) {
             }
         }
         "scroll" -> SduiScroll(n, host, extra)
+        "list" -> SduiApiList(n, host, extra)
         "grid" -> {
             val cols = (n.columns ?: 2).coerceIn(1, 6)
             val sp = (n.spacing ?: 8f).dp
@@ -300,6 +317,26 @@ private fun androidx.compose.foundation.layout.RowScope.SduiRowKids(n: SduiNode,
     n.children.forEach { c ->
         if (c.type in known && c.cond.matches(host.env)) {
             SduiNodeView(c, host, if (c.weight != null) Modifier.weight(c.weight) else Modifier)
+        }
+    }
+}
+
+/** Rows from an API answer (an array of objects at `url`): `children` is the template of one row, {{item.<field>}}. */
+@Composable
+private fun SduiApiList(n: SduiNode, host: SduiHost, extra: Modifier) {
+    val path = n.url ?: return
+    var items by androidx.compose.runtime.remember(path) { androidx.compose.runtime.mutableStateOf<List<Map<String, String>>?>(null) }
+    androidx.compose.runtime.LaunchedEffect(path, host.env.loggedIn) {
+        items = org.olcbox.app.ui.auth.ImbaAuth.getList(path)
+    }
+    val list = items ?: return
+    Column(modifier = n.mod(extra), verticalArrangement = n.vArrange(), horizontalAlignment = n.hAlign()) {
+        if (list.isEmpty() && (n.text != null || n.i18n != null)) {
+            Text(host.text(n), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        list.forEach { item ->
+            val h = host.withData(item.mapKeys { "item." + it.key })
+            n.children.forEach { c -> if (c.type in known && c.cond.matches(h.env)) SduiNodeView(c, h, Modifier) }
         }
     }
 }

@@ -20,6 +20,8 @@ internal data class SduiScreen(
     val bottom: List<SduiNode> = emptyList(),
     /** Start-up flow: an overlay screen shown first (after the splash) when the conditions hold, e.g. sign-in. */
     val gate: SduiGate? = null,
+    /** Runs when the screen is shown (e.g. refresh_account to show the current balance). */
+    @SerialName("on_open") val onOpen: SduiAction? = null,
 )
 
 @Serializable
@@ -93,6 +95,8 @@ internal data class SduiAction(
     @SerialName("error_text") val errorText: String? = null,
     /** Next action after success (e.g. register -> login -> open the cabinet). */
     val then: SduiAction? = null,
+    /** Field of the answer holding an https link to open (e.g. "payment_url" of an invoice). */
+    val open: String? = null,
 )
 
 /** Show the node only when every present condition holds. */
@@ -116,7 +120,7 @@ internal object SduiSchema {
     private const val MAX_NODES = 500
     private const val MAX_DEPTH = 24
 
-    val containers = setOf("column", "row", "box", "card", "scroll", "grid")
+    val containers = setOf("column", "row", "box", "card", "scroll", "grid", "list")
     val leaves = setOf("text", "button", "icon", "image", "divider", "spacer", "banner", "widget", "input")
     /** Widgets that emit several rows into a scrolling list; each may appear once per scroll list. */
     val lazyWidgets = setOf("server_list", "subscriptions_refresh", "selection_bar")
@@ -126,7 +130,7 @@ internal object SduiSchema {
     val actions = setOf(
         "connect_toggle", "auto_connect", "open_add_sheet", "open_settings", "open_logs", "open_url",
         "open_screen", "back", "paste_clipboard", "refresh_subscriptions", "copy_config", "exit",
-        "open_cabinet", "login", "login_code", "logout", "api",
+        "open_cabinet", "login", "login_code", "logout", "api", "refresh_account",
     )
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true; coerceInputValues = true }

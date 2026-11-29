@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "rev": 1,
+  "screen": "tariffs",
+  "on_open": {
+    "name": "refresh_account"
+  },
+  "top": [
+    {
+      "type": "row",
+      "padding_h": 8,
+      "padding_v": 8,
+      "align": "center",
+      "spacing": 4,
+      "children": [
+        {
+          "type": "button",
+          "variant": "text",
+          "icon": "close",
+          "i18n": {
+            "ru": "Назад",
+            "en": "Back"
+          },
+          "action": {
+            "name": "back"
+          }
+        },
+        {
+          "type": "text",
+          "style": "title",
+          "bold": true,
+          "i18n": {
+            "ru": "Тарифы VPN",
+            "en": "VPN plans"
+          }
+        }
+      ]
+    }
+  ],
+  "body": [
+    {
+      "type": "scroll",
+      "fill": "both",
+      "padding": 16,
+      "spacing": 12,
+      "children": [
+        {
+          "type": "card",
+          "fill": "width",
+          "padding": 14,
+          "children": [
+            {
+              "type": "text",
+              "size": 13,
+              "color": "onSurfaceVariant",
+              "i18n": {
+                "ru": "Баланс",
+                "en": "Balance"
+              }
+            },
+            {
+              "type": "text",
+              "size": 22,
+              "bold": true,
+              "text": "$ {{me_balance}}"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "url": "/v1/me/vpn/tariffs",
+          "spacing": 10,
+          "fill": "width",
+          "i18n": {
+            "ru": "Не удалось загрузить тарифы.",
+            "en": "Could not load plans."
+          },
+          "children": [
+            {
+              "type": "card",
+              "fill": "width",
+              "padding": 14,
+              "spacing": 6,
+              "children": [
+                {
+                  "type": "row",
+                  "fill": "width",
+                  "arrange": "between",
+                  "align": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "style": "title",
+                      "bold": true,
+                      "i18n": {
+                        "ru": "{{item.months}} мес.",
+                        "en": "{{item.months}} mo."
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "bold": true,
+                      "color": "primary",
+                      "text": "{{item.badge}}"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "i18n": {
+                    "ru": "{{item.total_rub}} ₽ · ${{item.total_usd}}",
+                    "en": "${{item.total_usd}} · {{item.total_rub}} ₽"
+                  }
+                },
+                {
+                  "type": "text",
+                  "size": 12,
+                  "color": "onSurfaceVariant",
+                  "i18n": {
+                    "ru": "{{item.price_rub}} ₽ в месяц",
+                    "en": "${{item.price_usd}} per month"
+                  }
+                },
+                {
+                  "type": "button",
+                  "fill": "width",
+                  "icon": "bolt",
+                  "i18n": {
+                    "ru": "Купить с баланса",
+                    "en": "Buy from balance"
+                  },
+                  "action": {
+                    "name": "api",
+                    "url": "/v1/me/vpn/purchase",
+                    "body": {
+                      "months": "{{item.months}}",
+                      "server_id": "c973f18c-36df-4926-b369-05ebc0604579"
+                    },
+                    "success_text": "Готово: подписка оформлена и уже добавлена в приложение.",
+                    "then": {
+                      "name": "refresh_account"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "button",
+          "variant": "tonal",
+          "fill": "width",
+          "icon": "add",
+          "i18n": {
+            "ru": "Пополнить баланс",
+            "en": "Top up balance"
+          },
+          "action": {
+            "name": "open_screen",
+            "screen": "topup"
+          }
+        }
+      ]
+    }
+  ],
+  "bottom": []
+}

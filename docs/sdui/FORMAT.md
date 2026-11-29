@@ -16,7 +16,8 @@
 
 ## Контейнеры
 `column`, `row`, `box` (`align`: top_start|top_center|top_end|center|center_start|center_end|bottom_*), `card`,
-`scroll` (LazyColumn; `id:"main"` — основной список, его позиция запоминается), `grid` (`columns` 1–6).
+`list` (строки из ответа API: `url` — GET-путь `/v1/...` с массивом объектов, `children` — шаблон одной строки,
+поля строки как `{{item.<поле>}}`, `text`/`i18n` — что показать, если пусто), `scroll` (LazyColumn; `id:"main"` — основной список, его позиция запоминается), `grid` (`columns` 1–6).
 
 ## Элементы
 - `text` — `text` или `i18n:{ru,en,...}`; `style` title|body|small|label; `size`, `bold`, `color`, `align`. В тексте `{{connection_status}}`, `{{servers_count}}`.
@@ -79,3 +80,12 @@ connect_toggle, auto_connect, open_add_sheet, open_settings, open_logs, paste_cl
 ## Порядок запуска: `gate` в корне экрана home
 `"gate": { "screen": "login", "when": { "logged_in": false, "platform": ["desktop"] }, "after_login": "cabinet", "auth_screens": ["register"] }` —
 после заставки открыть `screen`, после входа с него (или с `auth_screens`) перейти на `after_login`, кнопка `back` ведёт на главную.
+
+## Ещё про действия
+- `api` + `open: "payment_url"` — открыть ссылку из ответа (только https), напр. страницу оплаты счёта `/v1/payments/invoice`.
+- `refresh_account` — перечитать профиль (баланс, тариф) и подписки аккаунта.
+- `on_open` в корне экрана — действие при открытии экрана (обычно `refresh_account`).
+- `open_screen` кладёт текущий экран в стек, `back` возвращает на предыдущий (с пустого стека — на главную).
+
+Пример — тарифы: `list` с `url: /v1/me/vpn/tariffs`, в строке кнопка
+`{ "name": "api", "url": "/v1/me/vpn/purchase", "body": { "months": "{{item.months}}", "server_id": "<id>" } }`.

@@ -464,6 +464,8 @@ fun HomeScreen(
     }
 
     var sduiOverlay by remember { mutableStateOf<String?>(null) }
+    // screens opened on top of each other: back returns to the previous one
+    val overlayStack = remember { mutableStateListOf<String>() }
     val panelMessages: List<Pair<String, String>> = locations
             .mapNotNull { l ->
                 val sub = l.metadata?.subscription ?: return@mapNotNull null
@@ -884,8 +886,11 @@ fun HomeScreen(
                 "login" -> sduiUriHandler.openUri(ImbaAuth.loginUrl(a.url))
                 "login_code" -> loginCodeOpen = true
                 "logout" -> ImbaAuth.logout()
-                "open_screen" -> sduiOverlay = a.screen
-                "back" -> sduiOverlay = null
+                "open_screen" -> {
+                    sduiOverlay?.let { if (it != a.screen) overlayStack.add(it) }
+                    sduiOverlay = a.screen
+                }
+                "back" -> sduiOverlay = overlayStack.removeLastOrNull()
                 else -> if (!sduiExtraActions(a) && a.name == "open_cabinet") {
                     val path = a.url?.takeIf { it.startsWith("/") } ?: "/dashboard"
                     sduiUriHandler.openUri("https://www.imba.run$path")
@@ -909,7 +914,10 @@ fun HomeScreen(
         val g = sduiScreen?.gate
         val next = g?.afterLogin
         if (authToken != null) sduiForm.remove("password")
-        if (authToken != null && next != null && (sduiOverlay == g.screen || sduiOverlay in g.authScreens)) sduiOverlay = next
+        if (authToken != null && next != null && (sduiOverlay == g.screen || sduiOverlay in g.authScreens)) {
+            overlayStack.clear()
+            sduiOverlay = next
+        }
     }
 
     Scaffold(

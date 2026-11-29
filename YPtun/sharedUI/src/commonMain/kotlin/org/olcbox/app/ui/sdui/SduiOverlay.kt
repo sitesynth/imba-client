@@ -29,6 +29,7 @@ internal fun SduiOverlayScreen(name: String, host: SduiHost) {
         SduiRemote.current(name)?.let { if (it != screen) screen = it }
     }
     val s = screen ?: return
+    LaunchedEffect(s) { s.onOpen?.let { host.dispatch(it) } }
     Column(
         Modifier
             .fillMaxSize()
