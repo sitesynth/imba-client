@@ -26,8 +26,12 @@ private val cache = HashMap<String, ImageVector>()
  */
 internal fun svgIcon(name: String?): ImageVector? {
     val key = name ?: return null
-    cache[key]?.let { return it }
-    val material = generatedIconPaths[key]
+    // an icon from the app config (path data) wins over the built-in one; it is cached under its own hash
+    val remote = org.olcbox.app.remote.AppConfig.data.icons[key]
+        ?.takeIf { it.length < 8_000 && runCatching { PathParser().parsePathString(it).toNodes() }.isSuccess }   // a broken path never reaches the screen
+    val cacheKey = if (remote != null) key + "@" + remote.hashCode() else key
+    cache[cacheKey]?.let { return it }
+    val material = remote ?: generatedIconPaths[key]
     val built = if (material != null) {
         ImageVector.Builder(key, 24.dp, 24.dp, 960f, 960f)
             .addGroup(translationY = 960f)
@@ -47,6 +51,6 @@ internal fun svgIcon(name: String?): ImageVector? {
             )
             .build()
     }
-    cache[key] = built
+    cache[cacheKey] = built
     return built
 }

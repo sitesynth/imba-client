@@ -27,6 +27,8 @@ internal data class AppConfigData(
     val numbers: Map<String, Double> = emptyMap(),
     val links: Map<String, String> = emptyMap(),
     val theme: AppTheme = AppTheme(),
+    /** Icon path data (Material Symbols 960x960 viewBox, origin (0,-960)) by icon name: replaces or adds icons without a build. */
+    val icons: Map<String, String> = emptyMap(),
 )
 
 @Serializable
@@ -40,7 +42,7 @@ internal data class AppTheme(
 internal object AppConfig {
     private val BASES = listOf("https://imba.run/app/", "https://imba.live/app/")
     private const val DISK = "app_config.json"
-    private const val MAX_BYTES = 64_000
+    private const val MAX_BYTES = 200_000
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
     /** Compose state: screens that read it redraw when the file has been loaded. */
