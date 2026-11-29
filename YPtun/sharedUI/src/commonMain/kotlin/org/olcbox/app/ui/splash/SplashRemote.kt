@@ -22,6 +22,11 @@ internal data class SplashConfig(
     val version: Int = 1,
     /** Play the morph into the sign-in screen when the user is not signed in. */
     val morph: Boolean = true,
+    /** Last frame played when there is no sign-in morph (null = built-in default). Lets a retimed animation be fixed from the site. */
+    @SerialName("logo_end_frame") val logoEndFrame: Float? = null,
+    /** Pause on the last frame and length of the fade-out, in milliseconds. */
+    @SerialName("hold_ms") val holdMs: Int = 500,
+    @SerialName("fade_ms") val fadeMs: Int = 700,
     val marquee: SplashMarqueeConfig = SplashMarqueeConfig(),
     val theme: SplashThemeConfig = SplashThemeConfig(),
     val day: SplashLottieRef = SplashLottieRef("day.json"),
@@ -60,7 +65,7 @@ internal expect object SplashDisk {
 }
 
 internal object SplashRemote {
-    private const val BASE = "https://imba.live/app/splash/"
+    private val BASES = listOf("https://www.imba.run/app/splash/", "https://imba.live/app/splash/")
     private const val MAX_BYTES = 12_000_000
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
@@ -121,7 +126,11 @@ internal object SplashRemote {
     /** ETags are kept next to the files; a 304 is only trusted while the file itself is still on disk. */
     private suspend fun fetch(client: HttpClient, name: String): Fetched = runCatching {
         val etag = SplashDisk.read("$name.etag")?.decodeToString()
-        val response = client.get(BASE + name) { if (etag != null && SplashDisk.read(name) != null) header(HttpHeaders.IfNoneMatch, etag) }
+        // imba.run first (imba.live is not reachable from Russia), imba.live as the mirror
+        var response = client.get(BASES[0] + name) { if (etag != null && SplashDisk.read(name) != null) header(HttpHeaders.IfNoneMatch, etag) }
+        if (response.status != HttpStatusCode.NotModified && !response.status.isSuccess()) {
+            response = client.get(BASES[1] + name) { if (etag != null && SplashDisk.read(name) != null) header(HttpHeaders.IfNoneMatch, etag) }
+        }
         if (response.status == HttpStatusCode.NotModified) return@runCatching Fetched.Unchanged
         if (!response.status.isSuccess()) return@runCatching Fetched.Failed
         val bytes = response.bodyAsBytes()

@@ -79,7 +79,7 @@ internal fun SplashOverlay() {
     }
 
     // dissolves into the screen underneath instead of cutting to it
-    AnimatedVisibility(visible = visible, exit = fadeOut(tween(700, easing = androidx.compose.animation.core.FastOutSlowInEasing))) {
+    AnimatedVisibility(visible = visible, exit = fadeOut(tween(config?.fadeMs ?: 700, easing = androidx.compose.animation.core.FastOutSlowInEasing))) {
         BoxWithConstraints(
             Modifier
                 .fillMaxSize()
@@ -121,12 +121,12 @@ private fun SplashPlayer(cfg: SplashConfig, signedIn: Boolean, wide: Boolean, on
 
     LaunchedEffect(composition) {
         if (composition == null) return@LaunchedEffect
-        val endFrame = if (morph) totalFrames else minOf(LOGO_ONLY_END_FRAME, totalFrames)
+        val endFrame = if (morph) totalFrames else minOf(cfg.logoEndFrame ?: LOGO_ONLY_END_FRAME, totalFrames)
         progress.animateTo(
             endFrame / totalFrames,
             tween(durationMillis = (endFrame / fps * 1000).toInt().coerceAtLeast(300), easing = LinearEasing)
         )
-        delay(500)   // hold the last frame half a second longer
+        delay(cfg.holdMs.toLong())   // hold the last frame (from the splash config)
         onFinish(morph)
     }
     // a broken animation must not hold the app hostage behind a blue screen
