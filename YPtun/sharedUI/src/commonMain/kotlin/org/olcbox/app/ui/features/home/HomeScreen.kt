@@ -99,6 +99,7 @@ import org.olcbox.app.ui.i18n.LocalizationState
 import org.olcbox.app.ui.auth.ImbaAuth
 import org.olcbox.app.ui.sdui.SduiOverlayScreen
 import org.olcbox.app.ui.sdui.LocalSduiActions
+import org.olcbox.app.ui.sdui.LocalSduiOs
 import org.olcbox.app.ui.sdui.LocalSduiPlatform
 import org.olcbox.app.ui.sdui.SduiEnv
 import org.olcbox.app.ui.sdui.SduiHost
@@ -791,6 +792,7 @@ fun HomeScreen(
     val sduiDensity = androidx.compose.ui.platform.LocalDensity.current
     val sduiEnv = SduiEnv(
         platform = LocalSduiPlatform.current.ifEmpty { if (wideLayout) "desktop" else "mobile" },
+        os = LocalSduiOs.current,
         dark = MaterialTheme.colorScheme.background.luminance() < 0.5f,
         loggedIn = authToken != null,
         hasSubscription = hasSubscriptions,
@@ -889,7 +891,7 @@ fun HomeScreen(
             SnackbarHost(snackbarHostState)
         },
         topBar = {
-            if (sduiOverlay != null) Unit else if (sdui != null) SduiNodes(sdui.top, sduiHost) else appBarContent()
+            if (sduiOverlay != null) Unit else if (sdui != null) Column { SduiNodes(sdui.top, sduiHost) } else appBarContent()
         },
         bottomBar = {
             Column {

@@ -324,6 +324,16 @@ private fun useNativeTrayMenu(): Boolean {
     return build == null || build < 22000
 }
 
+/** Operating system name for the `os` condition of JSON screens. */
+private fun desktopOsName(): String {
+    val os = System.getProperty("os.name").orEmpty().lowercase()
+    return when {
+        "mac" in os -> "macos"
+        "win" in os -> "windows"
+        else -> "linux"
+    }
+}
+
 private fun quitApplication(dependencies: DesktopAppDependencies) {
     runCatching { dependencies.close() }
     runCatching { DesktopSingleInstance.release() }
@@ -1028,6 +1038,10 @@ private fun runApp(args: Array<String>) = application {
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.background)
             ) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    org.olcbox.app.ui.sdui.LocalSduiPlatform provides "desktop",
+                    org.olcbox.app.ui.sdui.LocalSduiOs provides desktopOsName(),
+                ) {
                 OlcboxAppContent(
                     homeViewModel = dependencies.homeViewModel,
                     onExitClick = { quitApplication(dependencies) },
@@ -1264,6 +1278,7 @@ private fun runApp(args: Array<String>) = application {
                         )
                     }
                 )
+                }
 
                 if (showDesktopSettings) {
                     // The full Android settings UI, ported to the JVM: routing rules + Happ

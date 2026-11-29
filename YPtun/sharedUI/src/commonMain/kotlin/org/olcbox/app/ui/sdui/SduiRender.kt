@@ -77,6 +77,7 @@ import org.olcbox.app.ui.theme.imbaPanel
 /** Facts the `when` conditions are checked against. */
 internal class SduiEnv(
     val platform: String,
+    val os: String,
     val dark: Boolean,
     val loggedIn: Boolean,
     val hasSubscription: Boolean,
@@ -89,6 +90,7 @@ internal class SduiEnv(
 internal fun SduiWhen?.matches(env: SduiEnv): Boolean {
     if (this == null) return true
     if (platform != null && env.platform !in platform) return false
+    if (os != null && env.os !in os) return false
     if (theme != null && (theme == "dark") != env.dark) return false
     if (loggedIn != null && loggedIn != env.loggedIn) return false
     if (hasSubscription != null && hasSubscription != env.hasSubscription) return false
@@ -475,7 +477,9 @@ private fun SduiNode.boxAlign(): Alignment = when (align) {
 }
 
 /** "android" | "desktop" | "ios"; empty = derive from the window shape (desktop when wide, else mobile). */
-internal val LocalSduiPlatform = androidx.compose.runtime.staticCompositionLocalOf { "" }
+val LocalSduiPlatform = androidx.compose.runtime.staticCompositionLocalOf { "" }
+/** "macos" | "windows" | "linux" | "android" | "ios"; empty when unknown. */
+val LocalSduiOs = androidx.compose.runtime.staticCompositionLocalOf { "" }
 internal val LocalSduiLoggedIn = androidx.compose.runtime.staticCompositionLocalOf { false }
 /** Platform-specific actions (login, cabinet, ...) that the common code cannot perform itself. */
 /** Returns true when it handled the action. */

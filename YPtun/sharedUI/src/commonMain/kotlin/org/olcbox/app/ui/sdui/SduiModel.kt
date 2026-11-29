@@ -75,7 +75,8 @@ internal data class SduiAction(
 /** Show the node only when every present condition holds. */
 @Serializable
 internal data class SduiWhen(
-    val platform: List<String>? = null,   // android | desktop | ios
+    val platform: List<String>? = null,   // android | desktop | ios | mobile
+    val os: List<String>? = null,         // macos | windows | linux | android | ios
     val theme: String? = null,            // dark | light
     @SerialName("logged_in") val loggedIn: Boolean? = null,
     @SerialName("has_subscription") val hasSubscription: Boolean? = null,
