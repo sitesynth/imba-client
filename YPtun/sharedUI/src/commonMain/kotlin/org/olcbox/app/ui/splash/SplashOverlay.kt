@@ -53,7 +53,7 @@ import kotlinx.datetime.toLocalDateTime
 import org.olcbox.app.ui.theme.imbaDisplayFamily
 
 private val SplashGround = Color(0xFF2E7DF6)        // the system splash colour, so the hand-over has no flash
-private const val LOGO_ONLY_END_FRAME = 180f         // returning users: the whole logo part (~3 s, stickers switch at 180), no sign-in morph
+private const val LOGO_ONLY_END_FRAME = 301f         // returning users: play until the rocket (night, ends 251) / helicopter (day, ends 301) has left the corner; no sign-in morph
 private var refreshStarted = false
 
 /**
