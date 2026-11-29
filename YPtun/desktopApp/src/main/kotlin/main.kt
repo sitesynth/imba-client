@@ -932,7 +932,8 @@ private fun runApp(args: Array<String>) = application {
         // как было везде, где её нет.
         resizable = !isTilingCompositor(),
         onCloseRequest = {
-            isWindowVisible = false
+            // macOS: the red button quits (the app otherwise lingers in the Dock); Windows/Linux keep hiding to the tray
+            if (desktopOsName() == "macos") quitApplication(dependencies) else isWindowVisible = false
         },
         // onKeyEvent (not onPreviewKeyEvent): a focused text field consumes Ctrl+V for its own paste
         // first, so editing a config still works and the shortcut only fires when nothing else wants it.
