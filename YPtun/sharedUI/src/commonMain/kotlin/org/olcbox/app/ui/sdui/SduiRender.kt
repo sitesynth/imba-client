@@ -265,22 +265,18 @@ internal fun SduiNodeView(n: SduiNode, host: SduiHost, extra: Modifier) {
         "input" -> {
             val key = n.id ?: return
             val password = n.variant == "password"
-            androidx.compose.material3.OutlinedTextField(
+            ImbaTextField(
                 value = host.form[key].orEmpty(),
                 onValueChange = { host.form[key] = it },
+                label = host.text(n),
                 modifier = n.mod(extra).fillMaxWidth(),
-                label = { Text(host.text(n)) },
-                singleLine = true,
-                visualTransformation = if (password) androidx.compose.ui.text.input.PasswordVisualTransformation()
-                    else androidx.compose.ui.text.input.VisualTransformation.None,
-                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                    keyboardType = when (n.variant) {
-                        "email" -> androidx.compose.ui.text.input.KeyboardType.Email
-                        "password" -> androidx.compose.ui.text.input.KeyboardType.Password
-                        "number" -> androidx.compose.ui.text.input.KeyboardType.Number
-                        else -> androidx.compose.ui.text.input.KeyboardType.Text
-                    }
-                ),
+                password = password,
+                keyboardType = when (n.variant) {
+                    "email" -> androidx.compose.ui.text.input.KeyboardType.Email
+                    "password" -> androidx.compose.ui.text.input.KeyboardType.Password
+                    "number" -> androidx.compose.ui.text.input.KeyboardType.Number
+                    else -> androidx.compose.ui.text.input.KeyboardType.Text
+                },
             )
         }
         "widget" -> {

@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -127,11 +126,12 @@ internal fun InboxPanel(token: String?, notices: List<Pair<String, String>>, onL
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            OutlinedTextField(
+            ImbaTextField(
                 value = draft,
                 onValueChange = { draft = it },
+                label = if (ru()) "Сообщение в поддержку" else "Message to support",
                 modifier = Modifier.weight(1f),
-                placeholder = { Text(if (ru()) "Сообщение в поддержку" else "Message to support") },
+                singleLine = false,
                 maxLines = 4,
             )
             Button(

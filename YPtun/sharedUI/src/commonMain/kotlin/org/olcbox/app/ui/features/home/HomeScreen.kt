@@ -1013,11 +1013,11 @@ fun HomeScreen(
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Отправьте команду /app боту @imba_run_bot и введите 8 цифр кода.", style = MaterialTheme.typography.bodySmall)
-                        OutlinedTextField(
+                        org.olcbox.app.ui.sdui.ImbaTextField(
                             value = code,
                             onValueChange = { code = it.filter { c -> c.isDigit() }.take(8) },
-                            singleLine = true,
-                            label = { Text("8 цифр") }
+                            label = "8 цифр",
+                            keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
                         )
                     }
                 },
