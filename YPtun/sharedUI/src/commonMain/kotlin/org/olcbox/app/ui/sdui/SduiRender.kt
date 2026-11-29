@@ -226,7 +226,9 @@ internal fun SduiNodes(nodes: List<SduiNode>, host: SduiHost) {
 }
 
 @Composable
-internal fun SduiNodeView(n: SduiNode, host: SduiHost, extra0: Modifier) {
+internal fun SduiNodeView(n0: SduiNode, host: SduiHost, extra0: Modifier) {
+    // colors may come from data: "bg": "{{tab_bg_esim}}" (empty = none)
+    val n = if (n0.bg?.contains("{{") == true) n0.copy(bg = host.fill(n0.bg)) else n0
     // any node with an action is tappable (cards, rows, columns); buttons handle their own tap
     val extra = if (n.action != null && n.type != "button" && n.type != "icon_button") extra0.clickable { host.dispatch(n.action) } else extra0
     when (n.type) {

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 20,
+  "rev": 21,
   "screen": "home",
   "top": [
     {
@@ -34,7 +34,7 @@
               }
             }
           ],
-          "bg": "#FFD731"
+          "bg": "{{tab_bg_vpn}}"
         },
         {
           "type": "column",
@@ -59,7 +59,7 @@
               }
             }
           ],
-          "bg": "#FFD731"
+          "bg": "{{tab_bg_vpn}}"
         },
         {
           "type": "column",
@@ -83,7 +83,7 @@
               }
             }
           ],
-          "bg": "#FFD731"
+          "bg": "{{tab_bg_vpn}}"
         },
         {
           "type": "column",
@@ -105,7 +105,8 @@
               }
             }
           ],
-          "show_if": "{{me_esims_count}}==0"
+          "show_if": "{{me_esims_count}}==0",
+          "bg": "{{tab_bg_esim}}"
         },
         {
           "type": "column",
@@ -127,7 +128,8 @@
               }
             }
           ],
-          "show_if": "{{me_esims_count}}!=0"
+          "show_if": "{{me_esims_count}}!=0",
+          "bg": "{{tab_bg_esim}}"
         },
         {
           "type": "column",
@@ -149,7 +151,8 @@
               }
             }
           ],
-          "show_if": "{{me_cards_count}}==0"
+          "show_if": "{{me_cards_count}}==0",
+          "bg": "{{tab_bg_card}}"
         },
         {
           "type": "column",
@@ -171,7 +174,8 @@
               }
             }
           ],
-          "show_if": "{{me_cards_count}}!=0"
+          "show_if": "{{me_cards_count}}!=0",
+          "bg": "{{tab_bg_card}}"
         },
         {
           "type": "widget",

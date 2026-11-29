@@ -938,7 +938,11 @@ fun HomeScreen(
                 serverListItems(hideAdd = opt == "always" || (opt == "logged_in" && authToken != null))
             }
         },
-        data = mapOf("connection_status" to connectionStatusText, "servers_count" to locations.size.toString(), "_v" to accountVersion.toString()) + authProfile,
+        data = mapOf("connection_status" to connectionStatusText, "servers_count" to locations.size.toString(), "_v" to accountVersion.toString(),
+        // highlight of the current tab in the top strip
+        "tab_bg_vpn" to (if (sduiOverlay == null) "#FFD731" else ""),
+        "tab_bg_esim" to (if (sduiOverlay == "esim") "#FFD731" else ""),
+        "tab_bg_card" to (if (sduiOverlay == "card") "#FFD731" else "")) + authProfile,
         scrollState = scrollState,
         uriHandler = sduiUriHandler,
         form = sduiForm,
@@ -984,6 +988,8 @@ fun HomeScreen(
         },
     )
     val sdui = sduiScreen
+    val signInScreens = setOfNotNull(sdui?.gate?.screen, "login", "register") + (sdui?.gate?.authScreens ?: emptyList())
+    val overlayIsSignIn = sduiOverlay != null && sduiOverlay in signInScreens
 
     // Start-up flow from JSON (`gate`): splash -> sign-in -> (after sign-in) cabinet -> home. Applied once per launch.
     var gateApplied by remember { mutableStateOf(false) }
@@ -1023,12 +1029,13 @@ fun HomeScreen(
             SnackbarHost(snackbarHostState)
         },
         topBar = {
-            if (sduiOverlay != null) Unit else if (sdui != null) Column { SduiNodes(sdui.top, sduiHost) } else appBarContent(false, false, null)
+            // the header stays on every screen except sign-in / sign-up, which carry their own (the site's) header
+            if (overlayIsSignIn) Unit else if (sdui != null) Column { SduiNodes(sdui.top, sduiHost) } else appBarContent(false, false, null)
         },
         bottomBar = {
             Column {
-                if (sduiOverlay != null) {
-                    // a JSON screen (login, cabinet) covers the whole window: no bars
+                if (overlayIsSignIn) {
+                    // sign-in / sign-up cover the whole window: no bars
                 } else if (sdui != null) {
                     SduiNodes(sdui.bottom, sduiHost)
                 } else {
@@ -1109,7 +1116,9 @@ fun HomeScreen(
         }
         }
 
-        sduiOverlay?.let { SduiOverlayScreen(it, sduiHost) }
+        sduiOverlay?.let { name ->
+            Box(if (overlayIsSignIn) Modifier else Modifier.padding(innerPadding)) { SduiOverlayScreen(name, sduiHost) }
+        }
 
         if (loginCodeOpen) {
             var code by remember { mutableStateOf("") }

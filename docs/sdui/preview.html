@@ -72,7 +72,7 @@ function style(n,el,item){const s=el.style,pa=n.padding??0;
  s.padding=`${pt}px ${pe}px ${pb}px ${ps}px`;
  if(n.fill==='width'||n.fill==='both')s.width='100%';if(n.fill==='height'||n.fill==='both')s.height='100%';
  if(n.width!=null)s.width=n.width+'px';if(n.height!=null)s.height=n.height+'px';if(n.max_width!=null)s.maxWidth=n.max_width+'px';
- if(n.bg)s.background=col(n.bg);if(n.radius!=null)s.borderRadius=n.radius+'px';
+ if(n.bg){const bv=fill(n.bg,item);if(bv)s.background=col(bv)}if(n.radius!=null)s.borderRadius=n.radius+'px';
  if(n.color)s.color=col(n.color);if(n.weight!=null){s.flex=n.weight+' 1 0';s.minWidth=0}
  if(n.border&&n.type!=='card')s.border=n.border+'px solid #111';if(n.shadow&&n.type!=='button')s.boxShadow=`${n.shadow}px ${n.shadow}px 0 ${col(n.shadow_color)||'#111'}`;if(n.caps)s.textTransform='uppercase';
  if(n.action&&n.type!=='button'&&n.type!=='icon_button')el.onclick=()=>act(n.action,item),s.cursor='pointer'}
@@ -80,7 +80,7 @@ function R(n,item){if(!n||!okW(n.when)||!showIf(n,item))return null;const t=n.ty
  if(['column','row','scroll','card','grid','box','list'].includes(t)){
   el=document.createElement('div');el.style.display='flex';const row=t==='row';el.style.flexDirection=row?'row':'column';el.style.gap=(n.spacing??0)+'px';
   if(t==='scroll'){el.className='sc'}
-  if(t==='card'){el.className='card';el.style.borderRadius=(n.radius??24)+'px';el.style.background=col(n.bg)||'#f0eafc'}
+  if(t==='card'){el.className='card';el.style.borderRadius=(n.radius??24)+'px';el.style.background=col(fill(n.bg||'',item))||'#f0eafc'}
   const cross=J[n.align]||'flex-start',main=n.arrange==='between'?'space-between':n.arrange==='around'?'space-around':(J[n.arrange]||'flex-start');
   el.style.alignItems=cross;el.style.justifyContent=main;
   if(t==='box'){el.style.alignItems=(n.align==='top_center'||n.align==='center')?'center':'flex-start';if(n.align==='center')el.style.justifyContent='center'}
@@ -128,9 +128,10 @@ function W(n){const w=n.widget;let el=document.createElement('div');
  if(w==='update_banner'||w==='free_servers_strip')return null;
  return box('? '+w)}
 async function load(){if(!screens[cur]){try{screens[cur]=await (await fetch(BASE+cur+'.json')).text()}catch(e){screens[cur]='{}'}}src.value=screens[cur];scr.value=cur;draw()}
-function draw(){err.textContent='';let j;try{j=JSON.parse(src.value);screens[cur]=src.value}catch(x){err.textContent='JSON: '+x.message;return}
- const f=frame;f.innerHTML='';const mk=(arr,st)=>{const d=document.createElement('div');d.style.cssText=st;(arr||[]).forEach(n=>{const x=R(n);if(x)d.appendChild(x)});return d};
- f.appendChild(mk(j.top,'flex:none'));f.appendChild(mk(j.body,'flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto'));f.appendChild(mk(j.bottom,'flex:none'))}
+async function draw(){err.textContent='';let j;try{j=JSON.parse(src.value);screens[cur]=src.value}catch(x){err.textContent='JSON: '+x.message;return}
+ const f=frame;f.innerHTML='';D.tab_bg_vpn=cur==='home'?'#FFD731':'';D.tab_bg_esim=cur==='esim'?'#FFD731':'';D.tab_bg_card=cur==='card'?'#FFD731':'';
+ let hdr=null;if(!['login','register'].includes(cur)){if(cur==='home')hdr=j.top;else{if(!screens.home){try{screens.home=await (await fetch(BASE+'home.json')).text()}catch(e){}}try{hdr=JSON.parse(screens.home).top}catch(e){}}}const mk=(arr,st)=>{const d=document.createElement('div');d.style.cssText=st;(arr||[]).forEach(n=>{const x=R(n);if(x)d.appendChild(x)});return d};
+ f.appendChild(mk(hdr||j.top,'flex:none'));if(hdr&&cur!=='home'&&j.top&&j.top.length)f.appendChild(mk(j.top,'flex:none'));f.appendChild(mk(j.body,'flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto'));f.appendChild(mk(j.bottom,'flex:none'))}
 const src=document.getElementById('src'),scr=document.getElementById('scr'),conn=document.getElementById('conn'),auth=document.getElementById('auth'),byp=document.getElementById('byp'),frame=document.getElementById('frame'),err=document.getElementById('err');
 SCREENS.forEach(s=>{const o=document.createElement('option');o.textContent=s;scr.appendChild(o)});
 scr.onchange=()=>{cur=scr.value;stack=[];load()};
