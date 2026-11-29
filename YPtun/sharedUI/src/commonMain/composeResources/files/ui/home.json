@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 18,
+  "rev": 19,
   "screen": "home",
   "top": [
     {
@@ -19,10 +19,13 @@
           "padding_v": 6,
           "radius": 16,
           "spacing": 0,
+          "when": {
+            "has_subscription": false
+          },
           "children": [
             {
               "type": "icon_button",
-              "icon": "vpn",
+              "icon": "vpn_off",
               "size": 28,
               "color": "#9A9A9A",
               "text": "VPN",
@@ -31,10 +34,7 @@
               }
             }
           ],
-          "bg": "#FFD731",
-          "when": {
-            "has_subscription": false
-          }
+          "bg": "#FFD731"
         },
         {
           "type": "column",
@@ -43,10 +43,14 @@
           "padding_v": 6,
           "radius": 16,
           "spacing": 0,
+          "when": {
+            "has_subscription": true,
+            "connected": false
+          },
           "children": [
             {
               "type": "icon_button",
-              "icon": "vpn",
+              "icon": "vpn_ready",
               "size": 28,
               "color": "#111111",
               "text": "VPN",
@@ -55,10 +59,31 @@
               }
             }
           ],
-          "bg": "#FFD731",
+          "bg": "#FFD731"
+        },
+        {
+          "type": "column",
+          "align": "center",
+          "padding_h": 14,
+          "padding_v": 6,
+          "radius": 16,
+          "spacing": 0,
           "when": {
-            "has_subscription": true
-          }
+            "connected": true
+          },
+          "children": [
+            {
+              "type": "icon_button",
+              "icon": "vpn_on",
+              "size": 28,
+              "color": "#111111",
+              "text": "VPN",
+              "action": {
+                "name": "home"
+              }
+            }
+          ],
+          "bg": "#FFD731"
         },
         {
           "type": "column",

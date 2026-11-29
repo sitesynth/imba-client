@@ -40,18 +40,22 @@ private val svgPaths = mapOf(
 
 private val cache = HashMap<String, ImageVector>()
 
+/** Tabler Icons first (generated, MIT), then the few of our own (e.g. bypass). */
 internal fun svgIcon(name: String?): ImageVector? {
-    val d = svgPaths[name ?: return null] ?: return null
-    return cache.getOrPut(name) {
-        ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)
-            .addPath(
+    val key = name ?: return null
+    val paths = generatedIconPaths[key] ?: svgPaths[key]?.let { listOf(it) } ?: return null
+    return cache.getOrPut(key) {
+        val b = ImageVector.Builder(key, 24.dp, 24.dp, 24f, 24f)
+        for (d in paths) {
+            b.addPath(
                 pathData = PathParser().parsePathString(d).toNodes(),
                 fill = null,
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = 1.8f,
+                strokeLineWidth = 1.75f,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             )
-            .build()
+        }
+        b.build()
     }
 }
