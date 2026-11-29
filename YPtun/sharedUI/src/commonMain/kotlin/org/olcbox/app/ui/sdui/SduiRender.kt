@@ -463,6 +463,7 @@ private fun SduiButton(n: SduiNode, host: SduiHost, extra: Modifier) {
         else -> Button(
             onClick = onClick,
             modifier = mod,
+            shape = RoundedCornerShape((n.radius ?: 24f).dp),
             colors = if (bg != null || fg != null) ButtonDefaults.buttonColors(
                 containerColor = bg ?: MaterialTheme.colorScheme.primary,
                 contentColor = fg ?: MaterialTheme.colorScheme.onPrimary,
@@ -564,6 +565,8 @@ private fun SduiNode.pads(): PaddingValues {
 
 @Composable
 private fun SduiNode.mod(extra: Modifier, withPadding: Boolean = true): Modifier {
+    // card / banner / button draw their own colored surface; clipping here would also cut the card's hard shadow
+    val ownSurface = type == "card" || type == "banner" || type == "button"
     var m = extra
     m = when (fill) {
         "width" -> m.fillMaxWidth()
@@ -575,7 +578,7 @@ private fun SduiNode.mod(extra: Modifier, withPadding: Boolean = true): Modifier
     height?.let { m = m.height(it.dp) }
     maxWidth?.let { m = m.widthIn(max = it.dp) }
     val c = sduiColor(bg)
-    if (c != null) m = m.clip(RoundedCornerShape((radius ?: 0f).dp)).background(c)
+    if (c != null && !ownSurface) m = m.clip(RoundedCornerShape((radius ?: 0f).dp)).background(c)
     if (withPadding && (padding != null || paddingH != null || paddingV != null || paddingStart != null ||
             paddingEnd != null || paddingTop != null || paddingBottom != null)) m = m.padding(pads())
     return m
