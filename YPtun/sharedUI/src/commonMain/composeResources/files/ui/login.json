@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 7,
+  "rev": 8,
   "screen": "login",
   "top": [
     {
@@ -190,28 +190,41 @@
               }
             },
             {
-              "type": "button",
+              "type": "row",
               "fill": "width",
-              "height": 46,
-              "bg": "#FFF0B8",
-              "color": "#111111",
-              "border": 2,
-              "shadow": 3,
-              "shadow_color": "#111111",
-              "radius": 23,
-              "i18n": {
-                "ru": "Войти по ссылке из письма (без пароля)",
-                "en": "Email me a sign-in link (no password)"
-              },
-              "action": {
-                "name": "api",
-                "url": "/v1/auth/magic-link",
-                "body": {
-                  "email": "{{form.email}}",
-                  "frontend_url": "https://imba.run"
+              "align": "center",
+              "spacing": 8,
+              "children": [
+                {
+                  "type": "input",
+                  "id": "magic",
+                  "variant": "email",
+                  "weight": 1,
+                  "i18n": {
+                    "ru": "Email — вход без пароля",
+                    "en": "Email — sign in without password"
+                  }
                 },
-                "success_text": "Если такой аккаунт есть, ссылка для входа уже в почте."
-              }
+                {
+                  "type": "button",
+                  "width": 46,
+                  "height": 46,
+                  "bg": "#111111",
+                  "color": "#FFFFFF",
+                  "radius": 23,
+                  "icon": "arrow",
+                  "text": "",
+                  "action": {
+                    "name": "api",
+                    "url": "/v1/auth/magic-link",
+                    "body": {
+                      "email": "{{form.magic}}",
+                      "frontend_url": "https://imba.run"
+                    },
+                    "success_text": "Если такой аккаунт есть, ссылка для входа уже в почте."
+                  }
+                }
+              ]
             },
             {
               "type": "row",
