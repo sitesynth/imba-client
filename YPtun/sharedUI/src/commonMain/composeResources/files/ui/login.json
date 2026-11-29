@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 5,
+  "rev": 6,
   "screen": "login",
   "top": [
     {
@@ -299,18 +299,6 @@
               }
             }
           ]
-        },
-        {
-          "type": "button",
-          "variant": "text",
-          "fill": "width",
-          "i18n": {
-            "ru": "Пропустить, у меня есть ссылка на подписку",
-            "en": "Skip, I have a subscription link"
-          },
-          "action": {
-            "name": "back"
-          }
         }
       ]
     }

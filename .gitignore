@@ -37,6 +37,10 @@ YPtun/iosApp/*.xcodeproj/
 release-*/
 deliverables/
 *.png
+# app resources (city symbols, country flags, icons) are real assets, not build output
+!YPtun/sharedUI/src/commonMain/composeResources/files/**/*.png
+!YPtun/androidApp/src/main/res/**/*.png
+!YPtun/desktopApp/appIcons/*.png
 .build/
 .tmp/
 .wsl-tools/

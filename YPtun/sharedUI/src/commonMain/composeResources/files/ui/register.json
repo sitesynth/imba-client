@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 2,
+  "rev": 3,
   "screen": "register",
   "top": [
     {
@@ -304,18 +304,6 @@
               }
             }
           ]
-        },
-        {
-          "type": "button",
-          "variant": "text",
-          "fill": "width",
-          "i18n": {
-            "ru": "Пропустить",
-            "en": "Skip"
-          },
-          "action": {
-            "name": "back"
-          }
         }
       ]
     }
