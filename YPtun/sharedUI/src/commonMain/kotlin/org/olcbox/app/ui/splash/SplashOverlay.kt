@@ -125,6 +125,7 @@ private fun SplashPlayer(cfg: SplashConfig, signedIn: Boolean, wide: Boolean, on
             endFrame / totalFrames,
             tween(durationMillis = (endFrame / fps * 1000).toInt().coerceAtLeast(300), easing = LinearEasing)
         )
+        delay(500)   // hold the last frame half a second longer
         onFinish(morph)
     }
     // a broken animation must not hold the app hostage behind a blue screen

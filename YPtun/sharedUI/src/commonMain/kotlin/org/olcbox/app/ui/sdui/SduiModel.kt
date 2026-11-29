@@ -92,7 +92,7 @@ internal object SduiSchema {
 
     val containers = setOf("column", "row", "box", "card", "scroll", "grid")
     val leaves = setOf("text", "button", "icon", "image", "divider", "spacer", "banner", "widget")
-    /** Widgets that emit several rows into a scrolling list; each may appear once per screen. */
+    /** Widgets that emit several rows into a scrolling list; each may appear once per scroll list. */
     val lazyWidgets = setOf("server_list", "subscriptions_refresh", "selection_bar")
     /** A screen without these is rejected, so a bad file cannot leave the user unable to connect. */
     val required = mapOf("home" to listOf("connect_button", "server_list"))
@@ -113,7 +113,6 @@ internal object SduiSchema {
         if (s.screen != expectedScreen) return null
         var count = 0
         var bad = false
-        val lazySeen = mutableSetOf<String>()
         val widgets = mutableListOf<String>()
         fun walk(n: SduiNode, depth: Int, inScroll: Boolean) {
             count++
@@ -122,7 +121,11 @@ internal object SduiSchema {
             if (n.type == "widget") {
                 val w = n.widget ?: ""
                 widgets += w
-                if (w in lazyWidgets && !lazySeen.add(w)) bad = true
+            }
+            if (n.type == "scroll") {
+                // row keys must be unique inside one list; the same widget in another list (e.g. the wide layout) is fine
+                val lazyHere = n.children.filter { it.type == "widget" && it.widget in lazyWidgets }.map { it.widget }
+                if (lazyHere.size != lazyHere.toSet().size) bad = true
             }
             n.children.forEach { walk(it, depth + 1, inScroll || n.type == "scroll") }
         }
