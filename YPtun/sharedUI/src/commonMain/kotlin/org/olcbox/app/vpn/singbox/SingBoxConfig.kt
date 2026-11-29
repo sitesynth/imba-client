@@ -677,7 +677,7 @@ object SingBoxConfig {
                     val manualRulesUseIp = routing.rules.any { it.enabled && it.ip.isNotEmpty() }
                     val userRulesPresent = routing.customRulesJson.isNotBlank() || routing.rules.any { it.enabled && it.hasMatcher() }
                     if (allowLocalResolve && !userRulesPresent &&
-                        (routingProfile?.usesIpRules() == true || routing.bypassRussia || routing.bypassChina || forceFamily ||
+                        (routingProfile?.usesIpRules() == true || routing.ruDirect || routing.bypassChina || forceFamily ||
                             manualRulesUseIp || embeddedUsesIpRules ||
                             (sbExpert && routingProfile?.singboxResolve == true))
                     ) {
@@ -735,7 +735,7 @@ object SingBoxConfig {
                     // Otherwise Bypass Russia's broad resolve action sends LAN-only names (for
                     // example myserver.lan) to public DNS before their Direct rule can fire.
                     if (allowLocalResolve && userRulesPresent &&
-                        (routingProfile?.usesIpRules() == true || routing.bypassRussia || forceFamily ||
+                        (routingProfile?.usesIpRules() == true || routing.ruDirect || forceFamily ||
                             manualRulesUseIp || embeddedUsesIpRules ||
                             (sbExpert && routingProfile?.singboxResolve == true))
                     ) {
@@ -783,7 +783,7 @@ object SingBoxConfig {
                             put("outbound", directTag)
                         }
                     }
-                    if (routing.bypassRussia) {
+                    if (routing.ruDirect) {
                         addJsonObject {
                             putJsonArray("rule_set") { add("geoip-ru"); add("geosite-ru") }
                             put("outbound", directTag)
@@ -850,7 +850,7 @@ object SingBoxConfig {
                             put("download_detour", ruleSetDetour)
                         })
                     }
-                    if (routing.bypassRussia) {
+                    if (routing.ruDirect) {
                         add(buildJsonObject {
                             put("type", "remote")
                             put("tag", "geoip-ru")
@@ -1329,3 +1329,6 @@ object SingBoxConfig {
         else -> null // tcp: no transport block
     }
 }
+
+/** Russian sites/IPs go direct: the user toggle OR the app-wide default from config.json ("bypass_russia", on) - automatic for IMBA. */
+private val RoutingRules.ruDirect: Boolean get() = bypassRussia || org.olcbox.app.remote.AppConfig.flag("bypass_russia", true)
