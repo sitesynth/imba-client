@@ -863,6 +863,7 @@ fun HomeScreen(
         wide = wideLayout,
     )
     val sduiUriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+    val sduiClipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     val connectionStatusText = when {
         state.isVpnConnected -> s.notifConnected
         state.isVpnLoading -> s.notifConnecting
@@ -960,6 +961,10 @@ fun HomeScreen(
                     { scope.launch { snackbarHostState.showSnackbar(s.importedFromClipboard) } },
                     { message -> scope.launch { snackbarHostState.showSnackbar(message) } }
                 )
+                "copy" -> {
+                    sduiClipboard.setText(androidx.compose.ui.text.AnnotatedString(a.text.orEmpty()))
+                    scope.launch { snackbarHostState.showSnackbar(if (org.olcbox.app.ui.i18n.LocalizationState.effective == org.olcbox.app.ui.i18n.AppLanguage.Russian) "Скопировано" else "Copied") }
+                }
                 "login" -> sduiUriHandler.openUri(ImbaAuth.loginUrl(a.url))
                 "login_code" -> loginCodeOpen = true
                 "logout" -> ImbaAuth.logout()

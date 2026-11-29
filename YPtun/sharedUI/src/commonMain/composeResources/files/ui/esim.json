@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 6,
+  "rev": 7,
   "screen": "esim",
   "on_open": {
     "name": "refresh_account"
@@ -180,6 +180,66 @@
           "size": 20
         },
         {
+          "type": "card",
+          "fill": "width",
+          "padding": 16,
+          "radius": 24,
+          "bg": "#E3E0D8",
+          "show_if": "{{me_esims_count}}==0",
+          "children": [
+            {
+              "type": "row",
+              "fill": "width",
+              "align": "center",
+              "spacing": 14,
+              "children": [
+                {
+                  "type": "box",
+                  "width": 96,
+                  "height": 96,
+                  "radius": 16,
+                  "bg": "#D3CFC4",
+                  "align": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "icon": "sim",
+                      "size": 44,
+                      "color": "#9A9A9A"
+                    }
+                  ]
+                },
+                {
+                  "type": "column",
+                  "weight": 1,
+                  "spacing": 4,
+                  "children": [
+                    {
+                      "type": "text",
+                      "i18n": {
+                        "ru": "Здесь будет ваша eSIM",
+                        "en": "Your eSIM will be here"
+                      },
+                      "bold": true,
+                      "size": 16,
+                      "color": "#9A9A9A"
+                    },
+                    {
+                      "type": "text",
+                      "i18n": {
+                        "ru": "QR-код и код активации появятся сразу после покупки.",
+                        "en": "The QR code and activation code appear right after purchase."
+                      },
+                      "size": 13,
+                      "color": "#9A9A9A"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
           "type": "list",
           "url": "/v1/me/esims",
           "fill": "width",
@@ -191,7 +251,7 @@
               "padding": 14,
               "radius": 24,
               "bg": "#FFFFFF",
-              "spacing": 10,
+              "spacing": 12,
               "children": [
                 {
                   "type": "row",
@@ -256,6 +316,58 @@
                   "value": "{{item.used_gb}}",
                   "max": "{{item.data_gb}}",
                   "size": 10
+                },
+                {
+                  "type": "column",
+                  "fill": "width",
+                  "align": "center",
+                  "spacing": 8,
+                  "show_if": "{{item.activation_code}}!=",
+                  "children": [
+                    {
+                      "type": "qr",
+                      "text": "{{item.activation_code}}",
+                      "size": 210
+                    },
+                    {
+                      "type": "text",
+                      "i18n": {
+                        "ru": "Откройте настройки телефона → «Сотовая связь» → «Добавить eSIM» и отсканируйте код.",
+                        "en": "Phone settings → Cellular → Add eSIM, then scan the code."
+                      },
+                      "size": 12,
+                      "color": "onSurfaceVariant",
+                      "align": "center"
+                    },
+                    {
+                      "type": "text",
+                      "size": 11,
+                      "color": "onSurfaceVariant",
+                      "align": "center",
+                      "text": "{{item.activation_code}}"
+                    },
+                    {
+                      "type": "button",
+                      "variant": "tonal",
+                      "icon": "paste",
+                      "radius": 24,
+                      "i18n": {
+                        "ru": "Скопировать код активации",
+                        "en": "Copy activation code"
+                      },
+                      "action": {
+                        "name": "copy",
+                        "text": "{{item.activation_code}}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "size": 11,
+                  "color": "onSurfaceVariant",
+                  "text": "ICCID {{item.iccid}}",
+                  "show_if": "{{item.iccid}}!="
                 }
               ]
             }

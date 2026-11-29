@@ -119,3 +119,6 @@ connect_toggle, auto_connect, open_add_sheet, open_settings, open_logs, paste_cl
 - Свои линейные SVG-значки: vpn, sim, card, support, ticket, done, undo, bypass (замок в круговой стрелке = обход блокировок).
 - `progress` — полоска: `value`, `max` (с шаблонами), цвет `color`, высота `size`.
 - Эмодзи в экранах не используем: только значки.
+- `qr` — QR-код, рисуется в приложении: `text` (с шаблонами, напр. `{{item.activation_code}}`), `size`. До 213 байт, коррекция M.
+- Действие `copy` — скопировать `text` (с шаблонами) в буфер обмена.
+- «Мои eSIM»: серая неактивная карточка, пока eSIM нет (`show_if: {{me_esims_count}}==0`); у купленной — флаг, объём, расход, статус, QR активации, код и кнопка копирования.

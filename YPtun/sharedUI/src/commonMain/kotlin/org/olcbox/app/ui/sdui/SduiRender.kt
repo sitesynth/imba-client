@@ -162,6 +162,10 @@ internal class SduiHost(
             }
             return
         }
+        if (a.name == "copy") {
+            onAction(a.copy(text = fill(a.text.orEmpty())))
+            return
+        }
         if (a.name == "set") {
             val k = a.key ?: return
             form[k] = fill(a.value.orEmpty())
@@ -286,6 +290,10 @@ internal fun SduiNodeView(n: SduiNode, host: SduiHost, extra0: Modifier) {
             } else sduiIcon(iconName)?.let {
                 Icon(it, contentDescription = null, modifier = n.mod(extra).size((n.size ?: 24f).dp), tint = sduiColor(n.color) ?: MaterialTheme.colorScheme.onSurface)
             }
+        }
+        "qr" -> {
+            val code = host.fill(n.text.orEmpty()).trim()
+            if (code.isNotEmpty()) QrCodeView(code, (n.size ?: 200f).toInt(), n.mod(extra))
         }
         "progress" -> {
             val v = host.fill(n.value.orEmpty()).replace(',', '.').toFloatOrNull() ?: 0f

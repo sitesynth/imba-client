@@ -129,7 +129,7 @@ internal object SduiSchema {
     private const val MAX_DEPTH = 24
 
     val containers = setOf("column", "row", "box", "card", "scroll", "grid", "list", "menu")
-    val leaves = setOf("text", "button", "icon", "image", "divider", "spacer", "banner", "widget", "input", "icon_button", "progress")
+    val leaves = setOf("text", "button", "icon", "image", "divider", "spacer", "banner", "widget", "input", "icon_button", "progress", "qr")
     /** Widgets that emit several rows into a scrolling list; each may appear once per scroll list. */
     val lazyWidgets = setOf("server_list", "subscriptions_refresh", "selection_bar")
     /** A screen without these is rejected, so a bad file cannot leave the user unable to connect. */
@@ -138,7 +138,7 @@ internal object SduiSchema {
     val actions = setOf(
         "connect_toggle", "auto_connect", "open_add_sheet", "open_settings", "open_logs", "open_url",
         "open_screen", "back", "paste_clipboard", "refresh_subscriptions", "copy_config", "exit",
-        "open_cabinet", "login", "login_code", "logout", "api", "refresh_account", "set", "switch_screen", "home",
+        "open_cabinet", "login", "login_code", "logout", "api", "refresh_account", "set", "switch_screen", "home", "copy",
     )
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true; coerceInputValues = true }
