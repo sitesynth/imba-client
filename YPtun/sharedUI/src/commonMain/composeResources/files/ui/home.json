@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 11,
+  "rev": 12,
   "screen": "home",
   "top": [
     {
@@ -387,10 +387,6 @@
     {
       "type": "widget",
       "widget": "free_servers_strip"
-    },
-    {
-      "type": "widget",
-      "widget": "nav_bar"
     }
   ],
   "gate": {

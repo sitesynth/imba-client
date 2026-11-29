@@ -198,10 +198,8 @@ fun LocationRow(
             )
             .padding(horizontal = 20.dp, vertical = 8.dp)
     ) {
-        if (emoji.isNotEmpty()) {
-            Text(text = emoji, fontSize = 20.sp, fontFamily = org.olcbox.app.ui.theme.emojiFontFamily())
-            Spacer(modifier = Modifier.width(8.dp))
-        }
+        CityIcon(cleanName)
+        Spacer(modifier = Modifier.width(12.dp))
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -552,10 +550,8 @@ fun LocationGridCell(
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.Top) {
-                if (emoji.isNotEmpty()) {
-                    Text(text = emoji, fontSize = 18.sp)
-                    Spacer(modifier = Modifier.width(6.dp))
-                }
+                CityIcon(parsedName, sizeDp = 22)
+                Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = cleanName,
                     color = textColor,
