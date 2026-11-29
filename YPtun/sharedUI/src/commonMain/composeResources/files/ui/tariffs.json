@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 3,
+  "rev": 4,
   "screen": "tariffs",
   "on_open": {
     "name": "refresh_account"
@@ -89,7 +89,8 @@
                   "action": {
                     "name": "open_screen",
                     "screen": "topup"
-                  }
+                  },
+                  "radius": 24
                 }
               ]
             }
@@ -156,7 +157,8 @@
                     "then": {
                       "name": "refresh_account"
                     }
-                  }
+                  },
+                  "radius": 24
                 }
               ]
             }
@@ -278,7 +280,8 @@
                     "then": {
                       "name": "refresh_account"
                     }
-                  }
+                  },
+                  "radius": 24
                 }
               ]
             },
@@ -387,7 +390,8 @@
                     "then": {
                       "name": "refresh_account"
                     }
-                  }
+                  },
+                  "radius": 24
                 }
               ]
             },
@@ -486,7 +490,8 @@
                     "then": {
                       "name": "refresh_account"
                     }
-                  }
+                  },
+                  "radius": 24
                 }
               ]
             }

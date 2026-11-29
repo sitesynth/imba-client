@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 9,
+  "rev": 10,
   "screen": "home",
   "top": [
     {
@@ -32,7 +32,8 @@
           "action": {
             "name": "open_screen",
             "screen": "topup"
-          }
+          },
+          "radius": 24
         },
         {
           "type": "spacer",
@@ -146,7 +147,8 @@
                     "then": {
                       "name": "refresh_account"
                     }
-                  }
+                  },
+                  "radius": 24
                 }
               ]
             }
@@ -255,7 +257,8 @@
                         "then": {
                           "name": "refresh_account"
                         }
-                      }
+                      },
+                      "radius": 24
                     }
                   ]
                 }
