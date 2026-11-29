@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 2,
+  "rev": 3,
   "screen": "tariffs",
   "on_open": {
     "name": "refresh_account"
@@ -8,31 +8,29 @@
   "top": [
     {
       "type": "row",
+      "fill": "width",
       "padding_h": 8,
       "padding_v": 8,
       "align": "center",
       "spacing": 4,
       "children": [
         {
-          "type": "button",
-          "variant": "text",
+          "type": "icon_button",
           "icon": "close",
-          "i18n": {
-            "ru": "Назад",
-            "en": "Back"
-          },
+          "text": "Back",
           "action": {
             "name": "back"
           }
         },
         {
           "type": "text",
-          "style": "title",
-          "bold": true,
           "i18n": {
             "ru": "Тарифы VPN",
             "en": "VPN plans"
-          }
+          },
+          "style": "title",
+          "bold": true,
+          "size": 20
         }
       ]
     }
@@ -41,76 +39,56 @@
     {
       "type": "scroll",
       "fill": "both",
-      "padding": 16,
-      "spacing": 12,
+      "padding_h": 16,
+      "padding_v": 8,
+      "spacing": 14,
       "children": [
         {
           "type": "card",
           "fill": "width",
-          "padding": 14,
-          "children": [
-            {
-              "type": "text",
-              "size": 13,
-              "color": "onSurfaceVariant",
-              "i18n": {
-                "ru": "Баланс",
-                "en": "Balance"
-              }
-            },
-            {
-              "type": "text",
-              "size": 22,
-              "bold": true,
-              "text": "$ {{me_balance}}"
-            }
-          ]
-        },
-        {
-          "type": "text",
-          "style": "title",
-          "bold": true,
-          "i18n": {
-            "ru": "Сервер",
-            "en": "Server"
-          }
-        },
-        {
-          "type": "list",
-          "url": "/v1/me/vpn/servers",
-          "spacing": 6,
-          "fill": "width",
-          "options": {
-            "select_key": "server",
-            "select_field": "id"
-          },
+          "padding": 16,
+          "radius": 24,
+          "bg": "#FFFFFF",
           "children": [
             {
               "type": "row",
               "fill": "width",
+              "align": "center",
+              "arrange": "between",
               "children": [
                 {
-                  "type": "button",
-                  "variant": "filled",
-                  "fill": "width",
-                  "show_if": "{{form.server}}=={{item.id}}",
-                  "text": "✓ {{item.flag}} {{item.city}}",
-                  "action": {
-                    "name": "set",
-                    "key": "server",
-                    "value": "{{item.id}}"
-                  }
+                  "type": "column",
+                  "children": [
+                    {
+                      "type": "text",
+                      "i18n": {
+                        "ru": "Баланс",
+                        "en": "Balance"
+                      },
+                      "size": 13,
+                      "bold": true,
+                      "color": "onSurfaceVariant"
+                    },
+                    {
+                      "type": "text",
+                      "size": 26,
+                      "bold": true,
+                      "text": "$ {{me_balance}}"
+                    }
+                  ]
                 },
                 {
                   "type": "button",
-                  "variant": "tonal",
-                  "fill": "width",
-                  "show_if": "{{form.server}}!={{item.id}}",
-                  "text": "{{item.flag}} {{item.city}}",
+                  "bg": "#FFD731",
+                  "color": "#111111",
+                  "icon": "add",
+                  "i18n": {
+                    "ru": "Пополнить",
+                    "en": "Top up"
+                  },
                   "action": {
-                    "name": "set",
-                    "key": "server",
-                    "value": "{{item.id}}"
+                    "name": "open_screen",
+                    "screen": "topup"
                   }
                 }
               ]
@@ -119,49 +97,62 @@
         },
         {
           "type": "list",
+          "url": "/v1/me/vpn/servers",
+          "options": {
+            "select_key": "server",
+            "select_field": "id"
+          },
+          "children": []
+        },
+        {
+          "type": "list",
           "url": "/v1/me/vpn/first-month-offer",
           "fill": "width",
+          "when": {
+            "logged_in": true
+          },
           "children": [
             {
               "type": "card",
               "fill": "width",
-              "padding": 14,
-              "spacing": 6,
+              "padding": 16,
+              "spacing": 8,
+              "bg": "#FFF0B8",
               "show_if": "{{item.available}}",
-              "bg": "primaryContainer",
               "children": [
                 {
                   "type": "text",
-                  "style": "title",
-                  "bold": true,
                   "i18n": {
                     "ru": "Первый месяц — {{item.price_rub}} ₽",
                     "en": "First month — {{item.price_rub}} ₽"
-                  }
+                  },
+                  "style": "title",
+                  "bold": true,
+                  "size": 18
                 },
                 {
                   "type": "text",
-                  "size": 12,
                   "i18n": {
-                    "ru": "вместо {{item.full_price_rub}} ₽, один раз на аккаунт",
-                    "en": "instead of {{item.full_price_rub}} ₽, once per account"
-                  }
+                    "ru": "вместо {{item.full_price_rub}} ₽ · один раз на аккаунт",
+                    "en": "instead of {{item.full_price_rub}} ₽ · once per account"
+                  },
+                  "size": 13,
+                  "color": "onSurfaceVariant"
                 },
                 {
                   "type": "button",
                   "fill": "width",
+                  "bg": "#111111",
+                  "color": "#FFFFFF",
                   "icon": "bolt",
                   "i18n": {
-                    "ru": "Взять первый месяц",
-                    "en": "Get the first month"
+                    "ru": "Подключить",
+                    "en": "Activate"
                   },
                   "action": {
                     "name": "api",
-                    "url": "/v1/me/vpn/first-month",
-                    "body": {
-                      "server_id": "{{form.server}}"
-                    },
-                    "success_text": "Готово: подписка оформлена и уже добавлена в приложение.",
+                    "url": "/v1/me/vpn/trial-activate",
+                    "success_text": "Готово: первый месяц подключён, подписка уже в приложении.",
                     "then": {
                       "name": "refresh_account"
                     }
@@ -172,18 +163,10 @@
           ]
         },
         {
-          "type": "text",
-          "style": "title",
-          "bold": true,
-          "i18n": {
-            "ru": "Тариф",
-            "en": "Plan"
-          }
-        },
-        {
           "type": "list",
           "url": "/v1/me/vpn/tariffs",
-          "spacing": 10,
+          "columns": 2,
+          "spacing": 12,
           "fill": "width",
           "i18n": {
             "ru": "Не удалось загрузить тарифы.",
@@ -192,56 +175,305 @@
           "children": [
             {
               "type": "card",
-              "fill": "width",
-              "padding": 14,
+              "fill": "both",
+              "padding": 16,
               "spacing": 6,
+              "radius": 24,
+              "bg": "#CFF6E4",
+              "show_if": "{{item.badge}}==best_value",
               "children": [
                 {
+                  "type": "text",
+                  "text": "✨ Выгоднее всех",
+                  "bold": true,
+                  "size": 11,
+                  "bg": "#55DB9C",
+                  "radius": 12,
+                  "padding_h": 10,
+                  "padding_v": 4
+                },
+                {
+                  "type": "text",
+                  "i18n": {
+                    "ru": "{{item.months}} мес.",
+                    "en": "{{item.months}} mo."
+                  },
+                  "size": 13,
+                  "bold": true,
+                  "color": "onSurfaceVariant"
+                },
+                {
                   "type": "row",
-                  "fill": "width",
-                  "arrange": "between",
-                  "align": "center",
+                  "align": "end",
+                  "spacing": 4,
                   "children": [
                     {
                       "type": "text",
-                      "style": "title",
+                      "size": 28,
                       "bold": true,
-                      "i18n": {
-                        "ru": "{{item.months}} мес.",
-                        "en": "{{item.months}} mo."
-                      }
+                      "text": "{{item.price_rub}} ₽",
+                      "show_if": "{{me_currency}}==RUB"
                     },
                     {
                       "type": "text",
+                      "size": 28,
                       "bold": true,
-                      "color": "primary",
-                      "text": "{{item.badge}}"
+                      "text": "${{item.price_usd}}",
+                      "show_if": "{{me_currency}}!=RUB"
+                    },
+                    {
+                      "type": "text",
+                      "i18n": {
+                        "ru": "/мес",
+                        "en": "/mo"
+                      },
+                      "size": 13,
+                      "bold": true,
+                      "color": "onSurfaceVariant",
+                      "padding_bottom": 4
                     }
                   ]
                 },
                 {
                   "type": "text",
+                  "size": 12,
+                  "color": "onSurfaceVariant",
+                  "show_if": "{{me_currency}}==RUB",
                   "i18n": {
-                    "ru": "{{item.total_rub}} ₽ · ${{item.total_usd}}",
-                    "en": "${{item.total_usd}} · {{item.total_rub}} ₽"
+                    "ru": "Итого {{item.total_rub}} ₽",
+                    "en": "Total {{item.total_rub}} ₽"
                   }
                 },
                 {
                   "type": "text",
                   "size": 12,
                   "color": "onSurfaceVariant",
+                  "show_if": "{{me_currency}}!=RUB",
                   "i18n": {
-                    "ru": "{{item.price_rub}} ₽ в месяц",
-                    "en": "${{item.price_usd}} per month"
+                    "ru": "Итого ${{item.total_usd}}",
+                    "en": "Total ${{item.total_usd}}"
                   }
+                },
+                {
+                  "type": "spacer",
+                  "weight": 1
                 },
                 {
                   "type": "button",
                   "fill": "width",
-                  "icon": "bolt",
+                  "bg": "#111111",
+                  "color": "#FFFFFF",
                   "i18n": {
-                    "ru": "Купить с баланса",
-                    "en": "Buy from balance"
+                    "ru": "Купить",
+                    "en": "Buy"
+                  },
+                  "action": {
+                    "name": "api",
+                    "url": "/v1/me/vpn/purchase",
+                    "body": {
+                      "months": "{{item.months}}",
+                      "server_id": "{{form.server}}"
+                    },
+                    "success_text": "Готово: подписка оформлена и уже добавлена в приложение.",
+                    "then": {
+                      "name": "refresh_account"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "card",
+              "fill": "both",
+              "padding": 16,
+              "spacing": 6,
+              "radius": 24,
+              "bg": "#FFF0B8",
+              "show_if": "{{item.badge}}==popular",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "🔥 Популярный",
+                  "bold": true,
+                  "size": 11,
+                  "bg": "#FFD731",
+                  "radius": 12,
+                  "padding_h": 10,
+                  "padding_v": 4
+                },
+                {
+                  "type": "text",
+                  "i18n": {
+                    "ru": "{{item.months}} мес.",
+                    "en": "{{item.months}} mo."
+                  },
+                  "size": 13,
+                  "bold": true,
+                  "color": "onSurfaceVariant"
+                },
+                {
+                  "type": "row",
+                  "align": "end",
+                  "spacing": 4,
+                  "children": [
+                    {
+                      "type": "text",
+                      "size": 28,
+                      "bold": true,
+                      "text": "{{item.price_rub}} ₽",
+                      "show_if": "{{me_currency}}==RUB"
+                    },
+                    {
+                      "type": "text",
+                      "size": 28,
+                      "bold": true,
+                      "text": "${{item.price_usd}}",
+                      "show_if": "{{me_currency}}!=RUB"
+                    },
+                    {
+                      "type": "text",
+                      "i18n": {
+                        "ru": "/мес",
+                        "en": "/mo"
+                      },
+                      "size": 13,
+                      "bold": true,
+                      "color": "onSurfaceVariant",
+                      "padding_bottom": 4
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "size": 12,
+                  "color": "onSurfaceVariant",
+                  "show_if": "{{me_currency}}==RUB",
+                  "i18n": {
+                    "ru": "Итого {{item.total_rub}} ₽",
+                    "en": "Total {{item.total_rub}} ₽"
+                  }
+                },
+                {
+                  "type": "text",
+                  "size": 12,
+                  "color": "onSurfaceVariant",
+                  "show_if": "{{me_currency}}!=RUB",
+                  "i18n": {
+                    "ru": "Итого ${{item.total_usd}}",
+                    "en": "Total ${{item.total_usd}}"
+                  }
+                },
+                {
+                  "type": "spacer",
+                  "weight": 1
+                },
+                {
+                  "type": "button",
+                  "fill": "width",
+                  "bg": "#111111",
+                  "color": "#FFFFFF",
+                  "i18n": {
+                    "ru": "Купить",
+                    "en": "Buy"
+                  },
+                  "action": {
+                    "name": "api",
+                    "url": "/v1/me/vpn/purchase",
+                    "body": {
+                      "months": "{{item.months}}",
+                      "server_id": "{{form.server}}"
+                    },
+                    "success_text": "Готово: подписка оформлена и уже добавлена в приложение.",
+                    "then": {
+                      "name": "refresh_account"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "card",
+              "fill": "both",
+              "padding": 16,
+              "spacing": 6,
+              "radius": 24,
+              "bg": "#FFFFFF",
+              "show_if": "{{item.badge}}==",
+              "children": [
+                {
+                  "type": "text",
+                  "i18n": {
+                    "ru": "{{item.months}} мес.",
+                    "en": "{{item.months}} mo."
+                  },
+                  "size": 13,
+                  "bold": true,
+                  "color": "onSurfaceVariant"
+                },
+                {
+                  "type": "row",
+                  "align": "end",
+                  "spacing": 4,
+                  "children": [
+                    {
+                      "type": "text",
+                      "size": 28,
+                      "bold": true,
+                      "text": "{{item.price_rub}} ₽",
+                      "show_if": "{{me_currency}}==RUB"
+                    },
+                    {
+                      "type": "text",
+                      "size": 28,
+                      "bold": true,
+                      "text": "${{item.price_usd}}",
+                      "show_if": "{{me_currency}}!=RUB"
+                    },
+                    {
+                      "type": "text",
+                      "i18n": {
+                        "ru": "/мес",
+                        "en": "/mo"
+                      },
+                      "size": 13,
+                      "bold": true,
+                      "color": "onSurfaceVariant",
+                      "padding_bottom": 4
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "size": 12,
+                  "color": "onSurfaceVariant",
+                  "show_if": "{{me_currency}}==RUB",
+                  "i18n": {
+                    "ru": "Итого {{item.total_rub}} ₽",
+                    "en": "Total {{item.total_rub}} ₽"
+                  }
+                },
+                {
+                  "type": "text",
+                  "size": 12,
+                  "color": "onSurfaceVariant",
+                  "show_if": "{{me_currency}}!=RUB",
+                  "i18n": {
+                    "ru": "Итого ${{item.total_usd}}",
+                    "en": "Total ${{item.total_usd}}"
+                  }
+                },
+                {
+                  "type": "spacer",
+                  "weight": 1
+                },
+                {
+                  "type": "button",
+                  "fill": "width",
+                  "bg": "#111111",
+                  "color": "#FFFFFF",
+                  "i18n": {
+                    "ru": "Купить",
+                    "en": "Buy"
                   },
                   "action": {
                     "name": "api",
@@ -259,20 +491,6 @@
               ]
             }
           ]
-        },
-        {
-          "type": "button",
-          "variant": "tonal",
-          "fill": "width",
-          "icon": "add",
-          "i18n": {
-            "ru": "Пополнить баланс",
-            "en": "Top up balance"
-          },
-          "action": {
-            "name": "open_screen",
-            "screen": "topup"
-          }
         }
       ]
     }

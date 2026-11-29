@@ -36,7 +36,6 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.LightMode
-import org.olcbox.app.ui.components.SupportProjectSection
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.AltRoute
 import org.olcbox.app.data.model.AppBehaviorSettings
@@ -1016,10 +1015,7 @@ private fun AppSettingsHubContent(
             )
         }
 
-        SupportProjectSection(
-            onCopyAddress = { it -> hwidClipboard.setText(AnnotatedString(it)); Toast.makeText(donationContext, s.donateAddressCopied, Toast.LENGTH_SHORT).show() },
-            onOpenUrl = { it -> communityUriHandler.openUri(it) }
-        )
+        // (the upstream YPtun donation section is not part of IMBA)
 
         SettingsGroupCard {
             SettingsGroupRow(

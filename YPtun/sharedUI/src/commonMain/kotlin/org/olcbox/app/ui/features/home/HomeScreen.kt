@@ -474,7 +474,7 @@ fun HomeScreen(
                 from to text
             }
             .distinctBy { it.second }
-    val appBarContent: @Composable (Boolean, Boolean) -> Unit = { hideAdd, inboxBell ->
+    val appBarContent: @Composable (Boolean, Boolean, String?) -> Unit = { hideAdd, inboxBell, only ->
             HomeScreenAppBar(
                 onHistoryClick = { isLogsSheetOpen = true },
                 showAppSettingsButton = showAppSettingsButton,
@@ -493,7 +493,8 @@ fun HomeScreen(
                 } else null,
                 onCreateGroupClick = { folderDialog = FolderDialog.Create(emptyList()) },
                 onExitClick = onExitClick,
-                messages = panelMessages
+                messages = panelMessages,
+                only = only
             )
     }
     val updateBannerContent: @Composable () -> Unit = { UpdateAvailableBanner(onClick = onUpdateClick) }
@@ -819,8 +820,12 @@ fun HomeScreen(
         env = sduiEnv,
         widgets = buildMap<String, SduiWidget> {
             put("app_bar", SduiWidget { n ->
-                appBarContent(n.options?.get("hide_add") == "true", n.options?.get("bell") == "inbox")
+                appBarContent(n.options?.get("hide_add") == "true", n.options?.get("bell") == "inbox", null)
             })
+            // header parts for a header laid out in JSON
+            put("logo", SduiWidget { appBarContent(true, true, "logo") })
+            put("bell", SduiWidget { appBarContent(true, true, "bell") })
+            put("overflow_menu", SduiWidget { appBarContent(true, true, "menu") })
             put("inbox", SduiWidget { InboxPanel(token = authToken, notices = panelMessages, onLogin = { sduiOverlay = "login" }) })
             put("update_banner", SduiWidget(visible = { updateAvailable }) { updateBannerContent() })
             put("free_servers_strip", SduiWidget { freeStripContent() })
@@ -925,7 +930,7 @@ fun HomeScreen(
             SnackbarHost(snackbarHostState)
         },
         topBar = {
-            if (sduiOverlay != null) Unit else if (sdui != null) Column { SduiNodes(sdui.top, sduiHost) } else appBarContent(false, false)
+            if (sduiOverlay != null) Unit else if (sdui != null) Column { SduiNodes(sdui.top, sduiHost) } else appBarContent(false, false, null)
         },
         bottomBar = {
             Column {

@@ -296,6 +296,11 @@ internal fun SduiNodeView(n: SduiNode, host: SduiHost, extra: Modifier) {
                 }
             }
         }
+        "icon_button" -> sduiIcon(n.icon)?.let { img ->
+            androidx.compose.material3.IconButton(onClick = { host.dispatch(n.action) }, modifier = n.mod(extra)) {
+                Icon(img, contentDescription = n.text, modifier = Modifier.size((n.size ?: 24f).dp), tint = sduiColor(n.color) ?: MaterialTheme.colorScheme.onSurface)
+            }
+        }
         "input" -> {
             val key = n.id ?: return
             val password = n.variant == "password"
@@ -357,9 +362,24 @@ private fun SduiApiList(n: SduiNode, host: SduiHost, extra: Modifier) {
         if (list.isEmpty() && (n.text != null || n.i18n != null)) {
             Text(host.text(n), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        list.forEach { item ->
-            val h = host.withData(item.mapKeys { "item." + it.key })
-            n.children.forEach { c -> if (c.type in known && c.visible(h)) SduiNodeView(c, h, Modifier) }
+        val cols = (n.columns ?: 1).coerceIn(1, 4)
+        if (cols == 1) {
+            list.forEach { item ->
+                val h = host.withData(item.mapKeys { "item." + it.key })
+                n.children.forEach { c -> if (c.type in known && c.visible(h)) SduiNodeView(c, h, Modifier) }
+            }
+        } else {
+            list.chunked(cols).forEach { rowItems ->
+                Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy((n.spacing ?: 8f).dp)) {
+                    rowItems.forEach { item ->
+                        val h = host.withData(item.mapKeys { "item." + it.key })
+                        Column(Modifier.weight(1f).fillMaxHeight()) {
+                            n.children.forEach { c -> if (c.type in known && c.visible(h)) SduiNodeView(c, h, Modifier) }
+                        }
+                    }
+                    repeat(cols - rowItems.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
         }
     }
 }

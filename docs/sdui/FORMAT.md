@@ -98,3 +98,8 @@ connect_toggle, auto_connect, open_add_sheet, open_settings, open_logs, paste_cl
 - `options: {"select_key": "server", "select_field": "id"}` у `list`: выбрать первую строку по умолчанию.
 
 Цены, акции, список серверов в JSON НЕ пишутся: они приходят из API (тот же источник, что у бота и сайта).
+
+## Шапка и мелочи
+- `icon_button` — иконка-кнопка: `icon`, `action`, `text` (подсказка для экранных чтецов).
+- Виджеты частей шапки: `logo`, `bell` (бейдж + общий чат), `overflow_menu` (⋮). Старый `app_bar` целиком тоже работает.
+- `list` + `columns: 2` — строки сеткой (карточки тарифов в две колонки, одинаковой высоты).

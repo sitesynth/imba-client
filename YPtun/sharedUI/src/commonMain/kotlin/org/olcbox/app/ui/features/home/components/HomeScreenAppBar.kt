@@ -57,7 +57,9 @@ fun HomeScreenAppBar(
     // Desktop only: a way out of the app from the main window (the tray menu can be unavailable).
     onExitClick: (() -> Unit)? = null,
     // Messages from the panel (subscription `announce` header): (subscription name, text). Shown behind the bell.
-    messages: List<Pair<String, String>> = emptyList()
+    messages: List<Pair<String, String>> = emptyList(),
+    // "logo" | "bell" | "menu": draw only that part (for headers laid out from JSON); null = the whole bar
+    only: String? = null
 ) {
     var overflowExpanded by remember { mutableStateOf(false) }
     var bellOpen by remember { mutableStateOf(false) }
@@ -88,39 +90,7 @@ fun HomeScreenAppBar(
             }
         )
     }
-    CenterAlignedTopAppBar(
-        title = {
-            org.olcbox.app.ui.theme.ImbaLogo(markHeight = 14.dp)
-        },
-        navigationIcon = {
-            if (showAppSettingsButton) {
-                IconButton(onClick = onAppSettingsClick) {
-                    Icon(
-                        imageVector = Icons.Outlined.Settings,
-                        contentDescription = "Application settings",
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            } else {
-                IconButton(onClick = onHistoryClick) {
-                    Icon(
-                        imageVector = Icons.Outlined.History,
-                        contentDescription = "History",
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
-        },
-        actions = {
-            if (showSplitTunnelingButton) {
-                IconButton(onClick = onSplitTunnelingClick) {
-                    Icon(
-                        imageVector = Icons.Outlined.Shield,
-                        contentDescription = "Split tunneling",
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
+    val bellButton: @Composable () -> Unit = {
             IconButton(onClick = { if (onBellClick != null) onBellClick() else { bellOpen = true; seenKey = messagesKey } }) {
                 androidx.compose.material3.BadgedBox(
                     badge = {
@@ -136,24 +106,8 @@ fun HomeScreenAppBar(
                     )
                 }
             }
-            if (onAddClick != null) {
-                IconButton(onClick = onAddClick) {
-                    Icon(
-                        imageVector = Icons.Outlined.Add,
-                        contentDescription = "Add configuration",
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
-            if (onExitClick != null) {
-                IconButton(onClick = onExitClick) {
-                    Icon(
-                        imageVector = Icons.Outlined.PowerSettingsNew,
-                        contentDescription = org.olcbox.app.ui.i18n.LocalStrings.current.exitApp,
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
+    }
+    val menuButton: @Composable () -> Unit = {
             val hasViewItems = onListViewClick != null || onCreateGroupClick != null
             if (showOverflowMenu || hasViewItems) {
                 IconButton(onClick = { overflowExpanded = true }) {
@@ -233,6 +187,66 @@ fun HomeScreenAppBar(
                     }
                 }
             }
+    }
+    // Single parts for screens laid out from JSON (logo / bell / ⋮ menu on their own).
+    when (only) {
+        "logo" -> { org.olcbox.app.ui.theme.ImbaLogo(markHeight = 16.dp); return }
+        "bell" -> { bellButton(); return }
+        "menu" -> { menuButton(); return }
+    }
+    CenterAlignedTopAppBar(
+        title = {
+            org.olcbox.app.ui.theme.ImbaLogo(markHeight = 14.dp)
+        },
+        navigationIcon = {
+            if (showAppSettingsButton) {
+                IconButton(onClick = onAppSettingsClick) {
+                    Icon(
+                        imageVector = Icons.Outlined.Settings,
+                        contentDescription = "Application settings",
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            } else {
+                IconButton(onClick = onHistoryClick) {
+                    Icon(
+                        imageVector = Icons.Outlined.History,
+                        contentDescription = "History",
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        },
+        actions = {
+            if (showSplitTunnelingButton) {
+                IconButton(onClick = onSplitTunnelingClick) {
+                    Icon(
+                        imageVector = Icons.Outlined.Shield,
+                        contentDescription = "Split tunneling",
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+            bellButton()
+            if (onAddClick != null) {
+                IconButton(onClick = onAddClick) {
+                    Icon(
+                        imageVector = Icons.Outlined.Add,
+                        contentDescription = "Add configuration",
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+            if (onExitClick != null) {
+                IconButton(onClick = onExitClick) {
+                    Icon(
+                        imageVector = Icons.Outlined.PowerSettingsNew,
+                        contentDescription = org.olcbox.app.ui.i18n.LocalStrings.current.exitApp,
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+            menuButton()
         }
     )
 }
