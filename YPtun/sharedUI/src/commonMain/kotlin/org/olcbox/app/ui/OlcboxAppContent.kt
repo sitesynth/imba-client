@@ -299,6 +299,13 @@ fun OlcboxAppContent(
             }
         }
     }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        org.olcbox.app.remote.BootGuard.begin()
+        org.olcbox.app.remote.AppConfig.load()
+        org.olcbox.app.remote.AppConfig.refresh()
+        kotlinx.coroutines.delay(20_000)
+        org.olcbox.app.remote.BootGuard.markGood()
+    }
     org.olcbox.app.ui.theme.ImbaSplashOverlay()
     }
 }

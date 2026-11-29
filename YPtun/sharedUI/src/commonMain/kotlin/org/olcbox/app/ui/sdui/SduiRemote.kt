@@ -46,8 +46,14 @@ internal object SduiRemote {
                 val etagName = "${diskName(screen)}.etag"
                 val etag = SplashDisk.read(etagName)?.decodeToString()
                 val ok = runCatching {
-                    val r = client.get("$base$screen.json") {
+                    // a file made for this engine (<screen>.e2.json) wins over the plain one, which stays valid for older apps
+                    var r = client.get("$base$screen.e${SduiSchema.SUPPORTED}.json") {
                         if (etag != null && cached(screen) != null) header(HttpHeaders.IfNoneMatch, etag)
+                    }
+                    if (r.status != HttpStatusCode.NotModified && !r.status.isSuccess()) {
+                        r = client.get("$base$screen.json") {
+                            if (etag != null && cached(screen) != null) header(HttpHeaders.IfNoneMatch, etag)
+                        }
                     }
                     if (r.status == HttpStatusCode.NotModified) return@runCatching true
                     if (!r.status.isSuccess()) return@runCatching false

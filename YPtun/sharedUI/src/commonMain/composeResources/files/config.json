@@ -1,0 +1,42 @@
+{
+  "rev": 1,
+  "flags": {
+    "close_quits_macos": true,
+    "close_quits_other": false
+  },
+  "numbers": {},
+  "links": {
+    "api": "https://api.imba.live",
+    "site": "https://www.imba.run"
+  },
+  "theme": {
+    "colors": {
+      "ink": "#111111",
+      "paper": "#FFFFFF",
+      "cream": "#F1EFE8",
+      "yellow": "#FFD731",
+      "violet": "#C9A4FF",
+      "green": "#55DB9C",
+      "blue": "#4A86F0"
+    },
+    "styles": {
+      "input": {
+        "options": {
+          "font": "15",
+          "pad_v": "12",
+          "pad_h": "20",
+          "radius": "23"
+        }
+      },
+      "btn": {
+        "height": 46,
+        "radius": 23
+      },
+      "card": {
+        "padding": 26,
+        "radius": 24,
+        "shadow": 3
+      }
+    }
+  }
+}

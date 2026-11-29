@@ -38,6 +38,8 @@ internal data class SduiGate(
 internal data class SduiNode(
     val type: String = "",
     val id: String? = null,
+    /** Name of a ready-made look from the app config (theme.styles); fields set on the node win. */
+    @SerialName("class") val cls: String? = null,
     val children: List<SduiNode> = emptyList(),
     @SerialName("when") val cond: SduiWhen? = null,
     /** Show only if true: "true"-like text after templates, or "A==B" / "A!=B" (e.g. {{form.server}}=={{item.id}}). */
@@ -128,7 +130,8 @@ internal data class SduiWhen(
 )
 
 internal object SduiSchema {
-    const val SUPPORTED = 1
+    /** Engine version. A screen file with a larger "schema" is ignored by this app; the site can publish `<screen>.e<N>.json` for engine N. */
+    const val SUPPORTED = 2
     const val MAX_CHARS = 256_000
     private const val MAX_NODES = 500
     private const val MAX_DEPTH = 24

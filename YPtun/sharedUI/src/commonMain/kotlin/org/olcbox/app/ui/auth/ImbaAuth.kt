@@ -41,8 +41,8 @@ import org.olcbox.app.ui.splash.SplashDisk
  * The token then reads the profile and the account's subscription links, which are imported into the app.
  */
 object ImbaAuth {
-    private const val API = "https://api.imba.live"
-    const val DEFAULT_SITE = "https://www.imba.live"
+    private val API get() = org.olcbox.app.remote.AppConfig.link("api", "https://api.imba.live")
+    val DEFAULT_SITE get() = org.olcbox.app.remote.AppConfig.link("site", "https://www.imba.live")
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 

@@ -933,7 +933,9 @@ private fun runApp(args: Array<String>) = application {
         resizable = !isTilingCompositor(),
         onCloseRequest = {
             // macOS: the red button quits (the app otherwise lingers in the Dock); Windows/Linux keep hiding to the tray
-            if (desktopOsName() == "macos") quitApplication(dependencies) else isWindowVisible = false
+            val quits = if (desktopOsName() == "macos") org.olcbox.app.remote.AppConfig.flag("close_quits_macos", true)
+            else org.olcbox.app.remote.AppConfig.flag("close_quits_other", false)
+            if (quits) quitApplication(dependencies) else isWindowVisible = false
         },
         // onKeyEvent (not onPreviewKeyEvent): a focused text field consumes Ctrl+V for its own paste
         // first, so editing a config still works and the shortcut only fires when nothing else wants it.

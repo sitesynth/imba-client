@@ -230,7 +230,8 @@ internal fun SduiNodes(nodes: List<SduiNode>, host: SduiHost) {
 @Composable
 internal fun SduiNodeView(n0: SduiNode, host: SduiHost, extra0: Modifier) {
     // colors may come from data: "bg": "{{tab_bg_esim}}" (empty = none)
-    val n = if (n0.bg?.contains("{{") == true) n0.copy(bg = host.fill(n0.bg)) else n0
+    val styled = n0.withClass()
+    val n = if (styled.bg?.contains("{{") == true) styled.copy(bg = host.fill(styled.bg)) else styled
     // any node with an action is tappable (cards, rows, columns); buttons handle their own tap
     val tapSource = remember { MutableInteractionSource() }
     val extra = if (n.action != null && n.type != "button" && n.type != "icon_button") {
@@ -576,8 +577,9 @@ private fun SduiImage(n: SduiNode, extra: Modifier) {
 // ---- style helpers ----
 
 @Composable
-internal fun sduiColor(s: String?): Color? {
-    if (s == null) return null
+internal fun sduiColor(s0: String?): Color? {
+    if (s0 == null) return null
+    val s = if (s0.startsWith("$")) themeColor(s0.drop(1)) ?: return null else s0
     val cs = MaterialTheme.colorScheme
     return when (s) {
         "primary" -> cs.primary
