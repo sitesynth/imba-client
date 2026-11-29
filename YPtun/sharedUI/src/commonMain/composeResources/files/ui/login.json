@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 8,
+  "rev": 9,
   "screen": "login",
   "top": [
     {
@@ -114,8 +114,8 @@
         {
           "type": "text",
           "i18n": {
-            "ru": "Войди в свой кабинет",
-            "en": "Sign in to your account"
+            "ru": "Авторизуйся",
+            "en": "Sign in"
           },
           "color": "onSurfaceVariant",
           "align": "center"

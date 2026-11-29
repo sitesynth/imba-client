@@ -6,6 +6,9 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.clickable
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -36,25 +39,51 @@ internal fun ImbaTextField(
     singleLine: Boolean = true,
     maxLines: Int = 1,
 ) {
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(20.dp)
     val cs = MaterialTheme.colorScheme
+    var shown by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier
             .background(Color(0xFFF1EFE8), shape)
             .border(2.dp, Color(0xFF111111), shape)
-            .padding(horizontal = 18.dp, vertical = 16.dp),
-        textStyle = MaterialTheme.typography.bodyLarge.copy(color = cs.onSurface),
+            .padding(start = 16.dp, end = if (password) 8.dp else 16.dp, top = 10.dp, bottom = 10.dp),
+        textStyle = MaterialTheme.typography.bodyMedium.copy(color = cs.onSurface),
         singleLine = singleLine,
         maxLines = if (singleLine) 1 else maxLines,
-        visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
+        visualTransformation = if (password && !shown) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         cursorBrush = SolidColor(cs.primary),
         decorationBox = { inner ->
-            Box {
-                if (value.isEmpty()) Text(label, style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant)
-                inner()
+            androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) {
+                    if (value.isEmpty()) Text(label, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+                    inner()
+                }
+                if (password) {
+                    Box(
+                        Modifier.size(28.dp).clickable(
+                            interactionSource = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                            indication = null,
+                        ) { shown = !shown },
+                        contentAlignment = androidx.compose.ui.Alignment.Center,
+                    ) {
+                        androidx.compose.foundation.Canvas(Modifier.size(22.dp)) {
+                            val ink = Color(0xFF111111)
+                            val w = size.width; val h = size.height
+                            val stroke = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.8.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                            val eye = androidx.compose.ui.graphics.Path().apply {
+                                moveTo(w * 0.05f, h * 0.5f)
+                                quadraticTo(w * 0.5f, h * -0.1f, w * 0.95f, h * 0.5f)
+                                quadraticTo(w * 0.5f, h * 1.1f, w * 0.05f, h * 0.5f)
+                            }
+                            drawPath(eye, ink, style = stroke)
+                            drawCircle(ink, radius = w * 0.14f, center = androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.5f), style = stroke)
+                            if (!shown) drawLine(ink, androidx.compose.ui.geometry.Offset(w * 0.15f, h * 0.85f), androidx.compose.ui.geometry.Offset(w * 0.85f, h * 0.15f), strokeWidth = 1.8.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                        }
+                    }
+                }
             }
         },
     )
