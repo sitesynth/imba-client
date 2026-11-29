@@ -293,7 +293,14 @@ object ImbaAuth {
     ): JsonObject? {
         if (!path.startsWith("/v1/") || ".." in path || "://" in path || ' ' in path) return null
         // the site trims the email too: a space from paste or autofill must not turn a right password into «wrong password»
-        val body = rawBody.mapValues { (k, v) -> if (k == "email") v.trim() else v }
+        val body = rawBody.mapValues { (k, v) ->
+            when (k) {
+                "email" -> v.trim()
+                // the e-mail holds a link ...?token=XXXX: the whole link or just the code may be pasted
+                "token" -> v.trim().let { t -> if ("token=" in t) t.substringAfter("token=").substringBefore('&').substringBefore('#') else t }
+                else -> v
+            }
+        }
         var code = 0
         var answer: JsonObject? = null
         runCatching {

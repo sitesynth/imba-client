@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 30,
+  "rev": 32,
   "screen": "login",
   "top": [
     {
@@ -224,9 +224,13 @@
                     "url": "/v1/auth/magic-link",
                     "body": {
                       "email": "{{form.magic}}",
-                      "frontend_url": "https://imba.run"
+                      "frontend_url": "https://www.imba.run"
                     },
-                    "success_text": "Если такой аккаунт есть, ссылка для входа уже в почте."
+                    "then": {
+                      "name": "set",
+                      "key": "magic_sent",
+                      "value": "1"
+                    }
                   },
                   "children": [
                     {
@@ -241,7 +245,107 @@
               "bg": "#F1EFE8",
               "border": 2,
               "radius": 23,
-              "padding_end": 6
+              "padding_end": 6,
+              "show_if": "{{form.magic_sent}}!=1"
+            },
+            {
+              "type": "row",
+              "fill": "width",
+              "align": "center",
+              "spacing": 10,
+              "bg": "#FFF9CC",
+              "border": 2,
+              "radius": 23,
+              "padding_h": 18,
+              "padding_v": 12,
+              "show_if": "{{form.magic_sent}}==1",
+              "children": [
+                {
+                  "type": "text",
+                  "weight": 1,
+                  "size": 14,
+                  "i18n": {
+                    "ru": "Проверь почту. Ссылка действительна в течение 15 минут. Вставь ссылку или код из письма ниже.",
+                    "en": "Check your inbox. The link is valid for 15 minutes. Paste the link or code from the e-mail below."
+                  }
+                }
+              ]
+            },
+            {
+              "type": "row",
+              "fill": "width",
+              "align": "center",
+              "spacing": 0,
+              "bg": "#F1EFE8",
+              "border": 2,
+              "radius": 23,
+              "padding_end": 6,
+              "show_if": "{{form.magic_sent}}==1",
+              "children": [
+                {
+                  "type": "input",
+                  "id": "magic_code",
+                  "variant": "text",
+                  "weight": 1,
+                  "options": {
+                    "plain": "1",
+                    "font": "15",
+                    "pad_v": "12",
+                    "pad_h": "20",
+                    "radius": "23"
+                  },
+                  "i18n": {
+                    "ru": "Ссылка или код из письма",
+                    "en": "Link or code from the e-mail"
+                  }
+                },
+                {
+                  "type": "box",
+                  "width": 36,
+                  "height": 36,
+                  "radius": 18,
+                  "bg": "#111111",
+                  "align": "center",
+                  "action": {
+                    "name": "api",
+                    "url": "/v1/auth/magic-link/verify",
+                    "body": {
+                      "token": "{{form.magic_code}}"
+                    },
+                    "login": true
+                  },
+                  "children": [
+                    {
+                      "type": "icon",
+                      "icon": "arrow",
+                      "size": 18,
+                      "color": "#FFFFFF"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "row",
+              "fill": "width",
+              "arrange": "end",
+              "show_if": "{{form.magic_sent}}==1",
+              "children": [
+                {
+                  "type": "button",
+                  "variant": "text",
+                  "bold": false,
+                  "i18n": {
+                    "ru": "Отправить заново",
+                    "en": "Send again"
+                  },
+                  "action": {
+                    "name": "set",
+                    "key": "magic_sent",
+                    "value": "0"
+                  }
+                }
+              ]
             },
             {
               "type": "row",
