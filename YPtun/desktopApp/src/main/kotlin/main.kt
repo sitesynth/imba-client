@@ -350,6 +350,16 @@ private fun runApp(args: Array<String>) = application {
     )
 
     val dependencies = remember { DesktopAppDependencies() }
+    // Cmd+Q / Dock «Quit» on macOS: without this only the composition ends and the JVM stays alive in the background.
+    remember {
+        runCatching {
+            if (java.awt.Desktop.isDesktopSupported() &&
+                java.awt.Desktop.getDesktop().isSupported(java.awt.Desktop.Action.APP_QUIT_HANDLER)
+            ) {
+                java.awt.Desktop.getDesktop().setQuitHandler { _, _ -> quitApplication(dependencies) }
+            }
+        }
+    }
     var currentScreen by remember { mutableStateOf<AppScreen>(AppScreen.Home) }
     var showDesktopSettings by remember { mutableStateOf(false) }
     var isWindowVisible by remember { mutableStateOf(true) }
