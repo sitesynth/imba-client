@@ -1,0 +1,253 @@
+{
+  "schema": 1,
+  "rev": 1,
+  "screen": "card",
+  "top": [
+    {
+      "type": "row",
+      "fill": "width",
+      "arrange": "around",
+      "padding_v": 4,
+      "padding_h": 8,
+      "when": {
+        "logged_in": true
+      },
+      "children": [
+        {
+          "type": "column",
+          "align": "center",
+          "padding_h": 10,
+          "padding_v": 4,
+          "radius": 16,
+          "spacing": 0,
+          "children": [
+            {
+              "type": "icon_button",
+              "icon": "vpn",
+              "size": 26,
+              "color": "#9A9A9A",
+              "text": "VPN",
+              "action": {
+                "name": "home"
+              }
+            },
+            {
+              "type": "text",
+              "i18n": {
+                "ru": "VPN",
+                "en": "VPN"
+              },
+              "size": 11,
+              "bold": true,
+              "color": "#9A9A9A"
+            }
+          ],
+          "when": {
+            "has_subscription": false
+          }
+        },
+        {
+          "type": "column",
+          "align": "center",
+          "padding_h": 10,
+          "padding_v": 4,
+          "radius": 16,
+          "spacing": 0,
+          "children": [
+            {
+              "type": "icon_button",
+              "icon": "vpn",
+              "size": 26,
+              "color": "#111111",
+              "text": "VPN",
+              "action": {
+                "name": "home"
+              }
+            },
+            {
+              "type": "text",
+              "i18n": {
+                "ru": "VPN",
+                "en": "VPN"
+              },
+              "size": 11,
+              "bold": true,
+              "color": "#111111"
+            }
+          ],
+          "when": {
+            "has_subscription": true
+          }
+        },
+        {
+          "type": "column",
+          "align": "center",
+          "padding_h": 10,
+          "padding_v": 4,
+          "radius": 16,
+          "spacing": 0,
+          "children": [
+            {
+              "type": "icon_button",
+              "icon": "sim",
+              "size": 26,
+              "color": "#9A9A9A",
+              "text": "eSIM",
+              "action": {
+                "name": "switch_screen",
+                "screen": "esim"
+              }
+            },
+            {
+              "type": "text",
+              "i18n": {
+                "ru": "eSIM",
+                "en": "eSIM"
+              },
+              "size": 11,
+              "bold": true,
+              "color": "#9A9A9A"
+            }
+          ],
+          "show_if": "{{me_esims_count}}==0"
+        },
+        {
+          "type": "column",
+          "align": "center",
+          "padding_h": 10,
+          "padding_v": 4,
+          "radius": 16,
+          "spacing": 0,
+          "children": [
+            {
+              "type": "icon_button",
+              "icon": "sim",
+              "size": 26,
+              "color": "#111111",
+              "text": "eSIM",
+              "action": {
+                "name": "switch_screen",
+                "screen": "esim"
+              }
+            },
+            {
+              "type": "text",
+              "i18n": {
+                "ru": "eSIM",
+                "en": "eSIM"
+              },
+              "size": 11,
+              "bold": true,
+              "color": "#111111"
+            }
+          ],
+          "show_if": "{{me_esims_count}}!=0"
+        },
+        {
+          "type": "column",
+          "align": "center",
+          "padding_h": 10,
+          "padding_v": 4,
+          "radius": 16,
+          "spacing": 0,
+          "children": [
+            {
+              "type": "icon_button",
+              "icon": "card",
+              "size": 26,
+              "color": "#9A9A9A",
+              "text": "Карта",
+              "action": {
+                "name": "switch_screen",
+                "screen": "card"
+              }
+            },
+            {
+              "type": "text",
+              "i18n": {
+                "ru": "Карта",
+                "en": "Card"
+              },
+              "size": 11,
+              "bold": true,
+              "color": "#9A9A9A"
+            }
+          ],
+          "bg": "#FFD731",
+          "show_if": "{{me_cards_count}}==0"
+        },
+        {
+          "type": "column",
+          "align": "center",
+          "padding_h": 10,
+          "padding_v": 4,
+          "radius": 16,
+          "spacing": 0,
+          "children": [
+            {
+              "type": "icon_button",
+              "icon": "card",
+              "size": 26,
+              "color": "#111111",
+              "text": "Карта",
+              "action": {
+                "name": "switch_screen",
+                "screen": "card"
+              }
+            },
+            {
+              "type": "text",
+              "i18n": {
+                "ru": "Карта",
+                "en": "Card"
+              },
+              "size": 11,
+              "bold": true,
+              "color": "#111111"
+            }
+          ],
+          "bg": "#FFD731",
+          "show_if": "{{me_cards_count}}!=0"
+        }
+      ]
+    }
+  ],
+  "body": [
+    {
+      "type": "scroll",
+      "fill": "both",
+      "padding": 24,
+      "spacing": 10,
+      "align": "center",
+      "arrange": "center",
+      "children": [
+        {
+          "type": "icon",
+          "icon": "card",
+          "size": 56
+        },
+        {
+          "type": "text",
+          "i18n": {
+            "ru": "Виртуальная карта",
+            "en": "Virtual card"
+          },
+          "style": "title",
+          "bold": true,
+          "size": 22,
+          "align": "center"
+        },
+        {
+          "type": "text",
+          "i18n": {
+            "ru": "Выпуск, пополнение и реквизиты карты появятся здесь в ближайшей версии.",
+            "en": "Issuing, top-up and card details will appear here soon."
+          },
+          "align": "center",
+          "color": "onSurfaceVariant"
+        }
+      ]
+    }
+  ],
+  "bottom": []
+}

@@ -42,6 +42,9 @@ import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SimCard
+import androidx.compose.material.icons.rounded.CreditCard
+import androidx.compose.material.icons.rounded.VpnKey
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Button
@@ -162,6 +165,7 @@ internal class SduiHost(
         if (a.name == "set") {
             val k = a.key ?: return
             form[k] = fill(a.value.orEmpty())
+            dispatch(a.then)
             return
         }
         if (a.name == "refresh_account") {
@@ -373,9 +377,10 @@ private fun SduiMenu(n: SduiNode, host: SduiHost, extra: Modifier) {
 /** Rows from an API answer (an array of objects at `url`): `children` is the template of one row, {{item.<field>}}. */
 @Composable
 private fun SduiApiList(n: SduiNode, host: SduiHost, extra: Modifier) {
-    val path = n.url ?: return
+    val path = host.fill(n.url ?: return)
+    val tick = host.data["_v"]
     var items by androidx.compose.runtime.remember(path) { androidx.compose.runtime.mutableStateOf<List<Map<String, String>>?>(null) }
-    androidx.compose.runtime.LaunchedEffect(path, host.env.loggedIn) {
+    androidx.compose.runtime.LaunchedEffect(path, host.env.loggedIn, tick) {
         items = org.olcbox.app.ui.auth.ImbaAuth.getList(path)
     }
     val list = items ?: return
@@ -548,6 +553,9 @@ private fun sduiIcon(name: String?): ImageVector? = when (name) {
     "share" -> Icons.Rounded.Share
     "search" -> Icons.Rounded.Search
     "check" -> Icons.Rounded.Check
+    "sim" -> Icons.Rounded.SimCard
+    "card" -> Icons.Rounded.CreditCard
+    "vpn" -> Icons.Rounded.VpnKey
     "folder_add" -> Icons.Outlined.CreateNewFolder
     "delete" -> Icons.Outlined.Delete
     else -> null

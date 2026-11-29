@@ -831,6 +831,7 @@ fun HomeScreen(
     val sduiForm = remember { androidx.compose.runtime.mutableStateMapOf<String, String>() }
     val authToken by ImbaAuth.token.collectAsState()
     val authProfile by ImbaAuth.profile.collectAsState()
+    val accountVersion by ImbaAuth.version.collectAsState()
     LaunchedEffect(Unit) {
         ImbaAuth.start()
         launch {
@@ -918,7 +919,7 @@ fun HomeScreen(
                 serverListItems(hideAdd = opt == "always" || (opt == "logged_in" && authToken != null))
             }
         },
-        data = mapOf("connection_status" to connectionStatusText, "servers_count" to locations.size.toString()) + authProfile,
+        data = mapOf("connection_status" to connectionStatusText, "servers_count" to locations.size.toString(), "_v" to accountVersion.toString()) + authProfile,
         scrollState = scrollState,
         uriHandler = sduiUriHandler,
         form = sduiForm,
@@ -949,6 +950,8 @@ fun HomeScreen(
                     sduiOverlay = a.screen
                 }
                 "back" -> sduiOverlay = overlayStack.removeLastOrNull()
+                "switch_screen" -> { overlayStack.clear(); sduiOverlay = a.screen }
+                "home" -> { overlayStack.clear(); sduiOverlay = null }
                 else -> if (!sduiExtraActions(a) && a.name == "open_cabinet") {
                     val path = a.url?.takeIf { it.startsWith("/") } ?: "/dashboard"
                     sduiUriHandler.openUri("https://www.imba.run$path")

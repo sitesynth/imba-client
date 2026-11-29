@@ -135,7 +135,7 @@ internal object SduiSchema {
     val actions = setOf(
         "connect_toggle", "auto_connect", "open_add_sheet", "open_settings", "open_logs", "open_url",
         "open_screen", "back", "paste_clipboard", "refresh_subscriptions", "copy_config", "exit",
-        "open_cabinet", "login", "login_code", "logout", "api", "refresh_account", "set",
+        "open_cabinet", "login", "login_code", "logout", "api", "refresh_account", "set", "switch_screen", "home",
     )
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true; coerceInputValues = true }

@@ -52,6 +52,10 @@ object ImbaAuth {
     /** Flat scalar fields of /v1/me as me_<field> (me_email, me_balance, me_plan_name ...) for {{templates}} in JSON. */
     val profile: StateFlow<Map<String, String>> = _profile
 
+    private val _version = MutableStateFlow(0)
+    /** Bumped after every account refresh: lists in JSON screens reload when it changes. */
+    val version: StateFlow<Int> = _version
+
     /** Subscription links of the account that the UI should import. */
     val imports = MutableSharedFlow<String>(extraBufferCapacity = 16)
     /** Short messages for the user (snackbar). */
@@ -160,6 +164,15 @@ object ImbaAuth {
                         (v as? JsonPrimitive)?.contentOrNull?.let { "me_$k" to it }
                     }.toMap()
                 }
+                // how many eSIMs / cards the account has: the top icons of those sections are grey while it is zero
+                suspend fun count(path: String): String? {
+                    val r = client.get("$API$path") { header(HttpHeaders.Authorization, "Bearer $token") }
+                    return if (r.status.isSuccess()) ((json.parseToJsonElement(r.bodyAsText()) as? JsonArray)?.size ?: 0).toString() else null
+                }
+                runCatching {
+                    val extra = listOfNotNull(count("/v1/me/esims")?.let { "me_esims_count" to it }, count("/v1/me/cards")?.let { "me_cards_count" to it }).toMap()
+                    _profile.value = _profile.value + extra
+                }
                 val vpn = client.get("$API/v1/me/vpn") { header(HttpHeaders.Authorization, "Bearer $token") }
                 if (vpn.status.isSuccess()) {
                     val arr = json.parseToJsonElement(vpn.bodyAsText()) as? JsonArray ?: return@runCatching
@@ -189,6 +202,7 @@ object ImbaAuth {
                 runCatching { client.close() }
             }
         }
+        _version.value = _version.value + 1
     }
 
     // ---- Support chat (same API as the site's support widget: /v1/support/tickets) ----
@@ -320,8 +334,28 @@ object ImbaAuth {
         scope.launch { refresh() }
     }
 
-    /** GET of an array of objects for JSON lists; scalar fields as text ("790.0" -> "790"). Null when it failed. */
-    internal suspend fun getList(path: String): List<Map<String, String>>? {
+    private fun cleanNum(t: String) = if (t.endsWith(".0")) t.dropLast(2) else t
+
+    private fun flatRow(o: JsonObject, extra: Map<String, String> = emptyMap()): Map<String, String> {
+        val m = LinkedHashMap<String, String>(extra)
+        for ((k, v) in o) {
+            when (v) {
+                is JsonPrimitive -> v.contentOrNull?.let { m[k] = cleanNum(it) }
+                is JsonObject -> for ((k2, v2) in v) (v2 as? JsonPrimitive)?.contentOrNull?.let { m["$k.$k2"] = cleanNum(it) }
+                else -> {}
+            }
+        }
+        return m
+    }
+
+    /**
+     * GET for JSON lists. `path#a.b` takes the part a.b of the answer. Rows: an array of objects; an object of objects
+     * (the eSIM catalog by country: row = the value + `key`); an object of plain values (prices by size: `key`, `value`);
+     * any other object is one row. Scalar fields become text ("790.0" -> "790"), nested objects as "outer.inner".
+     */
+    internal suspend fun getList(pathWithPointer: String): List<Map<String, String>>? {
+        val path = pathWithPointer.substringBefore('#')
+        val pointer = pathWithPointer.substringAfter('#', "").split('.').filter { it.isNotBlank() }
         if (!path.startsWith("/v1/") || ".." in path || "://" in path || ' ' in path) return null
         return runCatching {
             val client = createProxyHttpClient(requestTimeoutMs = 15_000, socketTimeoutMs = 15_000)
@@ -329,13 +363,18 @@ object ImbaAuth {
                 val token = _token.value
                 val r = client.get("$API$path") { if (token != null) header(HttpHeaders.Authorization, "Bearer $token") }
                 if (!r.status.isSuccess()) return@runCatching null
-                val parsed = json.parseToJsonElement(r.bodyAsText())
-                // an object answer (e.g. the first-month offer) is a list of one row
-                val rows = if (parsed is JsonObject) listOf(parsed) else (parsed as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
-                rows.map { o ->
-                    o.entries.mapNotNull { (k, v) ->
-                        (v as? JsonPrimitive)?.contentOrNull?.let { txt -> k to (if (txt.endsWith(".0")) txt.dropLast(2) else txt) }
-                    }.toMap()
+                var e: kotlinx.serialization.json.JsonElement? = json.parseToJsonElement(r.bodyAsText())
+                for (seg in pointer) e = (e as? JsonObject)?.get(seg)
+                when (val v = e) {
+                    is JsonArray -> v.mapNotNull { it as? JsonObject }.map { flatRow(it) }
+                    is JsonObject -> when {
+                        v.isNotEmpty() && v.values.all { it is JsonObject } ->
+                            v.entries.map { (k, x) -> flatRow(x as JsonObject, mapOf("key" to k)) }
+                        v.isNotEmpty() && v.values.all { it is JsonPrimitive } ->
+                            v.entries.map { (k, x) -> mapOf("key" to k, "value" to cleanNum((x as JsonPrimitive).content)) }
+                        else -> listOf(flatRow(v))
+                    }
+                    else -> null
                 }
             } finally {
                 runCatching { client.close() }

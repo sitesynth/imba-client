@@ -25,6 +25,8 @@ internal fun SduiOverlayScreen(name: String, host: SduiHost) {
     var screen by remember(name) { mutableStateOf<SduiScreen?>(null) }
     LaunchedEffect(name) {
         screen = SduiRemote.current(name)
+        // a screen that cannot be loaded must not leave the user on an empty window: back to the home screen
+        if (screen == null) host.dispatch(SduiAction(name = "home"))
         SduiRemote.refresh(name)
         SduiRemote.current(name)?.let { if (it != screen) screen = it }
     }
