@@ -1977,6 +1977,10 @@ private fun LocationSelectorRow(
     twoColumns: Boolean = false,
     modifier: Modifier = Modifier
 ) {
+    // The WDTT channels imported from the account are the engine of «Обход блокировок» (the switch under the connect
+    // button), not servers to pick: they stay out of the list (this also removes the «БС» rows and the duplicate cities).
+    if (location.config?.engine == org.olcbox.app.data.model.EngineType.VkTurn) return
+
     val pingMs = pingsState.pingFor(location.storageId)
     val isLoading = pingsState.isChecking(location.storageId)
     val isOffline = pingsState.isOffline(location.storageId)
