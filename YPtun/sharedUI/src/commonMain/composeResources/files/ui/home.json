@@ -1,17 +1,34 @@
 {
   "schema": 1,
-  "rev": 5,
+  "rev": 7,
   "screen": "home",
   "top": [
     {
       "type": "widget",
-      "widget": "app_bar"
+      "widget": "app_bar",
+      "options": {
+        "hide_add": "true",
+        "bell": "inbox"
+      }
     },
     {
       "type": "row",
       "arrange": "end",
       "padding_h": 12,
       "children": [
+        {
+          "type": "button",
+          "variant": "tonal",
+          "icon": "info",
+          "i18n": {
+            "ru": "Поддержка",
+            "en": "Support"
+          },
+          "action": {
+            "name": "open_screen",
+            "screen": "inbox"
+          }
+        },
         {
           "type": "button",
           "variant": "tonal",
@@ -70,7 +87,8 @@
           }
         }
       ],
-      "fill": "width"
+      "fill": "width",
+      "spacing": 8
     }
   ],
   "body": [
@@ -100,10 +118,6 @@
         },
         {
           "type": "widget",
-          "widget": "mode_switch"
-        },
-        {
-          "type": "widget",
           "widget": "subscriptions_refresh"
         },
         {
@@ -114,7 +128,7 @@
           "type": "widget",
           "widget": "server_list",
           "options": {
-            "hide_add": "logged_in"
+            "hide_add": "always"
           }
         },
         {
@@ -155,10 +169,6 @@
             },
             {
               "type": "widget",
-              "widget": "mode_switch"
-            },
-            {
-              "type": "widget",
               "widget": "connection_status"
             }
           ]
@@ -192,7 +202,7 @@
                   "type": "widget",
                   "widget": "server_list",
                   "options": {
-                    "hide_add": "logged_in"
+                    "hide_add": "always"
                   }
                 },
                 {
@@ -219,5 +229,15 @@
       "type": "widget",
       "widget": "nav_bar"
     }
-  ]
+  ],
+  "gate": {
+    "screen": "login",
+    "when": {
+      "logged_in": false,
+      "platform": [
+        "desktop"
+      ]
+    },
+    "after_login": "cabinet"
+  }
 }

@@ -18,6 +18,16 @@ internal data class SduiScreen(
     val top: List<SduiNode> = emptyList(),
     val body: List<SduiNode> = emptyList(),
     val bottom: List<SduiNode> = emptyList(),
+    /** Start-up flow: an overlay screen shown first (after the splash) when the conditions hold, e.g. sign-in. */
+    val gate: SduiGate? = null,
+)
+
+@Serializable
+internal data class SduiGate(
+    val screen: String = "",
+    @SerialName("when") val cond: SduiWhen? = null,
+    /** Screen to move to as soon as the user has signed in from [screen] (e.g. the cabinet). */
+    @SerialName("after_login") val afterLogin: String? = null,
 )
 
 @Serializable

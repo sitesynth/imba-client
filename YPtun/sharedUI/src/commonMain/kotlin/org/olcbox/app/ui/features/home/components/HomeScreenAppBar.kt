@@ -42,7 +42,10 @@ fun HomeScreenAppBar(
     onAppSettingsClick: () -> Unit = {},
     showSplitTunnelingButton: Boolean = false,
     onSplitTunnelingClick: () -> Unit = {},
-    onAddClick: () -> Unit = {},
+    // null hides the «+» button (accounts get their subscription automatically)
+    onAddClick: (() -> Unit)? = {},
+    // when set, the bell opens this (the combined notices + support chat) instead of the notices dialog
+    onBellClick: (() -> Unit)? = null,
     showOverflowMenu: Boolean = false,
     onDeleteUnreachable: () -> Unit = {},
     onDeleteDuplicates: () -> Unit = {},
@@ -118,7 +121,7 @@ fun HomeScreenAppBar(
                     )
                 }
             }
-            IconButton(onClick = { bellOpen = true; seenKey = messagesKey }) {
+            IconButton(onClick = { if (onBellClick != null) onBellClick() else { bellOpen = true; seenKey = messagesKey } }) {
                 androidx.compose.material3.BadgedBox(
                     badge = {
                         if (messages.isNotEmpty() && seenKey != messagesKey) {
@@ -133,12 +136,14 @@ fun HomeScreenAppBar(
                     )
                 }
             }
-            IconButton(onClick = onAddClick) {
-                Icon(
-                    imageVector = Icons.Outlined.Add,
-                    contentDescription = "Add configuration",
-                    tint = MaterialTheme.colorScheme.onSurface
-                )
+            if (onAddClick != null) {
+                IconButton(onClick = onAddClick) {
+                    Icon(
+                        imageVector = Icons.Outlined.Add,
+                        contentDescription = "Add configuration",
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
+                }
             }
             if (onExitClick != null) {
                 IconButton(onClick = onExitClick) {

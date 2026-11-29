@@ -1,28 +1,8 @@
 {
   "schema": 1,
-  "rev": 1,
+  "rev": 2,
   "screen": "cabinet",
-  "top": [
-    {
-      "type": "row",
-      "padding_h": 8,
-      "padding_v": 8,
-      "children": [
-        {
-          "type": "button",
-          "variant": "text",
-          "icon": "close",
-          "i18n": {
-            "ru": "Закрыть",
-            "en": "Close"
-          },
-          "action": {
-            "name": "back"
-          }
-        }
-      ]
-    }
-  ],
+  "top": [],
   "body": [
     {
       "type": "scroll",
@@ -36,8 +16,8 @@
           "size": 24,
           "bold": true,
           "i18n": {
-            "ru": "Кабинет",
-            "en": "Account"
+            "ru": "Ваш кабинет",
+            "en": "Your account"
           }
         },
         {
@@ -71,6 +51,18 @@
               }
             }
           ]
+        },
+        {
+          "type": "button",
+          "icon": "bolt",
+          "fill": "width",
+          "i18n": {
+            "ru": "Продолжить к подключению",
+            "en": "Continue to connection"
+          },
+          "action": {
+            "name": "back"
+          }
         },
         {
           "type": "button",
@@ -124,19 +116,9 @@
           "action": {
             "name": "logout"
           }
-        },
-        {
-          "type": "banner",
-          "when": {
-            "logged_in": false
-          },
-          "icon": "lock",
-          "i18n": {
-            "ru": "Вы не вошли. Нажмите «Закрыть» и «Войти».",
-            "en": "You are not signed in."
-          }
         }
-      ]
+      ],
+      "arrange": "center"
     }
   ],
   "bottom": []

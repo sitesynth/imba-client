@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "rev": 1,
+  "screen": "inbox",
+  "top": [
+    {
+      "type": "row",
+      "padding_h": 8,
+      "padding_v": 8,
+      "align": "center",
+      "spacing": 4,
+      "children": [
+        {
+          "type": "button",
+          "variant": "text",
+          "icon": "close",
+          "i18n": {
+            "ru": "Назад",
+            "en": "Back"
+          },
+          "action": {
+            "name": "back"
+          }
+        },
+        {
+          "type": "text",
+          "style": "title",
+          "bold": true,
+          "i18n": {
+            "ru": "Сообщения и поддержка",
+            "en": "Messages & support"
+          }
+        }
+      ]
+    }
+  ],
+  "body": [
+    {
+      "type": "box",
+      "fill": "both",
+      "children": [
+        {
+          "type": "widget",
+          "widget": "inbox"
+        }
+      ]
+    }
+  ],
+  "bottom": []
+}

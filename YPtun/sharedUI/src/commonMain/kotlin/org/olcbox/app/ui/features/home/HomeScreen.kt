@@ -101,7 +101,9 @@ import org.olcbox.app.ui.sdui.SduiOverlayScreen
 import org.olcbox.app.ui.sdui.LocalSduiActions
 import org.olcbox.app.ui.sdui.LocalSduiOs
 import org.olcbox.app.ui.sdui.LocalSduiPlatform
+import org.olcbox.app.ui.sdui.InboxPanel
 import org.olcbox.app.ui.sdui.SduiEnv
+import org.olcbox.app.ui.sdui.matches
 import org.olcbox.app.ui.sdui.SduiHost
 import org.olcbox.app.ui.sdui.SduiNode
 import org.olcbox.app.ui.sdui.SduiNodes
@@ -461,14 +463,24 @@ fun HomeScreen(
         if (confirmBeforeDelete) pendingDelete = request else executeDelete(request)
     }
 
-    val appBarContent: @Composable () -> Unit = {
+    var sduiOverlay by remember { mutableStateOf<String?>(null) }
+    val panelMessages: List<Pair<String, String>> = locations
+            .mapNotNull { l ->
+                val sub = l.metadata?.subscription ?: return@mapNotNull null
+                val text = sub.announce?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                val from = (sub.customName?.takeIf { it.isNotBlank() } ?: sub.name?.takeIf { it.isNotBlank() }) ?: "IMBA"
+                from to text
+            }
+            .distinctBy { it.second }
+    val appBarContent: @Composable (Boolean, Boolean) -> Unit = { hideAdd, inboxBell ->
             HomeScreenAppBar(
                 onHistoryClick = { isLogsSheetOpen = true },
                 showAppSettingsButton = showAppSettingsButton,
                 onAppSettingsClick = onAppSettingsClick,
                 showSplitTunnelingButton = showSplitTunnelingButton,
                 onSplitTunnelingClick = onSplitTunnelingClick,
-                onAddClick = { isAddSheetOpen = true },
+                onAddClick = if (hideAdd) null else { { isAddSheetOpen = true } },
+                onBellClick = if (inboxBell) { { sduiOverlay = "inbox" } } else null,
                 showOverflowMenu = locations.isNotEmpty(),
                 onDeleteUnreachable = { requestDelete(PendingDelete.Unreachable) },
                 onDeleteDuplicates = { requestDelete(PendingDelete.Duplicates) },
@@ -479,14 +491,7 @@ fun HomeScreen(
                 } else null,
                 onCreateGroupClick = { folderDialog = FolderDialog.Create(emptyList()) },
                 onExitClick = onExitClick,
-                messages = locations
-                    .mapNotNull { l ->
-                        val sub = l.metadata?.subscription ?: return@mapNotNull null
-                        val text = sub.announce?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
-                        val from = (sub.customName?.takeIf { it.isNotBlank() } ?: sub.name?.takeIf { it.isNotBlank() }) ?: "IMBA"
-                        from to text
-                    }
-                    .distinctBy { it.second }
+                messages = panelMessages
             )
     }
     val updateBannerContent: @Composable () -> Unit = { UpdateAvailableBanner(onClick = onUpdateClick) }
@@ -767,7 +772,6 @@ fun HomeScreen(
 
     // ---- Server-driven UI: the layout comes from JSON (downloaded copy, else bundled); the logic stays here. ----
     var sduiScreen by remember { mutableStateOf<SduiScreen?>(null) }
-    var sduiOverlay by remember { mutableStateOf<String?>(null) }
     var loginCodeOpen by remember { mutableStateOf(false) }
     val authToken by ImbaAuth.token.collectAsState()
     val authProfile by ImbaAuth.profile.collectAsState()
@@ -811,7 +815,10 @@ fun HomeScreen(
     val sduiHost = SduiHost(
         env = sduiEnv,
         widgets = buildMap<String, SduiWidget> {
-            put("app_bar", SduiWidget { appBarContent() })
+            put("app_bar", SduiWidget { n ->
+                appBarContent(n.options?.get("hide_add") == "true", n.options?.get("bell") == "inbox")
+            })
+            put("inbox", SduiWidget { InboxPanel(token = authToken, notices = panelMessages, onLogin = { sduiOverlay = "login" }) })
             put("update_banner", SduiWidget(visible = { updateAvailable }) { updateBannerContent() })
             put("free_servers_strip", SduiWidget { freeStripContent() })
             put("nav_bar", SduiWidget(visible = { showAppSettingsButton }) { navBarContent() })
@@ -886,12 +893,27 @@ fun HomeScreen(
     )
     val sdui = sduiScreen
 
+    // Start-up flow from JSON (`gate`): splash -> sign-in -> (after sign-in) cabinet -> home. Applied once per launch.
+    var gateApplied by remember { mutableStateOf(false) }
+    LaunchedEffect(sduiScreen) {
+        val g = sduiScreen?.gate
+        if (g != null && !gateApplied) {
+            gateApplied = true
+            if (g.screen.isNotBlank() && g.cond.matches(sduiEnv)) sduiOverlay = g.screen
+        }
+    }
+    LaunchedEffect(authToken) {
+        val g = sduiScreen?.gate
+        val next = g?.afterLogin
+        if (authToken != null && next != null && sduiOverlay == g.screen) sduiOverlay = next
+    }
+
     Scaffold(
         snackbarHost = {
             SnackbarHost(snackbarHostState)
         },
         topBar = {
-            if (sduiOverlay != null) Unit else if (sdui != null) Column { SduiNodes(sdui.top, sduiHost) } else appBarContent()
+            if (sduiOverlay != null) Unit else if (sdui != null) Column { SduiNodes(sdui.top, sduiHost) } else appBarContent(false, false)
         },
         bottomBar = {
             Column {

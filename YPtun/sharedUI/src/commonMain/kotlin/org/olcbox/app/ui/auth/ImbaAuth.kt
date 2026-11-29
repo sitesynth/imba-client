@@ -175,4 +175,59 @@ object ImbaAuth {
             }
         }
     }
+
+    // ---- Support chat (same API as the site's support widget: /v1/support/tickets) ----
+
+    internal data class SupportMessage(val role: String, val event: String?, val text: String, val at: String)
+    internal data class SupportThread(val ticketId: String?, val status: String, val messages: List<SupportMessage>)
+
+    private fun parseThread(text: String): SupportThread? {
+        val o = json.parseToJsonElement(text) as? JsonObject ?: return null
+        fun str(e: kotlinx.serialization.json.JsonElement?) = (e as? JsonPrimitive)?.contentOrNull
+        val transcript = (o["transcript"] as? JsonArray).orEmpty().mapNotNull { m ->
+            val mo = m as? JsonObject ?: return@mapNotNull null
+            SupportMessage(str(mo["role"]) ?: "system", str(mo["event"]), str(mo["text"]).orEmpty(), str(mo["at"]).orEmpty())
+        }
+        return SupportThread(str(o["ticket_id"]), str(o["status"]) ?: "open", transcript)
+    }
+
+    /** The active ticket with its messages; an empty thread when the user never wrote; null when the request failed. */
+    internal suspend fun supportLoad(): SupportThread? {
+        val token = _token.value ?: return null
+        return runCatching {
+            val client = createProxyHttpClient(requestTimeoutMs = 15_000, socketTimeoutMs = 15_000)
+            try {
+                val list = client.get("$API/v1/support/tickets") { header(HttpHeaders.Authorization, "Bearer $token") }
+                if (list.status.value == 401) { logout(); return@runCatching null }
+                if (!list.status.isSuccess()) return@runCatching null
+                val tickets = (json.parseToJsonElement(list.bodyAsText()) as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
+                val active = tickets.firstOrNull { (it["status"] as? JsonPrimitive)?.contentOrNull != "closed" } ?: tickets.firstOrNull()
+                val id = (active?.get("ticket_id") as? JsonPrimitive)?.contentOrNull
+                    ?: return@runCatching SupportThread(null, "open", emptyList())
+                val detail = client.get("$API/v1/support/tickets/$id") { header(HttpHeaders.Authorization, "Bearer $token") }
+                if (detail.status.isSuccess()) parseThread(detail.bodyAsText()) else null
+            } finally {
+                runCatching { client.close() }
+            }
+        }.getOrNull()
+    }
+
+    /** Sends a message to the open ticket, or opens a new one; returns the updated thread. */
+    internal suspend fun supportSend(ticketId: String?, message: String): SupportThread? {
+        val token = _token.value ?: return null
+        return runCatching {
+            val client = createProxyHttpClient(requestTimeoutMs = 15_000, socketTimeoutMs = 15_000)
+            try {
+                val url = if (ticketId != null) "$API/v1/support/tickets/$ticketId/messages" else "$API/v1/support/tickets"
+                val r = client.post(url) {
+                    header(HttpHeaders.Authorization, "Bearer $token")
+                    contentType(ContentType.Application.Json)
+                    setBody(buildJsonObject { put("message", message) }.toString())
+                }
+                if (r.status.isSuccess()) parseThread(r.bodyAsText()) else null
+            } finally {
+                runCatching { client.close() }
+            }
+        }.getOrNull()
+    }
 }
