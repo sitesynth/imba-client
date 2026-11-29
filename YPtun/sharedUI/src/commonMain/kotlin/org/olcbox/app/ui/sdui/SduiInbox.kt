@@ -1,6 +1,21 @@
 package org.olcbox.app.ui.sdui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.SupportAgent
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,7 +54,7 @@ private fun ru() = LocalizationState.effective == AppLanguage.Russian
  * conversation with support. Same API as the site's support widget, so nobody has to open the site.
  */
 @Composable
-internal fun InboxPanel(token: String?, notices: List<Pair<String, String>>, onLogin: () -> Unit) {
+internal fun InboxPanel(token: String?, notices: List<Pair<String, String>>, onLogin: () -> Unit, userName: String? = null) {
     if (token == null) {
         Column(
             Modifier.fillMaxSize().padding(24.dp),
@@ -71,82 +86,168 @@ internal fun InboxPanel(token: String?, notices: List<Pair<String, String>>, onL
         if (last > 0) listState.animateScrollToItem(last)
     }
 
+    val ink = androidx.compose.ui.graphics.Color(0xFF111111)
+    val yellow = androidx.compose.ui.graphics.Color(0xFFFFD731)
+    val paper = androidx.compose.ui.graphics.Color(0xFFFFFFFF)
+    val cream = androidx.compose.ui.graphics.Color(0xFFF3F0E9)
+    fun send() {
+        val text = draft.trim()
+        if (text.isEmpty() || sending) return
+        draft = ""
+        sending = true
+        scope.launch {
+            val t = ImbaAuth.supportSend(thread?.ticketId, text)
+            if (t != null) thread = t else draft = text
+            sending = false
+        }
+    }
+
     Column(Modifier.fillMaxSize()) {
         LazyColumn(
             state = listState,
             modifier = Modifier.weight(1f).fillMaxWidth(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             items(notices) { (from, text) ->
-                Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(12.dp)) {
-                        Text(from, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(text)
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = androidx.compose.ui.graphics.Color(0xFFE9CCFF),
+                    modifier = Modifier.fillMaxWidth().border(2.dp, ink, RoundedCornerShape(18.dp)),
+                ) {
+                    Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.Notifications, contentDescription = null, tint = ink)
+                        Column {
+                            Text(from, style = MaterialTheme.typography.labelMedium, color = ink.copy(alpha = 0.6f))
+                            Text(text, color = ink)
+                        }
                     }
                 }
             }
             if (msgs.isEmpty()) {
                 item {
-                    Text(
-                        text = when {
-                            failed -> if (ru()) "Не удалось загрузить переписку. Проверьте сеть." else "Could not load the chat. Check your connection."
-                            ru() -> "Напишите нам — ответ придёт сюда."
-                            else -> "Write to us — the reply will appear here."
-                        },
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
-                    )
+                    Column(Modifier.fillMaxWidth().padding(top = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        if (failed) {
+                            Text(if (ru()) "Не удалось загрузить переписку. Проверьте сеть." else "Could not load the chat. Check your connection.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        } else {
+                            Text("👋", fontSize = androidx.compose.ui.unit.TextUnit(28f, androidx.compose.ui.unit.TextUnitType.Sp))
+                            Text(if (ru()) "Что-то сломалось?" else "Something broken?", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = ink.copy(alpha = 0.75f))
+                            Text(if (ru()) "Опиши проблему — и мы разберёмся." else "Describe the issue and we’ll sort it out.",
+                                style = MaterialTheme.typography.bodySmall, color = ink.copy(alpha = 0.45f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        }
+                    }
                 }
             }
             items(msgs) { m ->
                 val mine = m.role == "user"
                 val system = m.role == "system" || m.event != null
-                Box(Modifier.fillMaxWidth(), contentAlignment = when {
-                    system -> Alignment.Center
-                    mine -> Alignment.CenterEnd
-                    else -> Alignment.CenterStart
-                }) {
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = when {
-                            system -> MaterialTheme.colorScheme.surfaceContainerLow
-                            mine -> MaterialTheme.colorScheme.primaryContainer
-                            else -> MaterialTheme.colorScheme.surfaceContainerHigh
-                        },
-                        modifier = Modifier.widthIn(max = 520.dp),
+                val time = m.at.takeIf { it.length >= 16 }?.substring(11, 16).orEmpty()
+                if (system) {
+                    val ev = m.event ?: "opened"
+                    val (icon, label, bg) = when (ev) {
+                        "closed" -> Triple("✅", if (ru()) "Тикет закрыт" else "Ticket closed", androidx.compose.ui.graphics.Color(0xFFDCFCE7))
+                        "reopened" -> Triple("↩️", if (ru()) "Тикет открыт снова" else "Ticket reopened", androidx.compose.ui.graphics.Color(0xFFFEFCE8))
+                        else -> Triple("🎫", if (ru()) "Тикет создан" else "Ticket opened", androidx.compose.ui.graphics.Color(0xFFE9CCFF))
+                    }
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Column(
+                            Modifier
+                                .widthIn(max = 320.dp)
+                                .background(bg, RoundedCornerShape(16.dp))
+                                .border(2.dp, ink.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
+                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Text("$icon $label", style = MaterialTheme.typography.labelMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, color = ink)
+                            if (ev == "closed") Text(
+                                if (ru()) "Напиши сюда, если понадобится ещё что-то — тикет откроется снова." else "Write here if you need anything else — the ticket reopens.",
+                                style = MaterialTheme.typography.labelSmall, color = ink.copy(alpha = 0.5f), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            )
+                        }
+                    }
+                } else {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, if (mine) Alignment.End else Alignment.Start),
+                        verticalAlignment = Alignment.Bottom,
                     ) {
-                        Text(m.text, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+                        if (!mine) ChatAvatar(support = true, ink = ink, yellow = yellow)
+                        Column(horizontalAlignment = if (mine) Alignment.End else Alignment.Start, modifier = Modifier.weight(1f, fill = false)) {
+                            val shape = if (mine) RoundedCornerShape(16.dp, 16.dp, 4.dp, 16.dp) else RoundedCornerShape(16.dp, 16.dp, 16.dp, 4.dp)
+                            Text(
+                                if (mine) (userName?.takeIf { it.isNotBlank() } ?: if (ru()) "Вы" else "You") else if (ru()) "Поддержка IMBA" else "IMBA Support",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                                color = ink.copy(alpha = 0.55f),
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            )
+                            Text(
+                                m.text,
+                                color = if (mine) paper else ink,
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                                modifier = Modifier
+                                    .widthIn(max = 300.dp)
+                                    .background(if (mine) ink else cream, shape)
+                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                            )
+                            if (time.isNotEmpty()) {
+                                Text(time, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                            }
+                        }
+                        if (mine) ChatAvatar(support = false, ink = ink, yellow = yellow)
                     }
                 }
             }
         }
         Row(
-            Modifier.fillMaxWidth().padding(12.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ImbaTextField(
                 value = draft,
                 onValueChange = { draft = it },
-                label = if (ru()) "Сообщение в поддержку" else "Message to support",
-                modifier = Modifier.weight(1f),
+                label = if (ru()) "Опиши проблему…" else "Describe the issue…",
+                modifier = Modifier.weight(1f).onPreviewKeyEvent { e ->
+                    // Enter sends, Shift+Enter is a new line
+                    if (e.type == KeyEventType.KeyDown && (e.key == Key.Enter || e.key == Key.NumPadEnter) && !e.isShiftPressed) {
+                        send(); true
+                    } else false
+                },
                 singleLine = false,
                 maxLines = 4,
             )
-            Button(
-                enabled = draft.isNotBlank() && !sending,
-                onClick = {
-                    val text = draft.trim()
-                    draft = ""
-                    sending = true
-                    scope.launch {
-                        val t = ImbaAuth.supportSend(thread?.ticketId, text)
-                        if (t != null) thread = t else draft = text
-                        sending = false
-                    }
-                },
-            ) { Text(if (ru()) "Отправить" else "Send") }
+            Box(
+                Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(if (draft.isNotBlank() && !sending) ink else ink.copy(alpha = 0.3f))
+                    .clickable(enabled = draft.isNotBlank() && !sending) { send() },
+                contentAlignment = Alignment.Center,
+            ) {
+                androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.Send, contentDescription = if (ru()) "Отправить" else "Send", tint = paper, modifier = Modifier.size(20.dp))
+            }
         }
+    }
+}
+
+/** Round avatar: support = IMBA yellow with the headset, the user = ink with a person. */
+@Composable
+private fun ChatAvatar(support: Boolean, ink: androidx.compose.ui.graphics.Color, yellow: androidx.compose.ui.graphics.Color) {
+    Box(
+        Modifier
+            .size(32.dp)
+            .clip(androidx.compose.foundation.shape.CircleShape)
+            .background(if (support) yellow else ink)
+            .border(2.dp, ink, androidx.compose.foundation.shape.CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        androidx.compose.material3.Icon(
+            if (support) androidx.compose.material.icons.Icons.Rounded.SupportAgent else androidx.compose.material.icons.Icons.Rounded.Person,
+            contentDescription = null,
+            tint = if (support) ink else yellow,
+            modifier = Modifier.size(18.dp),
+        )
     }
 }

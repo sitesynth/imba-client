@@ -1,35 +1,48 @@
 {
   "schema": 1,
-  "rev": 1,
+  "rev": 2,
   "screen": "inbox",
   "top": [
     {
       "type": "row",
+      "fill": "width",
+      "bg": "#E9CCFF",
       "padding_h": 8,
-      "padding_v": 8,
+      "padding_v": 10,
       "align": "center",
       "spacing": 4,
       "children": [
         {
-          "type": "button",
-          "variant": "text",
+          "type": "icon_button",
           "icon": "close",
-          "i18n": {
-            "ru": "Назад",
-            "en": "Back"
-          },
+          "text": "Back",
           "action": {
             "name": "back"
           }
         },
         {
-          "type": "text",
-          "style": "title",
-          "bold": true,
-          "i18n": {
-            "ru": "Сообщения и поддержка",
-            "en": "Messages & support"
-          }
+          "type": "column",
+          "weight": 1,
+          "children": [
+            {
+              "type": "text",
+              "bold": true,
+              "size": 16,
+              "i18n": {
+                "ru": "Поддержка IMBA",
+                "en": "IMBA Support"
+              }
+            },
+            {
+              "type": "text",
+              "size": 12,
+              "color": "onSurfaceVariant",
+              "i18n": {
+                "ru": "Обычно отвечаем быстро",
+                "en": "We usually reply fast"
+              }
+            }
+          ]
         }
       ]
     }

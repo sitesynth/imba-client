@@ -826,7 +826,7 @@ fun HomeScreen(
             put("logo", SduiWidget { appBarContent(true, true, "logo") })
             put("bell", SduiWidget { appBarContent(true, true, "bell") })
             put("overflow_menu", SduiWidget { appBarContent(true, true, "menu") })
-            put("inbox", SduiWidget { InboxPanel(token = authToken, notices = panelMessages, onLogin = { sduiOverlay = "login" }) })
+            put("inbox", SduiWidget { InboxPanel(token = authToken, notices = panelMessages, onLogin = { sduiOverlay = "login" }, userName = authProfile["me_name"]?.takeIf { it.isNotBlank() } ?: authProfile["me_email"]) })
             put("update_banner", SduiWidget(visible = { updateAvailable }) { updateBannerContent() })
             put("free_servers_strip", SduiWidget { freeStripContent() })
             put("nav_bar", SduiWidget(visible = { showAppSettingsButton }) { navBarContent() })
