@@ -214,9 +214,9 @@
                 },
                 {
                   "type": "box",
-                  "width": 38,
-                  "height": 38,
-                  "radius": 19,
+                  "width": 36,
+                  "height": 36,
+                  "radius": 18,
                   "bg": "#111111",
                   "align": "center",
                   "action": {
@@ -232,7 +232,7 @@
                     {
                       "type": "icon",
                       "icon": "arrow",
-                      "size": 22,
+                      "size": 18,
                       "color": "#FFFFFF"
                     }
                   ]
@@ -241,7 +241,7 @@
               "bg": "#F1EFE8",
               "border": 2,
               "radius": 23,
-              "padding_end": 4
+              "padding_end": 6
             },
             {
               "type": "row",
