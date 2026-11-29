@@ -492,7 +492,7 @@ fun HomeScreen(
             scope.launch {
                 snackbarHostState.showSnackbar(
                     if (org.olcbox.app.ui.i18n.LocalizationState.effective == org.olcbox.app.ui.i18n.AppLanguage.Russian)
-                        "Каналы обхода появятся после входа в аккаунт с действующей подпиской"
+                        org.olcbox.app.remote.AppConfig.tr((org.olcbox.app.ui.i18n.LocalizationState.effective == org.olcbox.app.ui.i18n.AppLanguage.Russian), "Каналы обхода появятся после входа в аккаунт с действующей подпиской", "Bypass channels appear after you sign in with an active subscription")
                     else "Bypass channels appear after you sign in with an active subscription"
                 )
             }
@@ -996,7 +996,7 @@ fun HomeScreen(
                 "home" -> { overlayStack.clear(); sduiOverlay = null }
                 else -> if (!sduiExtraActions(a) && a.name == "open_cabinet") {
                     val path = a.url?.takeIf { it.startsWith("/") } ?: "/dashboard"
-                    sduiUriHandler.openUri("https://www.imba.run$path")
+                    sduiUriHandler.openUri(org.olcbox.app.remote.AppConfig.link("site", "https://www.imba.run").trimEnd('/') + path)
                 }
             }
             Unit
@@ -1139,14 +1139,14 @@ fun HomeScreen(
             var code by remember { mutableStateOf("") }
             AlertDialog(
                 onDismissRequest = { loginCodeOpen = false },
-                title = { Text("Код из бота") },
+                title = { Text(org.olcbox.app.remote.AppConfig.tr((org.olcbox.app.ui.i18n.LocalizationState.effective == org.olcbox.app.ui.i18n.AppLanguage.Russian), "Код из бота", "Code from the bot")) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Отправьте команду /app боту @imba_run_bot и введите 8 цифр кода.", style = MaterialTheme.typography.bodySmall)
+                        Text(org.olcbox.app.remote.AppConfig.tr((org.olcbox.app.ui.i18n.LocalizationState.effective == org.olcbox.app.ui.i18n.AppLanguage.Russian), "Отправьте команду /app боту @imba_run_bot и введите 8 цифр кода.", "Send /app to @imba_run_bot and enter the 8-digit code."), style = MaterialTheme.typography.bodySmall)
                         org.olcbox.app.ui.sdui.ImbaTextField(
                             value = code,
                             onValueChange = { code = it.filter { c -> c.isDigit() }.take(8) },
-                            label = "8 цифр",
+                            label = org.olcbox.app.remote.AppConfig.tr((org.olcbox.app.ui.i18n.LocalizationState.effective == org.olcbox.app.ui.i18n.AppLanguage.Russian), "8 цифр", "8 digits"),
                             keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
                         )
                     }
@@ -1155,7 +1155,7 @@ fun HomeScreen(
                     TextButton(enabled = code.length == 8, onClick = {
                         loginCodeOpen = false
                         ImbaAuth.loginWithCode(code)
-                    }) { Text("Войти") }
+                    }) { Text(org.olcbox.app.remote.AppConfig.tr((org.olcbox.app.ui.i18n.LocalizationState.effective == org.olcbox.app.ui.i18n.AppLanguage.Russian), "Войти", "Sign in")) }
                 },
                 dismissButton = { TextButton(onClick = { loginCodeOpen = false }) { Text(s.cancel) } }
             )

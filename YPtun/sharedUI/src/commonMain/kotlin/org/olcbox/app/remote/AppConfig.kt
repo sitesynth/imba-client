@@ -1,5 +1,7 @@
 package org.olcbox.app.remote
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsBytes
@@ -33,6 +35,8 @@ internal data class AppConfigData(
     val strings: Map<String, Map<String, String>> = emptyMap(),
     /** Texts written in the code as «ru / en» pairs, keyed by the Russian original: {"Выход": {"ru": "...", "en": "..."}}. */
     val texts: Map<String, Map<String, String>> = emptyMap(),
+    /** City symbol by a word of the server name (any language, lower case): {"берлин": "berlin"}. Checked before the built-in list. */
+    val cities: Map<String, String> = emptyMap(),
 )
 
 @Serializable
@@ -63,6 +67,9 @@ object AppConfig {
         val o = data.texts[ru]
         return (if (russian) o?.get("ru") else o?.get("en")) ?: if (russian) ru else en
     }
+
+    /** City symbol key for a server name from config.json "cities", or null. */
+    fun cityFor(name: String): String? { val n = name.lowercase(); return data.cities.entries.firstOrNull { it.key.isNotBlank() && it.key.lowercase() in n }?.value }
 
     fun flag(key: String, default: Boolean) = data.flags[key] ?: default
     fun number(key: String, default: Double) = data.numbers[key] ?: default

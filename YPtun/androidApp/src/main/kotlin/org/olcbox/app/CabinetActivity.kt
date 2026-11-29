@@ -164,7 +164,7 @@ class CabinetActivity : Activity() {
 
     companion object {
         const val EXTRA_PATH = "path"
-        private const val SITE = "https://imba.live"
-        private const val API = "https://api.imba.live"
+        private val SITE get() = org.olcbox.app.remote.AppConfig.link("site", "https://www.imba.run")
+        private val API get() = org.olcbox.app.remote.AppConfig.link("api", "https://api.imba.live")
     }
 }

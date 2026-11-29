@@ -13,6 +13,7 @@ import org.jetbrains.compose.resources.decodeToImageBitmap
 
 /** Which bundled city symbol a server name stands for (English or Russian name); "pin" for an unknown city. */
 internal fun cityKey(name: String): String {
+    org.olcbox.app.remote.AppConfig.cityFor(name)?.let { return it }   // new cities come from config.json
     val n = name.lowercase()
     return when {
         "lisbon" in n || "лиссабон" in n -> "lisbon"

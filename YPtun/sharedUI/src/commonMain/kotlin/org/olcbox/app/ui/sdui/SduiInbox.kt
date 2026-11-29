@@ -61,8 +61,8 @@ internal fun InboxPanel(token: String?, notices: List<Pair<String, String>>, onL
             verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(if (ru()) "Войдите в аккаунт, чтобы писать в поддержку и видеть сообщения." else "Sign in to chat with support and see messages.")
-            Button(onClick = onLogin) { Text(if (ru()) "Войти" else "Sign in") }
+            Text(org.olcbox.app.remote.AppConfig.tr(ru(), "Войдите в аккаунт, чтобы писать в поддержку и видеть сообщения.", "Sign in to chat with support and see messages."))
+            Button(onClick = onLogin) { Text(org.olcbox.app.remote.AppConfig.tr(ru(), "Войти", "Sign in")) }
         }
         return
     }
@@ -128,12 +128,12 @@ internal fun InboxPanel(token: String?, notices: List<Pair<String, String>>, onL
                 item {
                     Column(Modifier.fillMaxWidth().padding(top = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         if (failed) {
-                            Text(if (ru()) "Не удалось загрузить переписку. Проверьте сеть." else "Could not load the chat. Check your connection.",
+                            Text(org.olcbox.app.remote.AppConfig.tr(ru(), "Не удалось загрузить переписку. Проверьте сеть.", "Could not load the chat. Check your connection."),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                         } else {
                             androidx.compose.material3.Icon(svgIcon("support")!!, contentDescription = null, tint = ink, modifier = Modifier.size(40.dp))
-                            Text(if (ru()) "Что-то сломалось?" else "Something broken?", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = ink.copy(alpha = 0.75f))
-                            Text(if (ru()) "Опиши проблему — и мы разберёмся." else "Describe the issue and we’ll sort it out.",
+                            Text(org.olcbox.app.remote.AppConfig.tr(ru(), "Что-то сломалось?", "Something broken?"), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = ink.copy(alpha = 0.75f))
+                            Text(org.olcbox.app.remote.AppConfig.tr(ru(), "Опиши проблему — и мы разберёмся.", "Describe the issue and we’ll sort it out."),
                                 style = MaterialTheme.typography.bodySmall, color = ink.copy(alpha = 0.45f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                         }
                     }
@@ -146,9 +146,9 @@ internal fun InboxPanel(token: String?, notices: List<Pair<String, String>>, onL
                 if (system) {
                     val ev = m.event ?: "opened"
                     val (icon, label, bg) = when (ev) {
-                        "closed" -> Triple("done", if (ru()) "Тикет закрыт" else "Ticket closed", androidx.compose.ui.graphics.Color(0xFFDCFCE7))
-                        "reopened" -> Triple("undo", if (ru()) "Тикет открыт снова" else "Ticket reopened", androidx.compose.ui.graphics.Color(0xFFFEFCE8))
-                        else -> Triple("ticket", if (ru()) "Тикет создан" else "Ticket opened", androidx.compose.ui.graphics.Color(0xFFE9CCFF))
+                        "closed" -> Triple("done", org.olcbox.app.remote.AppConfig.tr(ru(), "Тикет закрыт", "Ticket closed"), androidx.compose.ui.graphics.Color(0xFFDCFCE7))
+                        "reopened" -> Triple("undo", org.olcbox.app.remote.AppConfig.tr(ru(), "Тикет открыт снова", "Ticket reopened"), androidx.compose.ui.graphics.Color(0xFFFEFCE8))
+                        else -> Triple("ticket", org.olcbox.app.remote.AppConfig.tr(ru(), "Тикет создан", "Ticket opened"), androidx.compose.ui.graphics.Color(0xFFE9CCFF))
                     }
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                         Column(
@@ -164,7 +164,7 @@ internal fun InboxPanel(token: String?, notices: List<Pair<String, String>>, onL
                                 Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, color = ink)
                             }
                             if (ev == "closed") Text(
-                                if (ru()) "Напиши сюда, если понадобится ещё что-то — тикет откроется снова." else "Write here if you need anything else — the ticket reopens.",
+                                org.olcbox.app.remote.AppConfig.tr(ru(), "Напиши сюда, если понадобится ещё что-то — тикет откроется снова.", "Write here if you need anything else — the ticket reopens."),
                                 style = MaterialTheme.typography.labelSmall, color = ink.copy(alpha = 0.5f), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                             )
                         }
@@ -179,7 +179,7 @@ internal fun InboxPanel(token: String?, notices: List<Pair<String, String>>, onL
                         Column(horizontalAlignment = if (mine) Alignment.End else Alignment.Start, modifier = Modifier.weight(1f, fill = false)) {
                             val shape = if (mine) RoundedCornerShape(16.dp, 16.dp, 4.dp, 16.dp) else RoundedCornerShape(16.dp, 16.dp, 16.dp, 4.dp)
                             Text(
-                                if (mine) (userName?.takeIf { it.isNotBlank() } ?: if (ru()) "Вы" else "You") else if (ru()) "Поддержка IMBA" else "IMBA Support",
+                                if (mine) (userName?.takeIf { it.isNotBlank() } ?: org.olcbox.app.remote.AppConfig.tr(ru(), "Вы", "You")) else org.olcbox.app.remote.AppConfig.tr(ru(), "Поддержка IMBA", "IMBA Support"),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                                 color = ink.copy(alpha = 0.55f),
@@ -211,7 +211,7 @@ internal fun InboxPanel(token: String?, notices: List<Pair<String, String>>, onL
             ImbaTextField(
                 value = draft,
                 onValueChange = { draft = it },
-                label = if (ru()) "Опиши проблему…" else "Describe the issue…",
+                label = org.olcbox.app.remote.AppConfig.tr(ru(), "Опиши проблему…", "Describe the issue…"),
                 modifier = Modifier.weight(1f).onPreviewKeyEvent { e ->
                     // Enter sends, Shift+Enter is a new line
                     if (e.type == KeyEventType.KeyDown && (e.key == Key.Enter || e.key == Key.NumPadEnter) && !e.isShiftPressed) {
@@ -229,7 +229,7 @@ internal fun InboxPanel(token: String?, notices: List<Pair<String, String>>, onL
                     .clickable(enabled = draft.isNotBlank() && !sending) { send() },
                 contentAlignment = Alignment.Center,
             ) {
-                androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.Send, contentDescription = if (ru()) "Отправить" else "Send", tint = paper, modifier = Modifier.size(20.dp))
+                androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.Send, contentDescription = org.olcbox.app.remote.AppConfig.tr(ru(), "Отправить", "Send"), tint = paper, modifier = Modifier.size(20.dp))
             }
         }
     }

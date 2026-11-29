@@ -772,7 +772,7 @@ internal class RemoteStrings(private val lang: String, private val base: Strings
     override val subscriptionActionPanel: String get() = o("subscriptionActionPanel") ?: base.subscriptionActionPanel
     override val subscriptionForAllServers: String get() = o("subscriptionForAllServers") ?: base.subscriptionForAllServers
 
-    private fun fill(t: String, vararg a: Pair<String, Any>): String = a.fold(t) { acc, (k, v) -> acc.replace("{" + k + "}", v.toString()) }
+    private fun fill(t: String, vararg a: Pair<String, Any?>): String = a.fold(t) { acc, (k, v) -> acc.replace("{" + k + "}", v.toString()) }
     override fun selectedCount(count: Int): String = o("selectedCount")?.let { fill(it, "count" to count) } ?: base.selectedCount(count)
     override fun deleteSubscriptionMessage(count: Int): String = o("deleteSubscriptionMessage")?.let { fill(it, "count" to count) } ?: base.deleteSubscriptionMessage(count)
     override fun autoConnectConnected(name: String): String = o("autoConnectConnected")?.let { fill(it, "name" to name) } ?: base.autoConnectConnected(name)
