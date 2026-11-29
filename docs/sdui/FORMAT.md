@@ -40,6 +40,8 @@ surfaceLow background onSurface onSurfaceVariant outline error. `action` у лю
 `app_bar`, `update_banner`, `free_servers_strip`, `nav_bar`, `connection_timer`, `connect_button`, `session_chip`,
 `mode_switch`, `connection_status` — обычные. «Ленивые» (только прямо внутри `scroll`, по одному на список):
 `subscriptions_refresh`, `selection_bar`, `server_list`.
+У `server_list` есть опция `"options": {"hide_add": "logged_in" | "always"}`: прячет карточки ручного добавления подписки/локации
+(вошедшему в аккаунт подписка подгружается сама).
 
 ## Действия (белый список) `action: { "name": ..., "url": ..., "screen": ... }`
 connect_toggle, auto_connect, open_add_sheet, open_settings, open_logs, paste_clipboard, refresh_subscriptions, copy_config, exit.

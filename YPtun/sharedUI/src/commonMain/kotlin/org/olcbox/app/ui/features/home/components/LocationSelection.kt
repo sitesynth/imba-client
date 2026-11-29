@@ -129,6 +129,8 @@ fun LazyListScope.locationSelectorContent(
     onSetSubscriptionCascade: (url: String, link: String) -> Unit = { _, _ -> },
     // Share a subscription (its link / QR) from its own sheet; null hides «Поделиться».
     onShareSubscription: ((url: String) -> Unit)? = null,
+    // Signed-in account: its subscription arrives by itself, so the manual «add» cards are hidden (JSON option hide_add).
+    hideAddCards: Boolean = false,
     // Pin / unpin one server of the free-servers list (a pinned one survives the next search).
     onToggleFreeServerPinned: (storageId: String, pinned: Boolean) -> Unit = { _, _ -> },
     // Servers a stopped free search has not checked yet; > 0 adds "continue the search" to that group's menu.
@@ -163,7 +165,18 @@ fun LazyListScope.locationSelectorContent(
     if (locations.isEmpty()) {
         // Don't flash the "add your first config" card during the initial async load — only show
         // it once we know the store is actually empty.
-        if (hasLoaded) {
+        if (hasLoaded && hideAddCards) {
+            item(key = "account-syncing") {
+                Text(
+                    text = if (org.olcbox.app.ui.i18n.LocalizationState.effective == org.olcbox.app.ui.i18n.AppLanguage.Russian)
+                        "Подписка вашего аккаунта подгрузится сама. Потяните «Обновить подписки» или зайдите в кабинет."
+                    else "Your account subscription loads by itself. Use Refresh subscriptions or open your account.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().padding(top = 24.dp, start = 8.dp, end = 8.dp)
+                )
+            }
+        } else if (hasLoaded) {
             item(key = "relay-setup") {
                 RelaySetupCard(
                     onAddSubscriptionClick = onAddSubscriptionClick,
@@ -659,7 +672,7 @@ fun LazyListScope.locationSelectorContent(
         }
     }
 
-    item(key = "add-location-button") {
+    if (!hideAddCards) item(key = "add-location-button") {
         FilledTonalButton(
             onClick = onAddLocationClick,
             modifier = Modifier
@@ -676,7 +689,7 @@ fun LazyListScope.locationSelectorContent(
         }
     }
 
-    if (subscriptionLocations.isEmpty()) {
+    if (subscriptionLocations.isEmpty() && !hideAddCards) {
         item(key = "add-subscription-button") {
             FilledTonalButton(
                 onClick = onAddSubscriptionClick,

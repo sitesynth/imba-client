@@ -60,6 +60,8 @@ internal data class SduiNode(
     val align: String? = null,          // start | center | end (cross axis); for box: top_start ... center
     val arrange: String? = null,        // start | center | end | between | around (main axis)
     val columns: Int? = null,           // grid
+    /** Widget options, e.g. server_list: {"hide_add": "logged_in" | "always"}. */
+    val options: Map<String, String>? = null,
 )
 
 @Serializable

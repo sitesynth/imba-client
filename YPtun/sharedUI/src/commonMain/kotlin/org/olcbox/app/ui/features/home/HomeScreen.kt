@@ -661,8 +661,9 @@ fun HomeScreen(
 
         }
 
-        fun androidx.compose.foundation.lazy.LazyListScope.serverListItems() {
+        fun androidx.compose.foundation.lazy.LazyListScope.serverListItems(hideAdd: Boolean = false) {
             locationSelectorContent(
+                hideAddCards = hideAdd,
                 onShareSubscription = onShareSubscriptionRequested,
                 selectionMode = selectionMode,
                 selectedIds = selectedIds,
@@ -842,7 +843,10 @@ fun HomeScreen(
         lazyWidgets = buildMap<String, androidx.compose.foundation.lazy.LazyListScope.(SduiNode) -> Unit> {
             put("subscriptions_refresh") { subscriptionsRefreshItem() }
             put("selection_bar") { selectionBarItem() }
-            put("server_list") { serverListItems() }
+            put("server_list") { n ->
+                val opt = n.options?.get("hide_add")
+                serverListItems(hideAdd = opt == "always" || (opt == "logged_in" && authToken != null))
+            }
         },
         data = mapOf("connection_status" to connectionStatusText, "servers_count" to locations.size.toString()) + authProfile,
         scrollState = scrollState,

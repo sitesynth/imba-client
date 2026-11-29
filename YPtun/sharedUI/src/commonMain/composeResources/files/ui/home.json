@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 4,
+  "rev": 5,
   "screen": "home",
   "top": [
     {
@@ -112,7 +112,10 @@
         },
         {
           "type": "widget",
-          "widget": "server_list"
+          "widget": "server_list",
+          "options": {
+            "hide_add": "logged_in"
+          }
         },
         {
           "type": "spacer",
@@ -187,7 +190,10 @@
                 },
                 {
                   "type": "widget",
-                  "widget": "server_list"
+                  "widget": "server_list",
+                  "options": {
+                    "hide_add": "logged_in"
+                  }
                 },
                 {
                   "type": "spacer",
