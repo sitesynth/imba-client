@@ -158,6 +158,11 @@ internal class SduiHost(
             }
             return
         }
+        if (a.name == "set") {
+            val k = a.key ?: return
+            form[k] = fill(a.value.orEmpty())
+            return
+        }
         if (a.name == "refresh_account") {
             org.olcbox.app.ui.auth.ImbaAuth.refreshAccount()
             return
@@ -177,6 +182,18 @@ internal class SduiHost(
     }
 }
 
+/** Conditions of the node: `when` (environment) and `show_if` (data of the screen / list row). */
+internal fun SduiNode.visible(host: SduiHost): Boolean {
+    if (!cond.matches(host.env)) return false
+    val expr = showIf ?: return true
+    val t = host.fill(expr).trim()
+    return when {
+        "==" in t -> t.substringBefore("==").trim() == t.substringAfter("==").trim()
+        "!=" in t -> t.substringBefore("!=").trim() != t.substringAfter("!=").trim()
+        else -> t.equals("true", ignoreCase = true) || t == "1"
+    }
+}
+
 private val allowedHosts = listOf("imba.run", "imba.live", "usdc.lu", "t.me", "vk.com", "vk.ru")
 
 /** Links from JSON open only over https to the project's own domains and its social pages. */
@@ -193,7 +210,7 @@ private val known = SduiSchema.containers + SduiSchema.leaves
 /** Renders the nodes whose conditions hold, one after another (the slot of a Scaffold, a Column body). */
 @Composable
 internal fun SduiNodes(nodes: List<SduiNode>, host: SduiHost) {
-    nodes.forEach { if (it.type in known && it.cond.matches(host.env)) SduiNodeView(it, host, Modifier) }
+    nodes.forEach { if (it.type in known && it.visible(host)) SduiNodeView(it, host, Modifier) }
 }
 
 @Composable
@@ -230,7 +247,7 @@ internal fun SduiNodeView(n: SduiNode, host: SduiHost, extra: Modifier) {
             val cols = (n.columns ?: 2).coerceIn(1, 6)
             val sp = (n.spacing ?: 8f).dp
             Column(modifier = n.mod(extra), verticalArrangement = Arrangement.spacedBy(sp)) {
-                n.children.filter { it.type in known && it.cond.matches(host.env) }.chunked(cols).forEach { rowKids ->
+                n.children.filter { it.type in known && it.visible(host) }.chunked(cols).forEach { rowKids ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp)) {
                         rowKids.forEach { SduiNodeView(it, host, Modifier.weight(1f)) }
                         repeat(cols - rowKids.size) { Spacer(Modifier.weight(1f)) }
@@ -306,7 +323,7 @@ internal fun SduiNodeView(n: SduiNode, host: SduiHost, extra: Modifier) {
 @Composable
 private fun androidx.compose.foundation.layout.ColumnScope.SduiColumnKids(n: SduiNode, host: SduiHost) {
     n.children.forEach { c ->
-        if (c.type in known && c.cond.matches(host.env)) {
+        if (c.type in known && c.visible(host)) {
             SduiNodeView(c, host, if (c.weight != null) Modifier.weight(c.weight) else Modifier)
         }
     }
@@ -315,7 +332,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.SduiColumnKids(n: Sdu
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.SduiRowKids(n: SduiNode, host: SduiHost) {
     n.children.forEach { c ->
-        if (c.type in known && c.cond.matches(host.env)) {
+        if (c.type in known && c.visible(host)) {
             SduiNodeView(c, host, if (c.weight != null) Modifier.weight(c.weight) else Modifier)
         }
     }
@@ -330,13 +347,19 @@ private fun SduiApiList(n: SduiNode, host: SduiHost, extra: Modifier) {
         items = org.olcbox.app.ui.auth.ImbaAuth.getList(path)
     }
     val list = items ?: return
+    // pick the first row by default (e.g. the first server) until the user chooses
+    val selKey = n.options?.get("select_key")
+    val selField = n.options?.get("select_field")
+    if (selKey != null && selField != null && host.form[selKey].isNullOrBlank()) {
+        list.firstOrNull()?.get(selField)?.let { host.form[selKey] = it }
+    }
     Column(modifier = n.mod(extra), verticalArrangement = n.vArrange(), horizontalAlignment = n.hAlign()) {
         if (list.isEmpty() && (n.text != null || n.i18n != null)) {
             Text(host.text(n), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         list.forEach { item ->
             val h = host.withData(item.mapKeys { "item." + it.key })
-            n.children.forEach { c -> if (c.type in known && c.cond.matches(h.env)) SduiNodeView(c, h, Modifier) }
+            n.children.forEach { c -> if (c.type in known && c.visible(h)) SduiNodeView(c, h, Modifier) }
         }
     }
 }
@@ -344,7 +367,7 @@ private fun SduiApiList(n: SduiNode, host: SduiHost, extra: Modifier) {
 @Composable
 private fun SduiChildren(n: SduiNode, host: SduiHost) {
     n.children.forEach { c ->
-        if (c.type in known && c.cond.matches(host.env)) SduiNodeView(c, host, Modifier)
+        if (c.type in known && c.visible(host)) SduiNodeView(c, host, Modifier)
     }
 }
 
@@ -352,7 +375,7 @@ private fun SduiChildren(n: SduiNode, host: SduiHost) {
 private fun SduiScroll(n: SduiNode, host: SduiHost, extra: Modifier) {
     val own = rememberLazyListState()
     val state = host.scrollState?.takeIf { n.id == "main" } ?: own
-    val kids = n.children.filter { it.type in known && it.cond.matches(host.env) }
+    val kids = n.children.filter { it.type in known && it.visible(host) }
     LazyColumn(
         state = state,
         modifier = n.mod(extra, withPadding = false),

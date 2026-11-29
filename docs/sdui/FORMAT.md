@@ -89,3 +89,12 @@ connect_toggle, auto_connect, open_add_sheet, open_settings, open_logs, paste_cl
 
 Пример — тарифы: `list` с `url: /v1/me/vpn/tariffs`, в строке кнопка
 `{ "name": "api", "url": "/v1/me/vpn/purchase", "body": { "months": "{{item.months}}", "server_id": "<id>" } }`.
+
+## Условие по данным: `show_if`, действие `set`
+- `show_if` у любого узла: показать, только если после подстановки шаблонов получилось `true`, либо `A==B` / `A!=B`.
+  Пример: карточка акции `"show_if": "{{item.available}}"`, подсветка выбранного сервера `"{{form.server}}=={{item.id}}"`.
+- `set` — записать значение в поле формы: `{ "name": "set", "key": "server", "value": "{{item.id}}" }`.
+- `list` с ответом-объектом (не массивом) показывает одну строку: так выводятся предложения вроде `/v1/me/vpn/first-month-offer`.
+- `options: {"select_key": "server", "select_field": "id"}` у `list`: выбрать первую строку по умолчанию.
+
+Цены, акции, список серверов в JSON НЕ пишутся: они приходят из API (тот же источник, что у бота и сайта).

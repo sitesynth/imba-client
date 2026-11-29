@@ -40,6 +40,8 @@ internal data class SduiNode(
     val id: String? = null,
     val children: List<SduiNode> = emptyList(),
     @SerialName("when") val cond: SduiWhen? = null,
+    /** Show only if true: "true"-like text after templates, or "A==B" / "A!=B" (e.g. {{form.server}}=={{item.id}}). */
+    @SerialName("show_if") val showIf: String? = null,
     // content
     val text: String? = null,
     val subtitle: String? = null,
@@ -95,6 +97,9 @@ internal data class SduiAction(
     @SerialName("error_text") val errorText: String? = null,
     /** Next action after success (e.g. register -> login -> open the cabinet). */
     val then: SduiAction? = null,
+    /** `set` action: put [value] (templates allowed) into the form field [key]. */
+    val key: String? = null,
+    val value: String? = null,
     /** Field of the answer holding an https link to open (e.g. "payment_url" of an invoice). */
     val open: String? = null,
 )
@@ -130,7 +135,7 @@ internal object SduiSchema {
     val actions = setOf(
         "connect_toggle", "auto_connect", "open_add_sheet", "open_settings", "open_logs", "open_url",
         "open_screen", "back", "paste_clipboard", "refresh_subscriptions", "copy_config", "exit",
-        "open_cabinet", "login", "login_code", "logout", "api", "refresh_account",
+        "open_cabinet", "login", "login_code", "logout", "api", "refresh_account", "set",
     )
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true; coerceInputValues = true }

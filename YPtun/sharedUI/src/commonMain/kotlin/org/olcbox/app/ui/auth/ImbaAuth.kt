@@ -315,7 +315,10 @@ object ImbaAuth {
                 val token = _token.value
                 val r = client.get("$API$path") { if (token != null) header(HttpHeaders.Authorization, "Bearer $token") }
                 if (!r.status.isSuccess()) return@runCatching null
-                (json.parseToJsonElement(r.bodyAsText()) as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.map { o ->
+                val parsed = json.parseToJsonElement(r.bodyAsText())
+                // an object answer (e.g. the first-month offer) is a list of one row
+                val rows = if (parsed is JsonObject) listOf(parsed) else (parsed as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
+                rows.map { o ->
                     o.entries.mapNotNull { (k, v) ->
                         (v as? JsonPrimitive)?.contentOrNull?.let { txt -> k to (if (txt.endsWith(".0")) txt.dropLast(2) else txt) }
                     }.toMap()

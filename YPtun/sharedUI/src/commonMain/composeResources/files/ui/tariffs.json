@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 1,
+  "rev": 2,
   "screen": "tariffs",
   "on_open": {
     "name": "refresh_account"
@@ -65,6 +65,120 @@
               "text": "$ {{me_balance}}"
             }
           ]
+        },
+        {
+          "type": "text",
+          "style": "title",
+          "bold": true,
+          "i18n": {
+            "ru": "Сервер",
+            "en": "Server"
+          }
+        },
+        {
+          "type": "list",
+          "url": "/v1/me/vpn/servers",
+          "spacing": 6,
+          "fill": "width",
+          "options": {
+            "select_key": "server",
+            "select_field": "id"
+          },
+          "children": [
+            {
+              "type": "row",
+              "fill": "width",
+              "children": [
+                {
+                  "type": "button",
+                  "variant": "filled",
+                  "fill": "width",
+                  "show_if": "{{form.server}}=={{item.id}}",
+                  "text": "✓ {{item.flag}} {{item.city}}",
+                  "action": {
+                    "name": "set",
+                    "key": "server",
+                    "value": "{{item.id}}"
+                  }
+                },
+                {
+                  "type": "button",
+                  "variant": "tonal",
+                  "fill": "width",
+                  "show_if": "{{form.server}}!={{item.id}}",
+                  "text": "{{item.flag}} {{item.city}}",
+                  "action": {
+                    "name": "set",
+                    "key": "server",
+                    "value": "{{item.id}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "url": "/v1/me/vpn/first-month-offer",
+          "fill": "width",
+          "children": [
+            {
+              "type": "card",
+              "fill": "width",
+              "padding": 14,
+              "spacing": 6,
+              "show_if": "{{item.available}}",
+              "bg": "primaryContainer",
+              "children": [
+                {
+                  "type": "text",
+                  "style": "title",
+                  "bold": true,
+                  "i18n": {
+                    "ru": "Первый месяц — {{item.price_rub}} ₽",
+                    "en": "First month — {{item.price_rub}} ₽"
+                  }
+                },
+                {
+                  "type": "text",
+                  "size": 12,
+                  "i18n": {
+                    "ru": "вместо {{item.full_price_rub}} ₽, один раз на аккаунт",
+                    "en": "instead of {{item.full_price_rub}} ₽, once per account"
+                  }
+                },
+                {
+                  "type": "button",
+                  "fill": "width",
+                  "icon": "bolt",
+                  "i18n": {
+                    "ru": "Взять первый месяц",
+                    "en": "Get the first month"
+                  },
+                  "action": {
+                    "name": "api",
+                    "url": "/v1/me/vpn/first-month",
+                    "body": {
+                      "server_id": "{{form.server}}"
+                    },
+                    "success_text": "Готово: подписка оформлена и уже добавлена в приложение.",
+                    "then": {
+                      "name": "refresh_account"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "style": "title",
+          "bold": true,
+          "i18n": {
+            "ru": "Тариф",
+            "en": "Plan"
+          }
         },
         {
           "type": "list",
@@ -134,7 +248,7 @@
                     "url": "/v1/me/vpn/purchase",
                     "body": {
                       "months": "{{item.months}}",
-                      "server_id": "c973f18c-36df-4926-b369-05ebc0604579"
+                      "server_id": "{{form.server}}"
                     },
                     "success_text": "Готово: подписка оформлена и уже добавлена в приложение.",
                     "then": {
