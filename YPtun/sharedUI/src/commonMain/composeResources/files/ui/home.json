@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 2,
+  "rev": 4,
   "screen": "home",
   "top": [
     {
@@ -17,7 +17,10 @@
           "variant": "tonal",
           "icon": "person",
           "when": {
-            "logged_in": false
+            "logged_in": false,
+            "platform": [
+              "desktop"
+            ]
           },
           "i18n": {
             "ru": "Войти",
@@ -33,7 +36,10 @@
           "variant": "tonal",
           "icon": "account",
           "when": {
-            "logged_in": true
+            "logged_in": true,
+            "platform": [
+              "desktop"
+            ]
           },
           "i18n": {
             "ru": "Кабинет",
@@ -43,8 +49,28 @@
             "name": "open_screen",
             "screen": "cabinet"
           }
+        },
+        {
+          "type": "button",
+          "variant": "tonal",
+          "icon": "account",
+          "when": {
+            "platform": [
+              "android",
+              "mobile"
+            ]
+          },
+          "i18n": {
+            "ru": "Кабинет",
+            "en": "Account"
+          },
+          "action": {
+            "name": "open_cabinet",
+            "url": "/dashboard"
+          }
         }
-      ]
+      ],
+      "fill": "width"
     }
   ],
   "body": [
