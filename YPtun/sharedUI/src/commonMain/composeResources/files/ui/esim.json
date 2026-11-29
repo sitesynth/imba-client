@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 5,
+  "rev": 6,
   "screen": "esim",
   "on_open": {
     "name": "refresh_account"
@@ -11,7 +11,6 @@
       "fill": "width",
       "arrange": "between",
       "padding_v": 4,
-      "padding_h": 8,
       "when": {
         "logged_in": true
       },
@@ -157,7 +156,9 @@
           "widget": "traffic_status"
         }
       ],
-      "align": "center"
+      "align": "center",
+      "padding_start": 8,
+      "padding_end": 18
     }
   ],
   "body": [
