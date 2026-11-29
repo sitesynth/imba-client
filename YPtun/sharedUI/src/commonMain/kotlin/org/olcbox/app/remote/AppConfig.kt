@@ -51,6 +51,10 @@ internal object AppConfig {
     var data: AppConfigData by androidx.compose.runtime.mutableStateOf(AppConfigData())
         private set
 
+    /** True once the bundled/cached config has been read: before that, icons are blank instead of missing. */
+    var loaded: Boolean by androidx.compose.runtime.mutableStateOf(false)
+        private set
+
     fun flag(key: String, default: Boolean) = data.flags[key] ?: default
     fun number(key: String, default: Double) = data.numbers[key] ?: default
     /** Only https links to the project's own domains and social pages are accepted from the file. */
@@ -64,6 +68,7 @@ internal object AppConfig {
         val bundled = runCatching { Res.readBytes("files/config.json").decodeToString() }.getOrNull()?.let(::parse)
         val cached = SplashDisk.read(DISK)?.decodeToString()?.let(::parse)
         data = if (cached != null && (bundled == null || cached.rev > bundled.rev)) cached else bundled ?: AppConfigData()
+        loaded = true
     }
 
     /** Downloads the file (ETag). Invalid files are never stored; the new values apply from the next start. */

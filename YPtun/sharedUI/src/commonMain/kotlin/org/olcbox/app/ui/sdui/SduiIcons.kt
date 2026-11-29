@@ -39,7 +39,9 @@ internal fun svgIcon(name: String?): ImageVector? {
             .clearGroup()
             .build()
     } else {
-        val d = svgPaths[key] ?: return null
+        val d = svgPaths[key]
+            // the icon set arrives with config.json: until it is read, draw nothing (never null, callers use !!)
+            ?: return if (!org.olcbox.app.remote.AppConfig.loaded) ImageVector.Builder("blank", 24.dp, 24.dp, 24f, 24f).build() else null
         ImageVector.Builder(key, 24.dp, 24.dp, 24f, 24f)
             .addPath(
                 pathData = PathParser().parsePathString(d).toNodes(),
