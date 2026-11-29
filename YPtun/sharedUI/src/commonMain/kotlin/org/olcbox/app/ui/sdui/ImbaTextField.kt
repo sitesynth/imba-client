@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -35,15 +36,15 @@ internal fun ImbaTextField(
     singleLine: Boolean = true,
     maxLines: Int = 1,
 ) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(24.dp)
     val cs = MaterialTheme.colorScheme
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier
-            .background(cs.surface, shape)
-            .border(1.5.dp, cs.outline, shape)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .background(Color(0xFFF1EFE8), shape)
+            .border(2.dp, Color(0xFF111111), shape)
+            .padding(horizontal = 18.dp, vertical = 16.dp),
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = cs.onSurface),
         singleLine = singleLine,
         maxLines = if (singleLine) 1 else maxLines,

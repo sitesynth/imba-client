@@ -1,175 +1,304 @@
 {
   "schema": 1,
-  "rev": 4,
+  "rev": 5,
   "screen": "login",
-  "top": [],
+  "top": [
+    {
+      "type": "marquee",
+      "options": {
+        "items": "eSIM В 190 СТРАНАХ|VPN БЕЗ ЛОГОВ|ВИРТУАЛЬНАЯ КАРТА|ОПЛАТА БЕЗ ГРАНИЦ"
+      }
+    },
+    {
+      "type": "column",
+      "fill": "width",
+      "padding_h": 12,
+      "padding_v": 8,
+      "children": [
+        {
+          "type": "card",
+          "fill": "width",
+          "padding": 10,
+          "radius": 24,
+          "bg": "#FFFFFF",
+          "children": [
+            {
+              "type": "row",
+              "fill": "width",
+              "align": "center",
+              "spacing": 8,
+              "children": [
+                {
+                  "type": "widget",
+                  "widget": "logo"
+                },
+                {
+                  "type": "spacer",
+                  "weight": 1
+                },
+                {
+                  "type": "button",
+                  "bg": "#FFFFFF",
+                  "color": "#111111",
+                  "border": 2,
+                  "shadow": 3,
+                  "radius": 24,
+                  "i18n": {
+                    "ru": "Войти",
+                    "en": "Sign in"
+                  },
+                  "action": {
+                    "name": "switch_screen",
+                    "screen": "login"
+                  }
+                },
+                {
+                  "type": "button",
+                  "bg": "#111111",
+                  "color": "#FFFFFF",
+                  "shadow": 3,
+                  "shadow_color": "#CFCFCF",
+                  "radius": 24,
+                  "i18n": {
+                    "ru": "Регистрация",
+                    "en": "Sign up"
+                  },
+                  "action": {
+                    "name": "switch_screen",
+                    "screen": "register"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "body": [
     {
       "type": "scroll",
       "fill": "both",
-      "padding": 24,
-      "spacing": 12,
+      "padding_h": 16,
+      "padding_v": 10,
+      "spacing": 14,
       "align": "center",
-      "arrange": "center",
       "children": [
         {
-          "type": "text",
-          "size": 44,
-          "bold": true,
+          "type": "box",
+          "width": 60,
+          "height": 60,
+          "radius": 30,
+          "bg": "#55DB9C",
+          "border": 2,
           "align": "center",
-          "text": "IMBA"
-        },
-        {
-          "type": "text",
-          "style": "title",
-          "size": 22,
-          "bold": true,
-          "align": "center",
-          "i18n": {
-            "ru": "Вход",
-            "en": "Sign in"
-          }
-        },
-        {
-          "type": "input",
-          "id": "email",
-          "variant": "email",
-          "i18n": {
-            "ru": "Почта",
-            "en": "Email"
-          }
-        },
-        {
-          "type": "input",
-          "id": "password",
-          "variant": "password",
-          "i18n": {
-            "ru": "Пароль",
-            "en": "Password"
-          }
-        },
-        {
-          "type": "button",
-          "fill": "width",
-          "i18n": {
-            "ru": "Войти",
-            "en": "Sign in"
-          },
-          "action": {
-            "name": "api",
-            "url": "/v1/auth/login",
-            "body": {
-              "email": "{{form.email}}",
-              "password": "{{form.password}}"
-            },
-            "login": true
-          },
-          "icon": "person"
-        },
-        {
-          "type": "row",
-          "fill": "width",
-          "arrange": "between",
           "children": [
             {
-              "type": "button",
-              "variant": "text",
-              "i18n": {
-                "ru": "Забыли пароль?",
-                "en": "Forgot password?"
-              },
-              "action": {
-                "name": "api",
-                "url": "/v1/auth/forgot-password",
-                "body": {
-                  "email": "{{form.email}}",
-                  "frontend_url": "https://imba.run"
-                },
-                "success_text": "Если такой аккаунт есть, письмо со ссылкой для нового пароля уже в почте."
-              }
-            },
-            {
-              "type": "button",
-              "variant": "text",
-              "i18n": {
-                "ru": "Регистрация",
-                "en": "Sign up"
-              },
-              "action": {
-                "name": "open_screen",
-                "screen": "register"
-              }
+              "type": "icon",
+              "icon": "check",
+              "size": 30
             }
           ]
         },
         {
-          "type": "divider",
-          "color": "outline"
-        },
-        {
-          "type": "button",
-          "fill": "width",
+          "type": "text",
           "i18n": {
-            "ru": "Продолжить с Google",
-            "en": "Continue with Google"
+            "ru": "С возвращением",
+            "en": "Welcome back"
           },
-          "action": {
-            "name": "login",
-            "url": "https://www.imba.run"
-          },
-          "variant": "tonal",
-          "icon": "account"
-        },
-        {
-          "type": "button",
-          "fill": "width",
-          "i18n": {
-            "ru": "Продолжить с VK",
-            "en": "Continue with VK"
-          },
-          "action": {
-            "name": "login",
-            "url": "https://www.imba.run"
-          },
-          "variant": "tonal",
-          "icon": "account"
-        },
-        {
-          "type": "button",
-          "fill": "width",
-          "i18n": {
-            "ru": "Продолжить с Telegram",
-            "en": "Continue with Telegram"
-          },
-          "action": {
-            "name": "open_url",
-            "url": "https://t.me/imba_run_bot"
-          },
-          "variant": "outlined",
-          "icon": "link"
+          "style": "display",
+          "caps": true,
+          "size": 26,
+          "align": "center"
         },
         {
           "type": "text",
-          "align": "center",
-          "size": 12,
-          "color": "onSurfaceVariant",
           "i18n": {
-            "ru": "В Telegram отправьте боту /app — он пришлёт 8 цифр.",
-            "en": "In Telegram send /app to the bot, it replies with 8 digits."
-          }
+            "ru": "Войди в свой кабинет",
+            "en": "Sign in to your account"
+          },
+          "color": "onSurfaceVariant",
+          "align": "center"
         },
         {
-          "type": "button",
+          "type": "card",
           "fill": "width",
-          "i18n": {
-            "ru": "Ввести код из Telegram",
-            "en": "Enter Telegram code"
-          },
-          "action": {
-            "name": "login_code"
-          },
-          "variant": "outlined",
-          "icon": "paste"
+          "padding": 16,
+          "radius": 28,
+          "bg": "#FFFFFF",
+          "spacing": 12,
+          "children": [
+            {
+              "type": "button",
+              "fill": "width",
+              "height": 56,
+              "bg": "#FFFFFF",
+              "color": "#111111",
+              "shadow": 3,
+              "shadow_color": "#111111",
+              "radius": 28,
+              "icon": "google",
+              "i18n": {
+                "ru": "Войти через Google",
+                "en": "Sign in with Google"
+              },
+              "action": {
+                "name": "login"
+              },
+              "border": 2
+            },
+            {
+              "type": "button",
+              "fill": "width",
+              "height": 56,
+              "bg": "#4A86F0",
+              "color": "#FFFFFF",
+              "shadow": 3,
+              "shadow_color": "#CFCFCF",
+              "radius": 28,
+              "icon": "vk",
+              "i18n": {
+                "ru": "Войти через VK ID",
+                "en": "Sign in with VK ID"
+              },
+              "action": {
+                "name": "login"
+              }
+            },
+            {
+              "type": "button",
+              "fill": "width",
+              "height": 56,
+              "bg": "#2AABEE",
+              "color": "#FFFFFF",
+              "shadow": 3,
+              "shadow_color": "#CFCFCF",
+              "radius": 28,
+              "icon": "telegram",
+              "i18n": {
+                "ru": "Войти через Telegram",
+                "en": "Sign in with Telegram"
+              },
+              "action": {
+                "name": "open_url",
+                "url": "https://t.me/imba_run_bot",
+                "then": {
+                  "name": "login_code"
+                }
+              }
+            },
+            {
+              "type": "row",
+              "fill": "width",
+              "align": "center",
+              "spacing": 10,
+              "children": [
+                {
+                  "type": "divider",
+                  "weight": 1,
+                  "color": "outline"
+                },
+                {
+                  "type": "text",
+                  "i18n": {
+                    "ru": "или",
+                    "en": "or"
+                  },
+                  "size": 13,
+                  "color": "onSurfaceVariant"
+                },
+                {
+                  "type": "divider",
+                  "weight": 1,
+                  "color": "outline"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "i18n": {
+                "ru": "Email",
+                "en": "Email"
+              },
+              "bold": true,
+              "size": 14
+            },
+            {
+              "type": "input",
+              "id": "email",
+              "variant": "email",
+              "i18n": {
+                "ru": "you@example.com",
+                "en": "you@example.com"
+              }
+            },
+            {
+              "type": "text",
+              "i18n": {
+                "ru": "Пароль",
+                "en": "Password"
+              },
+              "bold": true,
+              "size": 14
+            },
+            {
+              "type": "input",
+              "id": "password",
+              "variant": "password",
+              "i18n": {
+                "ru": "••••••••",
+                "en": "••••••••"
+              }
+            },
+            {
+              "type": "row",
+              "fill": "width",
+              "arrange": "end",
+              "children": [
+                {
+                  "type": "button",
+                  "variant": "text",
+                  "bold": false,
+                  "i18n": {
+                    "ru": "Забыл пароль?",
+                    "en": "Forgot password?"
+                  },
+                  "action": {
+                    "name": "api",
+                    "url": "/v1/auth/forgot-password",
+                    "body": {
+                      "email": "{{form.email}}",
+                      "frontend_url": "https://imba.run"
+                    },
+                    "success_text": "Если такой аккаунт есть, письмо со ссылкой для нового пароля уже в почте."
+                  }
+                }
+              ]
+            },
+            {
+              "type": "button",
+              "fill": "width",
+              "height": 56,
+              "bg": "#111111",
+              "color": "#FFFFFF",
+              "shadow": 3,
+              "shadow_color": "#CFCFCF",
+              "radius": 28,
+              "i18n": {
+                "ru": "Войти →",
+                "en": "Sign in →"
+              },
+              "action": {
+                "name": "api",
+                "url": "/v1/auth/login",
+                "body": {
+                  "email": "{{form.email}}",
+                  "password": "{{form.password}}"
+                },
+                "login": true
+              }
+            }
+          ]
         },
         {
           "type": "button",

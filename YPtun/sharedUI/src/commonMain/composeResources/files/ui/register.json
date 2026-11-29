@@ -1,114 +1,309 @@
 {
   "schema": 1,
-  "rev": 1,
+  "rev": 2,
   "screen": "register",
-  "top": [],
+  "top": [
+    {
+      "type": "marquee",
+      "options": {
+        "items": "eSIM В 190 СТРАНАХ|VPN БЕЗ ЛОГОВ|ВИРТУАЛЬНАЯ КАРТА|ОПЛАТА БЕЗ ГРАНИЦ"
+      }
+    },
+    {
+      "type": "column",
+      "fill": "width",
+      "padding_h": 12,
+      "padding_v": 8,
+      "children": [
+        {
+          "type": "card",
+          "fill": "width",
+          "padding": 10,
+          "radius": 24,
+          "bg": "#FFFFFF",
+          "children": [
+            {
+              "type": "row",
+              "fill": "width",
+              "align": "center",
+              "spacing": 8,
+              "children": [
+                {
+                  "type": "widget",
+                  "widget": "logo"
+                },
+                {
+                  "type": "spacer",
+                  "weight": 1
+                },
+                {
+                  "type": "button",
+                  "bg": "#FFFFFF",
+                  "color": "#111111",
+                  "border": 2,
+                  "shadow": 3,
+                  "radius": 24,
+                  "i18n": {
+                    "ru": "Войти",
+                    "en": "Sign in"
+                  },
+                  "action": {
+                    "name": "switch_screen",
+                    "screen": "login"
+                  }
+                },
+                {
+                  "type": "button",
+                  "bg": "#111111",
+                  "color": "#FFFFFF",
+                  "shadow": 3,
+                  "shadow_color": "#CFCFCF",
+                  "radius": 24,
+                  "i18n": {
+                    "ru": "Регистрация",
+                    "en": "Sign up"
+                  },
+                  "action": {
+                    "name": "switch_screen",
+                    "screen": "register"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "body": [
     {
       "type": "scroll",
       "fill": "both",
-      "padding": 24,
-      "spacing": 12,
+      "padding_h": 16,
+      "padding_v": 10,
+      "spacing": 14,
       "align": "center",
-      "arrange": "center",
       "children": [
         {
-          "type": "text",
-          "size": 44,
-          "bold": true,
+          "type": "box",
+          "width": 60,
+          "height": 60,
+          "radius": 30,
+          "bg": "#55DB9C",
+          "border": 2,
           "align": "center",
-          "text": "IMBA"
-        },
-        {
-          "type": "text",
-          "style": "title",
-          "size": 22,
-          "bold": true,
-          "align": "center",
-          "i18n": {
-            "ru": "Регистрация",
-            "en": "Create account"
-          }
+          "children": [
+            {
+              "type": "icon",
+              "icon": "check",
+              "size": 30
+            }
+          ]
         },
         {
           "type": "text",
-          "align": "center",
-          "size": 13,
-          "color": "onSurfaceVariant",
-          "i18n": {
-            "ru": "Один аккаунт для VPN, eSIM и карты.",
-            "en": "One account for VPN, eSIM and card."
-          }
-        },
-        {
-          "type": "input",
-          "id": "name",
-          "variant": "text",
-          "i18n": {
-            "ru": "Имя",
-            "en": "Name"
-          }
-        },
-        {
-          "type": "input",
-          "id": "email",
-          "variant": "email",
-          "i18n": {
-            "ru": "Почта",
-            "en": "Email"
-          }
-        },
-        {
-          "type": "input",
-          "id": "password",
-          "variant": "password",
-          "i18n": {
-            "ru": "Пароль (от 6 символов)",
-            "en": "Password (6+ characters)"
-          }
-        },
-        {
-          "type": "button",
-          "fill": "width",
           "i18n": {
             "ru": "Создать аккаунт",
             "en": "Create account"
           },
-          "action": {
-            "name": "api",
-            "url": "/v1/auth/register",
-            "body": {
-              "name": "{{form.name}}",
-              "email": "{{form.email}}",
-              "password": "{{form.password}}",
-              "frontend_url": "https://imba.run",
-              "source": "app"
-            },
-            "then": {
-              "name": "api",
-              "url": "/v1/auth/login",
-              "body": {
-                "email": "{{form.email}}",
-                "password": "{{form.password}}"
-              },
-              "login": true,
-              "success_text": "Аккаунт создан. Письмо для подтверждения почты отправлено."
-            }
-          },
-          "icon": "person"
+          "style": "display",
+          "caps": true,
+          "size": 26,
+          "align": "center"
         },
         {
-          "type": "button",
-          "variant": "text",
-          "fill": "width",
+          "type": "text",
           "i18n": {
-            "ru": "Уже есть аккаунт? Войти",
-            "en": "Have an account? Sign in"
+            "ru": "Один аккаунт для VPN, eSIM и карты",
+            "en": "One account for VPN, eSIM and card"
           },
-          "action": {
-            "name": "open_screen",
-            "screen": "login"
-          }
+          "color": "onSurfaceVariant",
+          "align": "center"
+        },
+        {
+          "type": "card",
+          "fill": "width",
+          "padding": 16,
+          "radius": 28,
+          "bg": "#FFFFFF",
+          "spacing": 12,
+          "children": [
+            {
+              "type": "button",
+              "fill": "width",
+              "height": 56,
+              "bg": "#FFFFFF",
+              "color": "#111111",
+              "shadow": 3,
+              "shadow_color": "#111111",
+              "radius": 28,
+              "icon": "google",
+              "i18n": {
+                "ru": "Продолжить с Google",
+                "en": "Continue with Google"
+              },
+              "action": {
+                "name": "login"
+              },
+              "border": 2
+            },
+            {
+              "type": "button",
+              "fill": "width",
+              "height": 56,
+              "bg": "#4A86F0",
+              "color": "#FFFFFF",
+              "shadow": 3,
+              "shadow_color": "#CFCFCF",
+              "radius": 28,
+              "icon": "vk",
+              "i18n": {
+                "ru": "Продолжить с VK ID",
+                "en": "Continue with VK ID"
+              },
+              "action": {
+                "name": "login"
+              }
+            },
+            {
+              "type": "button",
+              "fill": "width",
+              "height": 56,
+              "bg": "#2AABEE",
+              "color": "#FFFFFF",
+              "shadow": 3,
+              "shadow_color": "#CFCFCF",
+              "radius": 28,
+              "icon": "telegram",
+              "i18n": {
+                "ru": "Продолжить с Telegram",
+                "en": "Continue with Telegram"
+              },
+              "action": {
+                "name": "open_url",
+                "url": "https://t.me/imba_run_bot",
+                "then": {
+                  "name": "login_code"
+                }
+              }
+            },
+            {
+              "type": "row",
+              "fill": "width",
+              "align": "center",
+              "spacing": 10,
+              "children": [
+                {
+                  "type": "divider",
+                  "weight": 1,
+                  "color": "outline"
+                },
+                {
+                  "type": "text",
+                  "i18n": {
+                    "ru": "или",
+                    "en": "or"
+                  },
+                  "size": 13,
+                  "color": "onSurfaceVariant"
+                },
+                {
+                  "type": "divider",
+                  "weight": 1,
+                  "color": "outline"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "i18n": {
+                "ru": "Имя",
+                "en": "Name"
+              },
+              "bold": true,
+              "size": 14
+            },
+            {
+              "type": "input",
+              "id": "name",
+              "variant": "text",
+              "i18n": {
+                "ru": "Как к вам обращаться",
+                "en": "Your name"
+              }
+            },
+            {
+              "type": "text",
+              "i18n": {
+                "ru": "Email",
+                "en": "Email"
+              },
+              "bold": true,
+              "size": 14
+            },
+            {
+              "type": "input",
+              "id": "email",
+              "variant": "email",
+              "i18n": {
+                "ru": "you@example.com",
+                "en": "you@example.com"
+              }
+            },
+            {
+              "type": "text",
+              "i18n": {
+                "ru": "Пароль (от 6 символов)",
+                "en": "Password (6+ characters)"
+              },
+              "bold": true,
+              "size": 14
+            },
+            {
+              "type": "input",
+              "id": "password",
+              "variant": "password",
+              "i18n": {
+                "ru": "••••••••",
+                "en": "••••••••"
+              }
+            },
+            {
+              "type": "button",
+              "fill": "width",
+              "height": 56,
+              "bg": "#111111",
+              "color": "#FFFFFF",
+              "shadow": 3,
+              "shadow_color": "#CFCFCF",
+              "radius": 28,
+              "i18n": {
+                "ru": "Создать аккаунт →",
+                "en": "Create account →"
+              },
+              "action": {
+                "name": "api",
+                "url": "/v1/auth/register",
+                "body": {
+                  "name": "{{form.name}}",
+                  "email": "{{form.email}}",
+                  "password": "{{form.password}}",
+                  "frontend_url": "https://imba.run",
+                  "source": "app"
+                },
+                "then": {
+                  "name": "api",
+                  "url": "/v1/auth/login",
+                  "body": {
+                    "email": "{{form.email}}",
+                    "password": "{{form.password}}"
+                  },
+                  "login": true,
+                  "success_text": "Аккаунт создан. Письмо для подтверждения почты отправлено."
+                }
+              }
+            }
+          ]
         },
         {
           "type": "button",

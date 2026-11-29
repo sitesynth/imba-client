@@ -1,6 +1,7 @@
 package org.olcbox.app.ui.sdui
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -78,6 +79,7 @@ import kotlinx.coroutines.launch
 import io.ktor.client.statement.bodyAsBytes
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.olcbox.app.data.datasource.createProxyHttpClient
+import org.olcbox.app.ui.theme.imbaHardShadow
 import org.olcbox.app.ui.theme.imbaPanel
 
 /** Facts the `when` conditions are checked against. */
@@ -179,6 +181,7 @@ internal class SduiHost(
         if (a.name == "open_url") {
             val u = a.url ?: return
             if (sduiUrlAllowed(u)) runCatching { uriHandler.openUri(u) }
+            dispatch(a.then)
             return
         }
         onAction(a)
@@ -268,13 +271,14 @@ internal fun SduiNodeView(n: SduiNode, host: SduiHost, extra0: Modifier) {
             }
         }
         "text" -> Text(
-            text = host.text(n),
+            text = host.text(n).let { if (n.caps == true) it.uppercase() else it },
             modifier = n.mod(extra),
             color = sduiColor(n.color) ?: Color.Unspecified,
             fontSize = n.size?.sp ?: TextUnit.Unspecified,
             fontWeight = if (n.bold == true) FontWeight.Bold else null,
             textAlign = when (n.align) { "center" -> TextAlign.Center; "end" -> TextAlign.End; else -> null },
             style = when (n.style) {
+                "display" -> MaterialTheme.typography.headlineMedium
                 "title" -> MaterialTheme.typography.titleMedium
                 "small" -> MaterialTheme.typography.bodySmall
                 "label" -> MaterialTheme.typography.labelLarge
@@ -284,13 +288,21 @@ internal fun SduiNodeView(n: SduiNode, host: SduiHost, extra0: Modifier) {
         "button" -> SduiButton(n, host, extra)
         "icon" -> {
             val iconName = host.fill(n.icon.orEmpty())
-            if (iconName.startsWith("country:")) {
+            if (isBrandIcon(iconName)) {
+                Icon(brandIcon(iconName)!!, contentDescription = null, modifier = n.mod(extra).size((n.size ?: 24f).dp), tint = Color.Unspecified)
+            } else if (iconName.startsWith("country:")) {
                 // round colored flag with an ink ring (bundled flag-icons), by ISO code: country:FR
                 org.olcbox.app.ui.features.locations.components.CountryFlag(iconName.removePrefix("country:"), (n.size ?: 32f).toInt())
             } else sduiIcon(iconName)?.let {
                 Icon(it, contentDescription = null, modifier = n.mod(extra).size((n.size ?: 24f).dp), tint = sduiColor(n.color) ?: MaterialTheme.colorScheme.onSurface)
             }
         }
+        "marquee" -> org.olcbox.app.ui.splash.SplashMarquee(
+            org.olcbox.app.ui.splash.SplashMarqueeConfig(
+                items = (n.options?.get("items") ?: "").split("|").map { it.trim() }.filter { it.isNotEmpty() },
+            ),
+            n.mod(extra).fillMaxWidth(),
+        )
         "qr" -> {
             val code = host.fill(n.text.orEmpty()).trim()
             if (code.isNotEmpty()) QrCodeView(code, (n.size ?: 200f).toInt(), n.mod(extra))
@@ -479,25 +491,37 @@ private fun SduiScroll(n: SduiNode, host: SduiHost, extra: Modifier) {
 
 @Composable
 private fun SduiButton(n: SduiNode, host: SduiHost, extra: Modifier) {
+    val ink = Color(0xFF111111)
     val content: @Composable () -> Unit = {
-        sduiIcon(n.icon)?.let {
-            Icon(it, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
+        val brand = brandIcon(n.icon)
+        if (brand != null) {
+            Icon(brand, contentDescription = null, modifier = Modifier.size(22.dp), tint = Color.Unspecified)
+            Spacer(Modifier.width(10.dp))
+        } else {
+            sduiIcon(n.icon)?.let {
+                Icon(it, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+            }
         }
-        Text(host.text(n))
+        Text(host.text(n), fontWeight = if (n.bold == false) FontWeight.Normal else FontWeight.Bold)
     }
     val onClick = { host.dispatch(n.action) }
-    val mod = n.mod(extra)
+    val shape = RoundedCornerShape((n.radius ?: 24f).dp)
+    val shadowed = n.mod(extra, withPadding = false).let { m ->
+        if (n.shadow != null) m.imbaHardShadow(shape, n.shadow.dp, sduiColor(n.shadowColor) ?: ink) else m
+    }
+    val stroke = n.border?.let { BorderStroke(it.dp, ink) }
     val bg = sduiColor(n.bg)
     val fg = sduiColor(n.color)
     when (n.variant) {
-        "tonal" -> FilledTonalButton(onClick = onClick, modifier = mod, content = { content() })
-        "outlined" -> OutlinedButton(onClick = onClick, modifier = mod, content = { content() })
-        "text" -> TextButton(onClick = onClick, modifier = mod, content = { content() })
+        "tonal" -> FilledTonalButton(onClick = onClick, modifier = shadowed, shape = shape, border = stroke, content = { content() })
+        "outlined" -> OutlinedButton(onClick = onClick, modifier = shadowed, shape = shape, content = { content() })
+        "text" -> TextButton(onClick = onClick, modifier = shadowed, content = { content() })
         else -> Button(
             onClick = onClick,
-            modifier = mod,
-            shape = RoundedCornerShape((n.radius ?: 24f).dp),
+            modifier = shadowed,
+            shape = shape,
+            border = stroke,
             colors = if (bg != null || fg != null) ButtonDefaults.buttonColors(
                 containerColor = bg ?: MaterialTheme.colorScheme.primary,
                 contentColor = fg ?: MaterialTheme.colorScheme.onPrimary,
@@ -613,6 +637,7 @@ private fun SduiNode.mod(extra: Modifier, withPadding: Boolean = true): Modifier
     maxWidth?.let { m = m.widthIn(max = it.dp) }
     val c = sduiColor(bg)
     if (c != null && !ownSurface) m = m.clip(RoundedCornerShape((radius ?: 0f).dp)).background(c)
+    if (border != null && type != "button" && type != "card") m = m.border(border.dp, Color(0xFF111111), RoundedCornerShape((radius ?: 0f).dp))
     if (withPadding && (padding != null || paddingH != null || paddingV != null || paddingStart != null ||
             paddingEnd != null || paddingTop != null || paddingBottom != null)) m = m.padding(pads())
     return m

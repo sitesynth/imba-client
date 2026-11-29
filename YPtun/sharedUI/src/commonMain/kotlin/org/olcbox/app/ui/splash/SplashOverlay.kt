@@ -167,7 +167,7 @@ private fun colorOf(hex: String, fallback: Color): Color = runCatching {
 
 /** The site's scrolling line, drawn by the app from the config so its text can change without an update. */
 @Composable
-private fun SplashMarquee(m: SplashMarqueeConfig, modifier: Modifier = Modifier) {
+internal fun SplashMarquee(m: SplashMarqueeConfig, modifier: Modifier = Modifier) {
     if (!m.enabled || m.items.isEmpty()) return
     val bg = colorOf(m.background, Color(0xFFE2CCFF))
     val fg = colorOf(m.text, Color(0xFF111111))
