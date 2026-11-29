@@ -9,7 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import multiplatform_app.sharedui.generated.resources.Res
 import org.jetbrains.compose.resources.decodeToImageBitmap
 
 /** Which bundled city symbol a server name stands for (English or Russian name); "pin" for an unknown city. */
@@ -36,7 +35,7 @@ internal fun CityIcon(name: String, sizeDp: Int = 28) {
     val key = cityKey(name)
     val bmp by produceState<ImageBitmap?>(cityCache[key], key) {
         if (value == null) {
-            value = runCatching { Res.readBytes("files/cities/$key.png").decodeToImageBitmap() }.getOrNull()
+            value = org.olcbox.app.remote.RemoteImages.bytes("cities/$key.png")?.let { b -> runCatching { b.decodeToImageBitmap() }.getOrNull() }
                 ?.also { cityCache[key] = it }
         }
     }
@@ -51,7 +50,7 @@ internal fun CountryFlag(code: String, sizeDp: Int = 32) {
     val key = code.trim().lowercase()
     val bmp by produceState<ImageBitmap?>(countryCache[key], key) {
         if (value == null && key.length == 2) {
-            value = runCatching { Res.readBytes("files/countries/$key.png").decodeToImageBitmap() }.getOrNull()
+            value = org.olcbox.app.remote.RemoteImages.bytes("countries/$key.png")?.let { b -> runCatching { b.decodeToImageBitmap() }.getOrNull() }
                 ?.also { countryCache[key] = it }
         }
     }

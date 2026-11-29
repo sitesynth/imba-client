@@ -1,10 +1,12 @@
 {
-  "rev": 2,
+  "rev": 3,
   "flags": {
     "close_quits_macos": true,
     "close_quits_other": false
   },
-  "numbers": {},
+  "numbers": {
+    "img_rev": 1
+  },
   "links": {
     "api": "https://api.imba.live",
     "site": "https://www.imba.run"
