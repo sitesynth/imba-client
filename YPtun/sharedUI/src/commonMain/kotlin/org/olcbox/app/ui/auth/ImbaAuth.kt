@@ -34,7 +34,7 @@ import org.olcbox.app.ui.splash.SplashDisk
 /**
  * Sign-in of the IMBA account in the desktop app (and anywhere the system browser can be opened):
  *  1. [loginUrl] opens the site's sign-in in the SYSTEM browser (Google/VK refuse embedded browsers), with a PKCE challenge;
- *  2. the site returns to the app with yptun://login?code=..&state=.. -> [handleLoginLink] exchanges the code
+ *  2. the site returns to the app with imba://login?code=..&state=.. -> [handleLoginLink] exchanges the code
  *     (with the verifier) for the account token;
  *  3. users who only use the bot get an 8-digit code from /app there, entered in the app -> [loginWithCode].
  * The token then reads the profile and the account's subscription links, which are imported into the app.
@@ -83,7 +83,8 @@ object ImbaAuth {
 
     /** yptun://login?code=..&state=.. — false if this is not a login link. */
     fun handleLoginLink(link: String): Boolean {
-        if (!link.startsWith("yptun://login")) return false
+        // imba://login is ours; yptun://login is accepted for links issued by older site/app versions
+        if (!link.startsWith("imba://login") && !link.startsWith("yptun://login")) return false
         val query = link.substringAfter('?', "")
         val params = parseQueryString(query)
         val code = params["code"]

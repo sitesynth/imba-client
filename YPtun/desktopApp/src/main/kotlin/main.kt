@@ -659,7 +659,7 @@ private fun runApp(args: Array<String>) = application {
                         .getImage(DesktopAppDependencies::class.java.getResource("/LinuxIcon.png"))
                 }.getOrNull()
             if (img != null) {
-                icon = java.awt.TrayIcon(img, "YPtun").apply {
+                icon = java.awt.TrayIcon(img, "IMBA").apply {
                     isImageAutoSize = true
                     addMouseListener(object : java.awt.event.MouseAdapter() {
                         override fun mouseReleased(e: java.awt.event.MouseEvent) {
@@ -1810,14 +1810,14 @@ private fun chooseImageFile(owner: Frame): File? {
 }
 
 private fun chooseConfigFile(owner: Frame): File? {
-    val dialog = FileDialog(owner, "Import YPtun Config", FileDialog.LOAD)
+    val dialog = FileDialog(owner, "Import IMBA Config", FileDialog.LOAD)
     dialog.isVisible = true
 
     return dialog.files.firstOrNull()
 }
 
 private fun chooseSaveFile(owner: Frame, defaultName: String): File? {
-    val dialog = FileDialog(owner, "Save YPtun Logs", FileDialog.SAVE)
+    val dialog = FileDialog(owner, "Save IMBA Logs", FileDialog.SAVE)
     dialog.file = defaultName
     dialog.isVisible = true
 

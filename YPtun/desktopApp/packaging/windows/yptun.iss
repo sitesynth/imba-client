@@ -30,9 +30,9 @@
   #define AppArch "amd64"
 #endif
 
-#define AppName "YPtun"
+#define AppName "IMBA"
 #define AppExe "YPtun.exe"
-#define AppPublisher "YPtun"
+#define AppPublisher "IMBA"
 
 [Setup]
 ; Stable AppId: keeps upgrades in place instead of stacking second installations. Distinct from the

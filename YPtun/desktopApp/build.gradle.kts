@@ -1012,7 +1012,7 @@ compose.desktop {
             }
             windows {
                 iconFile.set(project.file("appIcons/WindowsIcon.ico"))
-                menuGroup = "YPtun"
+                menuGroup = "IMBA"
                 shortcut = true
                 dirChooser = true
                 upgradeUuid = "6f0aaf78-dbed-4745-9d95-9e63f10a30de"
@@ -1020,15 +1020,18 @@ compose.desktop {
             macOS {
                 iconFile.set(project.file("appIcons/MacosIcon.icns"))
                 bundleID = "org.olcbox.app.desktopApp"
+                // the name in the menu bar and Dock (the files keep their technical names)
+                dockName = "IMBA"
                 // yptun://login?code=.. brings the browser sign-in back into the app (and yptun://import/..)
                 infoPlist {
                     extraKeysRawXml = """
+                        <key>CFBundleDisplayName</key><string>IMBA</string>
                         <key>CFBundleURLTypes</key>
                         <array>
                           <dict>
                             <key>CFBundleURLName</key><string>IMBA</string>
                             <key>CFBundleURLSchemes</key>
-                            <array><string>yptun</string></array>
+                            <array><string>imba</string><string>yptun</string></array>
                           </dict>
                         </array>
                     """.trimIndent()
@@ -1046,7 +1049,7 @@ if (currentBuildOs.isLinux) {
     val appImageFile = layout.buildDirectory.file(
         "compose/binaries/main-release/appimage/$desktopPackageName-$desktopPackageVersion-$hostDesktopArch.AppImage"
     )
-    val linuxUrlSchemes = listOf("yptun", "vless", "vmess", "ss", "trojan", "hysteria2", "tuic")
+    val linuxUrlSchemes = listOf("imba", "yptun", "vless", "vmess", "ss", "trojan", "hysteria2", "tuic")
         .joinToString("") { "x-scheme-handler/$it;" }
 
     // jpackage's maintainer scripts run `xdg-desktop-menu` under `set -e`; it exits 3 wherever there is

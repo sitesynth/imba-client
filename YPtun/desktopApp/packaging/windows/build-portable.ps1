@@ -157,9 +157,9 @@ if (-not (Test-Path $rcedit)) {
 }
 & $rcedit $stub `
     --set-icon (Join-Path $desktopApp "appIcons\WindowsIcon.ico") `
-    --set-version-string "ProductName" "YPtun" `
-    --set-version-string "FileDescription" "YPtun portable" `
-    --set-version-string "CompanyName" "YPtun" `
+    --set-version-string "ProductName" "IMBA" `
+    --set-version-string "FileDescription" "IMBA portable" `
+    --set-version-string "CompanyName" "IMBA" `
     --set-file-version $Version `
     --set-product-version $Version
 if ($LASTEXITCODE -ne 0) { throw "rcedit failed with exit code $LASTEXITCODE" }
