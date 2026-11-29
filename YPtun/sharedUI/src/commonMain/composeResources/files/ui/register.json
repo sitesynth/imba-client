@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "rev": 1,
+  "screen": "register",
+  "top": [],
+  "body": [
+    {
+      "type": "scroll",
+      "fill": "both",
+      "padding": 24,
+      "spacing": 12,
+      "align": "center",
+      "arrange": "center",
+      "children": [
+        {
+          "type": "text",
+          "size": 44,
+          "bold": true,
+          "align": "center",
+          "text": "IMBA"
+        },
+        {
+          "type": "text",
+          "style": "title",
+          "size": 22,
+          "bold": true,
+          "align": "center",
+          "i18n": {
+            "ru": "Регистрация",
+            "en": "Create account"
+          }
+        },
+        {
+          "type": "text",
+          "align": "center",
+          "size": 13,
+          "color": "onSurfaceVariant",
+          "i18n": {
+            "ru": "Один аккаунт для VPN, eSIM и карты.",
+            "en": "One account for VPN, eSIM and card."
+          }
+        },
+        {
+          "type": "input",
+          "id": "name",
+          "variant": "text",
+          "i18n": {
+            "ru": "Имя",
+            "en": "Name"
+          }
+        },
+        {
+          "type": "input",
+          "id": "email",
+          "variant": "email",
+          "i18n": {
+            "ru": "Почта",
+            "en": "Email"
+          }
+        },
+        {
+          "type": "input",
+          "id": "password",
+          "variant": "password",
+          "i18n": {
+            "ru": "Пароль (от 6 символов)",
+            "en": "Password (6+ characters)"
+          }
+        },
+        {
+          "type": "button",
+          "fill": "width",
+          "i18n": {
+            "ru": "Создать аккаунт",
+            "en": "Create account"
+          },
+          "action": {
+            "name": "api",
+            "url": "/v1/auth/register",
+            "body": {
+              "name": "{{form.name}}",
+              "email": "{{form.email}}",
+              "password": "{{form.password}}",
+              "frontend_url": "https://imba.run",
+              "source": "app"
+            },
+            "then": {
+              "name": "api",
+              "url": "/v1/auth/login",
+              "body": {
+                "email": "{{form.email}}",
+                "password": "{{form.password}}"
+              },
+              "login": true,
+              "success_text": "Аккаунт создан. Письмо для подтверждения почты отправлено."
+            }
+          },
+          "icon": "person"
+        },
+        {
+          "type": "button",
+          "variant": "text",
+          "fill": "width",
+          "i18n": {
+            "ru": "Уже есть аккаунт? Войти",
+            "en": "Have an account? Sign in"
+          },
+          "action": {
+            "name": "open_screen",
+            "screen": "login"
+          }
+        },
+        {
+          "type": "button",
+          "variant": "text",
+          "fill": "width",
+          "i18n": {
+            "ru": "Пропустить",
+            "en": "Skip"
+          },
+          "action": {
+            "name": "back"
+          }
+        }
+      ]
+    }
+  ],
+  "bottom": []
+}

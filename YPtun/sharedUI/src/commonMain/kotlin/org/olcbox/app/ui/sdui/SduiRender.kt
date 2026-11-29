@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.ktor.client.request.get
+import kotlinx.coroutines.launch
 import io.ktor.client.statement.bodyAsBytes
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.olcbox.app.data.datasource.createProxyHttpClient
@@ -114,11 +115,37 @@ internal class SduiHost(
     val data: Map<String, String>,
     val scrollState: LazyListState?,
     val uriHandler: UriHandler,
+    /** Values typed into `input` nodes, by their id. */
+    val form: androidx.compose.runtime.snapshots.SnapshotStateMap<String, String>,
+    val scope: kotlinx.coroutines.CoroutineScope,
     /** Runs a whitelisted action; the host decides how (unknown names are never passed in). */
     val onAction: (SduiAction) -> Unit,
 ) {
+    /** {{form.x}} from the inputs, then {{key}} from [data]. */
+    fun fill(s: String): String {
+        var out = s
+        form.forEach { (k, v) -> out = out.replace("{{form.$k}}", v) }
+        data.forEach { (k, v) -> out = out.replace("{{$k}}", v) }
+        return out.replace(Regex("\\{\\{[A-Za-z0-9_.]+\\}\\}"), "")
+    }
+
     fun dispatch(a: SduiAction?) {
         if (a == null || a.name !in SduiSchema.actions) return
+        if (a.name == "api") {
+            val path = a.url ?: return
+            scope.launch {
+                val ok = org.olcbox.app.ui.auth.ImbaAuth.callApi(
+                    path = path,
+                    method = a.method ?: "POST",
+                    body = a.body.orEmpty().mapValues { fill(it.value) },
+                    login = a.login == true,
+                    successText = a.successText,
+                    errorText = a.errorText,
+                )
+                if (ok) dispatch(a.then)
+            }
+            return
+        }
         if (a.name == "open_url") {
             val u = a.url ?: return
             if (sduiUrlAllowed(u)) runCatching { uriHandler.openUri(u) }
@@ -234,6 +261,27 @@ internal fun SduiNodeView(n: SduiNode, host: SduiHost, extra: Modifier) {
                     }
                 }
             }
+        }
+        "input" -> {
+            val key = n.id ?: return
+            val password = n.variant == "password"
+            androidx.compose.material3.OutlinedTextField(
+                value = host.form[key].orEmpty(),
+                onValueChange = { host.form[key] = it },
+                modifier = n.mod(extra).fillMaxWidth(),
+                label = { Text(host.text(n)) },
+                singleLine = true,
+                visualTransformation = if (password) androidx.compose.ui.text.input.PasswordVisualTransformation()
+                    else androidx.compose.ui.text.input.VisualTransformation.None,
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    keyboardType = when (n.variant) {
+                        "email" -> androidx.compose.ui.text.input.KeyboardType.Email
+                        "password" -> androidx.compose.ui.text.input.KeyboardType.Password
+                        "number" -> androidx.compose.ui.text.input.KeyboardType.Number
+                        else -> androidx.compose.ui.text.input.KeyboardType.Text
+                    }
+                ),
+            )
         }
         "widget" -> {
             val w = host.widgets[n.widget ?: ""]

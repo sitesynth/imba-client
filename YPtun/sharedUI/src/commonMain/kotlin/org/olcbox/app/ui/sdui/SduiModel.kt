@@ -28,6 +28,8 @@ internal data class SduiGate(
     @SerialName("when") val cond: SduiWhen? = null,
     /** Screen to move to as soon as the user has signed in from [screen] (e.g. the cabinet). */
     @SerialName("after_login") val afterLogin: String? = null,
+    /** Other sign-in screens of the flow (e.g. register) that also lead to [afterLogin]. */
+    @SerialName("auth_screens") val authScreens: List<String> = emptyList(),
 )
 
 @Serializable
@@ -80,6 +82,17 @@ internal data class SduiAction(
     val url: String? = null,
     val screen: String? = null,
     val text: String? = null,
+    // ---- `api`: a request to api.imba.live described entirely in JSON (forms without an app update) ----
+    /** GET | POST (default POST). `url` is the path and must start with /v1/. */
+    val method: String? = null,
+    /** JSON body; values may use {{form.<input id>}} and {{data keys}}. */
+    val body: Map<String, String>? = null,
+    /** Take `token` from the answer and sign in with it. */
+    val login: Boolean? = null,
+    @SerialName("success_text") val successText: String? = null,
+    @SerialName("error_text") val errorText: String? = null,
+    /** Next action after success (e.g. register -> login -> open the cabinet). */
+    val then: SduiAction? = null,
 )
 
 /** Show the node only when every present condition holds. */
@@ -104,7 +117,7 @@ internal object SduiSchema {
     private const val MAX_DEPTH = 24
 
     val containers = setOf("column", "row", "box", "card", "scroll", "grid")
-    val leaves = setOf("text", "button", "icon", "image", "divider", "spacer", "banner", "widget")
+    val leaves = setOf("text", "button", "icon", "image", "divider", "spacer", "banner", "widget", "input")
     /** Widgets that emit several rows into a scrolling list; each may appear once per scroll list. */
     val lazyWidgets = setOf("server_list", "subscriptions_refresh", "selection_bar")
     /** A screen without these is rejected, so a bad file cannot leave the user unable to connect. */
@@ -113,7 +126,7 @@ internal object SduiSchema {
     val actions = setOf(
         "connect_toggle", "auto_connect", "open_add_sheet", "open_settings", "open_logs", "open_url",
         "open_screen", "back", "paste_clipboard", "refresh_subscriptions", "copy_config", "exit",
-        "open_cabinet", "login", "login_code", "logout",
+        "open_cabinet", "login", "login_code", "logout", "api",
     )
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true; coerceInputValues = true }

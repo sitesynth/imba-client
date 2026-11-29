@@ -773,6 +773,7 @@ fun HomeScreen(
     // ---- Server-driven UI: the layout comes from JSON (downloaded copy, else bundled); the logic stays here. ----
     var sduiScreen by remember { mutableStateOf<SduiScreen?>(null) }
     var loginCodeOpen by remember { mutableStateOf(false) }
+    val sduiForm = remember { androidx.compose.runtime.mutableStateMapOf<String, String>() }
     val authToken by ImbaAuth.token.collectAsState()
     val authProfile by ImbaAuth.profile.collectAsState()
     LaunchedEffect(Unit) {
@@ -860,6 +861,8 @@ fun HomeScreen(
         data = mapOf("connection_status" to connectionStatusText, "servers_count" to locations.size.toString()) + authProfile,
         scrollState = scrollState,
         uriHandler = sduiUriHandler,
+        form = sduiForm,
+        scope = scope,
         onAction = { a ->
             when (a.name) {
                 "connect_toggle" -> {
@@ -905,7 +908,8 @@ fun HomeScreen(
     LaunchedEffect(authToken) {
         val g = sduiScreen?.gate
         val next = g?.afterLogin
-        if (authToken != null && next != null && sduiOverlay == g.screen) sduiOverlay = next
+        if (authToken != null) sduiForm.remove("password")
+        if (authToken != null && next != null && (sduiOverlay == g.screen || sduiOverlay in g.authScreens)) sduiOverlay = next
     }
 
     Scaffold(

@@ -231,4 +231,73 @@ object ImbaAuth {
             }
         }.getOrNull()
     }
+
+    // ---- Generic request from JSON screens (`api` action): login, register, password reset, promo... ----
+
+    private fun humanError(code: Int, detail: String?): String {
+        val ru = org.olcbox.app.ui.i18n.LocalizationState.effective == org.olcbox.app.ui.i18n.AppLanguage.Russian
+        val known = mapOf(
+            "Invalid email or password" to ("Неверная почта или пароль" to "Wrong email or password"),
+            "Email already registered" to ("Эта почта уже зарегистрирована — войдите" to "This email is already registered, sign in"),
+            "Password must be at least 6 characters" to ("Пароль — минимум 6 символов" to "Password must be at least 6 characters"),
+            "Account disabled" to ("Аккаунт отключён" to "Account disabled"),
+        )
+        known[detail]?.let { return if (ru) it.first else it.second }
+        return when {
+            code == 429 -> if (ru) "Слишком много попыток. Подождите пару минут." else "Too many attempts. Wait a couple of minutes."
+            code == 422 -> if (ru) "Проверьте, правильно ли заполнены поля." else "Check the fields."
+            detail != null -> detail
+            code == 0 -> if (ru) "Нет связи с сервером. Проверьте интернет." else "No connection to the server."
+            else -> if (ru) "Не получилось, попробуйте ещё раз." else "Something went wrong, try again."
+        }
+    }
+
+    /** Only paths of our API; the answer's `token` signs in when [login]. Returns true on success. */
+    internal suspend fun callApi(
+        path: String,
+        method: String,
+        body: Map<String, String>,
+        login: Boolean,
+        successText: String?,
+        errorText: String?,
+    ): Boolean {
+        if (!path.startsWith("/v1/") || ".." in path || "://" in path || ' ' in path) return false
+        var code = 0
+        var answer: JsonObject? = null
+        runCatching {
+            val client = createProxyHttpClient(requestTimeoutMs = 20_000, socketTimeoutMs = 20_000)
+            try {
+                val token = _token.value
+                val r = if (method.equals("GET", ignoreCase = true)) {
+                    client.get("$API$path") { if (token != null) header(HttpHeaders.Authorization, "Bearer $token") }
+                } else {
+                    client.post("$API$path") {
+                        if (token != null) header(HttpHeaders.Authorization, "Bearer $token")
+                        contentType(ContentType.Application.Json)
+                        setBody(buildJsonObject { body.forEach { (k, v) -> put(k, v) } }.toString())
+                    }
+                }
+                code = r.status.value
+                answer = runCatching { json.parseToJsonElement(r.bodyAsText()) as? JsonObject }.getOrNull()
+            } finally {
+                runCatching { client.close() }
+            }
+        }
+        val ok = code in 200..299
+        if (!ok) {
+            val detail = (answer?.get("detail") as? JsonPrimitive)?.contentOrNull
+            notices.emit(errorText ?: humanError(code, detail))
+            return false
+        }
+        if (login) {
+            val t = (answer?.get("token") as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
+            if (t != null) {
+                _token.value = t
+                keep("keep_token", t)
+                scope.launch { refresh() }
+            }
+        }
+        successText?.let { notices.emit(it) }
+        return true
+    }
 }

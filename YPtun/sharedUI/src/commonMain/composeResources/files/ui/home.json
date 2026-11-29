@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 7,
+  "rev": 8,
   "screen": "home",
   "top": [
     {
@@ -238,6 +238,9 @@
         "desktop"
       ]
     },
-    "after_login": "cabinet"
+    "after_login": "cabinet",
+    "auth_screens": [
+      "register"
+    ]
   }
 }

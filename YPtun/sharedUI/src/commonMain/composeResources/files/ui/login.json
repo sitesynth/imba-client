@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 2,
+  "rev": 3,
   "screen": "login",
   "top": [],
   "body": [
@@ -14,7 +14,7 @@
       "children": [
         {
           "type": "text",
-          "size": 48,
+          "size": 44,
           "bold": true,
           "align": "center",
           "text": "IMBA"
@@ -26,27 +26,88 @@
           "bold": true,
           "align": "center",
           "i18n": {
-            "ru": "Вход или регистрация",
-            "en": "Sign in or sign up"
+            "ru": "Вход",
+            "en": "Sign in"
           }
         },
         {
-          "type": "text",
-          "align": "center",
-          "color": "onSurfaceVariant",
-          "size": 13,
+          "type": "input",
+          "id": "email",
+          "variant": "email",
           "i18n": {
-            "ru": "Один аккаунт для VPN, eSIM и карты. Выберите способ — откроется браузер, после входа вы вернётесь сюда.",
-            "en": "One account for VPN, eSIM and card. Pick a method: your browser opens and you come back here."
+            "ru": "Почта",
+            "en": "Email"
           }
         },
         {
-          "type": "spacer",
-          "height": 4
+          "type": "input",
+          "id": "password",
+          "variant": "password",
+          "i18n": {
+            "ru": "Пароль",
+            "en": "Password"
+          }
         },
         {
           "type": "button",
-          "icon": "account",
+          "fill": "width",
+          "i18n": {
+            "ru": "Войти",
+            "en": "Sign in"
+          },
+          "action": {
+            "name": "api",
+            "url": "/v1/auth/login",
+            "body": {
+              "email": "{{form.email}}",
+              "password": "{{form.password}}"
+            },
+            "login": true
+          },
+          "icon": "person"
+        },
+        {
+          "type": "row",
+          "fill": "width",
+          "arrange": "between",
+          "children": [
+            {
+              "type": "button",
+              "variant": "text",
+              "i18n": {
+                "ru": "Забыли пароль?",
+                "en": "Forgot password?"
+              },
+              "action": {
+                "name": "api",
+                "url": "/v1/auth/forgot-password",
+                "body": {
+                  "email": "{{form.email}}",
+                  "frontend_url": "https://imba.run"
+                },
+                "success_text": "Если такой аккаунт есть, письмо со ссылкой для нового пароля уже в почте."
+              }
+            },
+            {
+              "type": "button",
+              "variant": "text",
+              "i18n": {
+                "ru": "Регистрация",
+                "en": "Sign up"
+              },
+              "action": {
+                "name": "open_screen",
+                "screen": "register"
+              }
+            }
+          ]
+        },
+        {
+          "type": "divider",
+          "color": "outline"
+        },
+        {
+          "type": "button",
           "fill": "width",
           "i18n": {
             "ru": "Продолжить с Google",
@@ -54,11 +115,12 @@
           },
           "action": {
             "name": "login"
-          }
+          },
+          "variant": "tonal",
+          "icon": "account"
         },
         {
           "type": "button",
-          "icon": "account",
           "fill": "width",
           "i18n": {
             "ru": "Продолжить с VK",
@@ -67,28 +129,11 @@
           "action": {
             "name": "login"
           },
-          "variant": "tonal"
+          "variant": "tonal",
+          "icon": "account"
         },
         {
           "type": "button",
-          "icon": "person",
-          "fill": "width",
-          "i18n": {
-            "ru": "Продолжить по почте",
-            "en": "Continue with email"
-          },
-          "action": {
-            "name": "login"
-          },
-          "variant": "tonal"
-        },
-        {
-          "type": "divider",
-          "color": "outline"
-        },
-        {
-          "type": "button",
-          "icon": "link",
           "fill": "width",
           "i18n": {
             "ru": "Продолжить с Telegram",
@@ -98,7 +143,8 @@
             "name": "open_url",
             "url": "https://t.me/imba_run_bot"
           },
-          "variant": "outlined"
+          "variant": "outlined",
+          "icon": "link"
         },
         {
           "type": "text",
@@ -106,13 +152,12 @@
           "size": 12,
           "color": "onSurfaceVariant",
           "i18n": {
-            "ru": "В Telegram отправьте боту /app, он пришлёт 8 цифр. Затем нажмите «Ввести код».",
-            "en": "In Telegram send /app to the bot, it replies with 8 digits. Then tap “Enter code”."
+            "ru": "В Telegram отправьте боту /app — он пришлёт 8 цифр.",
+            "en": "In Telegram send /app to the bot, it replies with 8 digits."
           }
         },
         {
           "type": "button",
-          "icon": "paste",
           "fill": "width",
           "i18n": {
             "ru": "Ввести код из Telegram",
@@ -121,7 +166,8 @@
           "action": {
             "name": "login_code"
           },
-          "variant": "outlined"
+          "variant": "outlined",
+          "icon": "paste"
         },
         {
           "type": "button",

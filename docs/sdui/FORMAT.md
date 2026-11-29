@@ -26,6 +26,9 @@
 - `divider`, `spacer` (`height`/`width`), `banner` (`text`, `subtitle`, `icon`, `bg`, `action`).
 - `widget` — нативный виджет по имени (логика в приложении, расположение в JSON).
 
+- `input` — поле ввода: `id` (ключ, по нему значение доступно как `{{form.<id>}}`), `variant` text|email|password|number,
+  подпись `text`/`i18n`.
+
 ## Общие поля
 Размеры в dp: `padding`, `padding_h/v/start/end/top/bottom`, `width`, `height`, `max_width`, `fill` (width|height|both), `weight`
 (в row/column/grid), `spacing`, `align` (поперёк), `arrange` (вдоль: start|center|end|between|around), `radius`, `bg`.
@@ -60,3 +63,19 @@ connect_toggle, auto_connect, open_add_sheet, open_settings, open_logs, paste_cl
 `{{me_plan_expires_at}}`, `{{me_name}}`. Условия `logged_in: true|false` показывают блоки только вошедшим / гостям.
 Нераскрытые `{{...}}` выводятся пустыми. Токен хранится в `~/.imba/keep_token` (права только владельцу).
 Ссылки подписок аккаунта (`/v1/me/vpn`) импортируются автоматически, один раз на ссылку.
+
+## Запрос к API из JSON: действие `api`
+Формы (вход, регистрация, восстановление пароля, промокод, покупка) описываются данными, без обновления приложения:
+```json
+{ "name": "api", "url": "/v1/auth/login", "method": "POST",
+  "body": { "email": "{{form.email}}", "password": "{{form.password}}" },
+  "login": true, "success_text": "…", "error_text": "…",
+  "then": { "name": "open_screen", "screen": "cabinet" } }
+```
+- `url` — только путь `/v1/...` на https://api.imba.live; токен аккаунта прикладывается сам.
+- `login: true` — взять `token` из ответа и войти. `then` выполняется только при успехе (цепочки: регистрация → вход).
+- Ошибка показывается внизу экрана: `error_text` или понятный текст по ответу сервера.
+
+## Порядок запуска: `gate` в корне экрана home
+`"gate": { "screen": "login", "when": { "logged_in": false, "platform": ["desktop"] }, "after_login": "cabinet", "auth_screens": ["register"] }` —
+после заставки открыть `screen`, после входа с него (или с `auth_screens`) перейти на `after_login`, кнопка `back` ведёт на главную.
