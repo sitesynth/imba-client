@@ -21,6 +21,9 @@ private val svgPaths = mapOf(
     "card" to "M4 6h16a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V7a1 1 0 011-1zM3 10h18M6.5 15h4",
     // support: headset
     "support" to "M5 14v-2a7 7 0 0114 0v2M5 14h2.5v4H6a1 1 0 01-1-1v-3zM19 14h-2.5v4H18a1 1 0 001-1v-3zM17 18c0 1.5-2 2.5-5 2.5",
+    // bypass blocks: an arrow jumping over a wall
+    // bypass blocks («БС»): a padlock inside a circular arrow
+    "bypass" to "M16.6 20A9.5 9.5 0 1121.3 11M17.6 7.6l3.8 3.4 1.3-4.6M9 11.4h6v5.2H9zM10.2 11.4V10a1.8 1.8 0 013.6 0v1.4",
     // ticket
     "ticket" to "M4 8a2 2 0 002-2h12a2 2 0 002 2v2a2 2 0 000 4v2a2 2 0 00-2 2H6a2 2 0 00-2-2v-2a2 2 0 000-4V8zM14 6v12",
     // closed / done: circle with a check

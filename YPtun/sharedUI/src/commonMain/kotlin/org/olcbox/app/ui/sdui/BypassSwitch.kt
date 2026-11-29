@@ -4,7 +4,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.input.pointer.pointerInput
+import org.olcbox.app.ui.theme.imbaHardShadow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -53,53 +63,100 @@ object BypassMode {
 
 private val BypassRed = Color(0xFFE53935)
 
-/** Three-position red switch under the connect button. */
+/**
+ * Three-position 3D switch: a recessed cream track, a raised knob with a glossy top, ink outline and the site's hard
+ * offset shadow. The knob slides (and can be dragged) between Off / Auto / On and turns red when bypass is on.
+ * The title is an icon (an arrow jumping over a wall), not words.
+ */
 @Composable
 internal fun BypassSwitch(mode: Int, onChange: (Int) -> Unit) {
-    val ru = LocalizationState.effective == AppLanguage.Russian
     val ink = Color(0xFF111111)
-    val shape = RoundedCornerShape(18.dp)
-    val labels = if (ru) listOf("Выкл", "Авто", "Вкл") else listOf("Off", "Auto", "On")
-    val hint = when (mode) {
-        BypassMode.ON -> if (ru) "Только канал WDTT — для сетей, где обычные протоколы заблокированы" else "WDTT channel only, for networks that block the usual protocols"
-        BypassMode.AUTO -> if (ru) "Сначала обычное подключение, при сбое включится канал WDTT" else "Usual connection first, WDTT takes over if it fails"
-        else -> if (ru) "Обычное подключение" else "Usual connection"
-    }
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            if (ru) "Обход блокировок" else "Bypass blocks",
-            fontSize = 13.sp, fontWeight = FontWeight.Bold,
-            color = if (mode == BypassMode.OFF) MaterialTheme.colorScheme.onSurfaceVariant else BypassRed,
+    val trackShape = RoundedCornerShape(26.dp)
+    val knobShape = RoundedCornerShape(22.dp)
+    val trackW = 270.dp
+    val pad = 5.dp
+    val knobW = (trackW - pad * 2) / 3
+    val knobH = 44.dp
+    val pos by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = mode.toFloat(),
+        animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.62f, stiffness = 520f),
+        label = "bypassKnob",
+    )
+    val on = mode != BypassMode.OFF
+    val knobTop = if (on) Color(0xFFFF8A80) else Color(0xFFFFFFFF)
+    val knobBottom = if (on) BypassRed else Color(0xFFCFCABD)
+    val labels = listOf("OFF", "AUTO", "ON")
+    val density = androidx.compose.ui.platform.LocalDensity.current
+
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        androidx.compose.material3.Icon(
+            svgIcon("bypass")!!,
+            contentDescription = null,
+            tint = if (on) BypassRed else ink,
+            modifier = Modifier.size(28.dp),
         )
-        Row(
+        Box(
             Modifier
-                .widthIn(max = 300.dp)
-                .fillMaxWidth()
-                .clip(shape)
-                .background(Color.White)
-                .border(2.dp, ink, shape)
-                .padding(3.dp),
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
+                .width(trackW)
+                .height(knobH + pad * 2)
+                .clip(trackShape)
+                // recessed track: darker at the top edge, lighter at the bottom
+                .background(Brush.verticalGradient(listOf(Color(0xFFD8D3C6), Color(0xFFF1EEE6))))
+                .border(2.dp, ink, trackShape)
+                .pointerInput(Unit) {
+                    detectTapGestures { o ->
+                        val w = size.width.toFloat()
+                        onChange(((o.x / w) * 3f).toInt().coerceIn(0, 2))
+                    }
+                }
+                .pointerInput(Unit) {
+                    detectHorizontalDragGestures { change, _ ->
+                        val w = size.width.toFloat()
+                        val idx = ((change.position.x / w) * 3f).toInt().coerceIn(0, 2)
+                        if (idx != mode) onChange(idx)
+                        change.consume()
+                    }
+                },
         ) {
-            labels.forEachIndexed { i, label ->
-                val selected = i == mode
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(if (selected) (if (i == BypassMode.OFF) ink else BypassRed) else Color.Transparent)
-                        .clickable { onChange(i) }
-                        .padding(vertical = 9.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(label, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (selected) Color.White else ink)
+            // position captions engraved into the track
+            Row(Modifier.fillMaxWidth().height(knobH + pad * 2), verticalAlignment = Alignment.CenterVertically) {
+                labels.forEachIndexed { i, label ->
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        Text(label, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = ink.copy(alpha = if (i == mode) 0f else 0.35f))
+                    }
                 }
             }
+            // the raised knob
+            Box(
+                Modifier
+                    .padding(start = pad, top = pad)
+                    .offset(x = with(density) { (knobW.toPx() * pos).toDp() })
+                    .width(knobW)
+                    .height(knobH)
+                    .imbaHardShadow(knobShape, 3.dp)
+                    .clip(knobShape)
+                    .background(Brush.verticalGradient(listOf(knobTop, knobBottom)))
+                    .border(2.dp, ink, knobShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                // glossy highlight on the top edge
+                Box(
+                    Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = 3.dp)
+                        .fillMaxWidth(0.72f)
+                        .height(7.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.White.copy(alpha = 0.55f))
+                )
+                Text(
+                    labels[mode.coerceIn(0, 2)],
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = if (on) Color.White else ink,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+            }
         }
-        Text(
-            hint, fontSize = 12.sp, textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.widthIn(max = 300.dp).padding(horizontal = 8.dp),
-        )
     }
 }

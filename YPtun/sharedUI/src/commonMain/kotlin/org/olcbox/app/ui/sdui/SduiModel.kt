@@ -76,6 +76,9 @@ internal data class SduiNode(
     val align: String? = null,          // start | center | end (cross axis); for box: top_start ... center
     val arrange: String? = null,        // start | center | end | between | around (main axis)
     val columns: Int? = null,           // grid
+    /** progress: filled share = value / max (templates allowed, e.g. {{item.used_gb}} / {{item.data_gb}}). */
+    val value: String? = null,
+    val max: String? = null,
     /** Widget options, e.g. server_list: {"hide_add": "logged_in" | "always"}. */
     val options: Map<String, String>? = null,
 )
@@ -126,7 +129,7 @@ internal object SduiSchema {
     private const val MAX_DEPTH = 24
 
     val containers = setOf("column", "row", "box", "card", "scroll", "grid", "list", "menu")
-    val leaves = setOf("text", "button", "icon", "image", "divider", "spacer", "banner", "widget", "input", "icon_button")
+    val leaves = setOf("text", "button", "icon", "image", "divider", "spacer", "banner", "widget", "input", "icon_button", "progress")
     /** Widgets that emit several rows into a scrolling list; each may appear once per scroll list. */
     val lazyWidgets = setOf("server_list", "subscriptions_refresh", "selection_bar")
     /** A screen without these is rejected, so a bad file cannot leave the user unable to connect. */

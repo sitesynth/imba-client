@@ -113,3 +113,9 @@ connect_toggle, auto_connect, open_add_sheet, open_settings, open_logs, paste_cl
 - Действия `switch_screen` (заменить экран без стека) и `home` (на главную); `set` может иметь `then`.
 - `me_esims_count`, `me_cards_count` — сколько eSIM и карт у аккаунта (серые значки в верхней полоске, пока 0).
 - Экран, который не удалось загрузить, сам возвращает на главную.
+
+## Значки и полоска
+- `icon` с именем `country:XX` — круглый цветной флаг страны по ISO-коду (`country:{{item.key}}`), с чёрным кольцом.
+- Свои линейные SVG-значки: vpn, sim, card, support, ticket, done, undo, bypass (замок в круговой стрелке = обход блокировок).
+- `progress` — полоска: `value`, `max` (с шаблонами), цвет `color`, высота `size`.
+- Эмодзи в экранах не используем: только значки.

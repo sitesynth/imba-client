@@ -42,3 +42,18 @@ internal fun CityIcon(name: String, sizeDp: Int = 28) {
     }
     bmp?.let { Image(it, contentDescription = null, modifier = Modifier.size(sizeDp.dp), contentScale = ContentScale.Fit) }
 }
+
+private val countryCache = HashMap<String, ImageBitmap>()
+
+/** Round colored flag with an ink ring (bundled flag-icons, MIT) for an ISO country code such as "FR". */
+@Composable
+internal fun CountryFlag(code: String, sizeDp: Int = 32) {
+    val key = code.trim().lowercase()
+    val bmp by produceState<ImageBitmap?>(countryCache[key], key) {
+        if (value == null && key.length == 2) {
+            value = runCatching { Res.readBytes("files/countries/$key.png").decodeToImageBitmap() }.getOrNull()
+                ?.also { countryCache[key] = it }
+        }
+    }
+    bmp?.let { Image(it, contentDescription = null, modifier = Modifier.size(sizeDp.dp), contentScale = ContentScale.Fit) }
+}

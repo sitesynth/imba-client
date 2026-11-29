@@ -2,6 +2,7 @@ package org.olcbox.app.ui.sdui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -275,8 +276,27 @@ internal fun SduiNodeView(n: SduiNode, host: SduiHost, extra0: Modifier) {
             },
         )
         "button" -> SduiButton(n, host, extra)
-        "icon" -> sduiIcon(n.icon)?.let {
-            Icon(it, contentDescription = null, modifier = n.mod(extra).size((n.size ?: 24f).dp), tint = sduiColor(n.color) ?: MaterialTheme.colorScheme.onSurface)
+        "icon" -> {
+            val iconName = host.fill(n.icon.orEmpty())
+            if (iconName.startsWith("country:")) {
+                // round colored flag with an ink ring (bundled flag-icons), by ISO code: country:FR
+                org.olcbox.app.ui.features.locations.components.CountryFlag(iconName.removePrefix("country:"), (n.size ?: 32f).toInt())
+            } else sduiIcon(iconName)?.let {
+                Icon(it, contentDescription = null, modifier = n.mod(extra).size((n.size ?: 24f).dp), tint = sduiColor(n.color) ?: MaterialTheme.colorScheme.onSurface)
+            }
+        }
+        "progress" -> {
+            val v = host.fill(n.value.orEmpty()).replace(',', '.').toFloatOrNull() ?: 0f
+            val mx = host.fill(n.max.orEmpty()).replace(',', '.').toFloatOrNull() ?: 0f
+            val frac = if (mx > 0f) (v / mx).coerceIn(0f, 1f) else 0f
+            val shape = RoundedCornerShape(50)
+            Box(
+                n.mod(extra).fillMaxWidth().height((n.size ?: 10f).dp).clip(shape)
+                    .background(Color(0xFFF3F0E9))
+                    .border(1.5.dp, Color(0xFF111111), shape)
+            ) {
+                if (frac > 0f) Box(Modifier.fillMaxHeight().fillMaxWidth(frac).background(sduiColor(n.color) ?: Color(0xFF111111), shape))
+            }
         }
         "image" -> SduiImage(n, extra)
         "divider" -> Box(
@@ -352,7 +372,7 @@ private fun androidx.compose.foundation.layout.RowScope.SduiRowKids(n: SduiNode,
 @Composable
 private fun SduiMenu(n: SduiNode, host: SduiHost, extra: Modifier) {
     var open by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-    Box(n.mod(extra)) {
+    Box(n.mod(extra).size(48.dp), contentAlignment = Alignment.Center) {
         androidx.compose.material3.IconButton(onClick = { open = true }) {
             Icon(sduiIcon(n.icon) ?: androidx.compose.material.icons.Icons.Rounded.MoreVert, contentDescription = "Menu", tint = MaterialTheme.colorScheme.onSurface)
         }
