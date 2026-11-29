@@ -257,7 +257,7 @@ internal fun OlcRtcInstallDialog(
                         CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                         Spacer(Modifier.width(8.dp))
                     }
-                    Text(if (running) "Установка…" else "Установить")
+                    Text(org.olcbox.app.remote.AppConfig.tr(running, "Установка…", "Установить"))
                 }
             }
         },
@@ -281,7 +281,7 @@ internal fun OlcRtcInstallDialog(
                     }
                 ) { Text("Удалить с VPS") }
                 TextButton(onClick = onDismiss, enabled = !running) {
-                    Text(if (succeeded) "Закрыть" else "Отмена")
+                    Text(org.olcbox.app.remote.AppConfig.tr(succeeded, "Закрыть", "Отмена"))
                 }
             }
         }

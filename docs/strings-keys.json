@@ -3054,5 +3054,257 @@
  "subscriptionForAllServers": {
   "ru": "Для всех серверов подписки",
   "en": "For every server of the subscription"
+ },
+ "selectedCount": {
+  "ru": null,
+  "en": null
+ },
+ "deleteSubscriptionMessage": {
+  "ru": null,
+  "en": null
+ },
+ "autoConnectConnected": {
+  "ru": null,
+  "en": null
+ },
+ "unreachableDeleted": {
+  "ru": null,
+  "en": null
+ },
+ "duplicatesDeleted": {
+  "ru": null,
+  "en": null
+ },
+ "version": {
+  "ru": null,
+  "en": null
+ },
+ "xrayVersion": {
+  "ru": null,
+  "en": null
+ },
+ "singboxVersion": {
+  "ru": null,
+  "en": null
+ },
+ "vkturnVersion": {
+  "ru": null,
+  "en": null
+ },
+ "wdttVersion": {
+  "ru": null,
+  "en": null
+ },
+ "awgVersion": {
+  "ru": null,
+  "en": null
+ },
+ "olcrtcVersion": {
+  "ru": null,
+  "en": null
+ },
+ "coreVersion": {
+  "ru": null,
+  "en": null
+ },
+ "domainStrategyName": {
+  "ru": null,
+  "en": null
+ },
+ "hwid": {
+  "ru": null,
+  "en": null
+ },
+ "routingGeoUpdated": {
+  "ru": null,
+  "en": null
+ },
+ "routingProfileRuleCount": {
+  "ru": null,
+  "en": null
+ },
+ "addSelectedServers": {
+  "ru": null,
+  "en": null
+ },
+ "freeServersImported": {
+  "ru": null,
+  "en": null
+ },
+ "freeServersProgressText": {
+  "ru": null,
+  "en": null
+ },
+ "pingProgress": {
+  "ru": null,
+  "en": null
+ },
+ "etaLeft": {
+  "ru": null,
+  "en": null
+ },
+ "freeServersContinueLeft": {
+  "ru": null,
+  "en": null
+ },
+ "currentVersion": {
+  "ru": null,
+  "en": null
+ },
+ "appsCount": {
+  "ru": null,
+  "en": null
+ },
+ "useYptunCount": {
+  "ru": null,
+  "en": null
+ },
+ "onlyUseYptunCount": {
+  "ru": null,
+  "en": null
+ },
+ "onlyCount": {
+  "ru": null,
+  "en": null
+ },
+ "bypassedCount": {
+  "ru": null,
+  "en": null
+ },
+ "bypassYptunCount": {
+  "ru": null,
+  "en": null
+ },
+ "ruBypassMatchedByPackage": {
+  "ru": null,
+  "en": null
+ },
+ "ruBypassAlreadySelected": {
+  "ru": null,
+  "en": null
+ },
+ "ruBypassAutoBypassed": {
+  "ru": null,
+  "en": null
+ },
+ "ruBypassAutoManual": {
+  "ru": null,
+  "en": null
+ },
+ "downloadingAsset": {
+  "ru": null,
+  "en": null
+ },
+ "updateStage": {
+  "ru": null,
+  "en": null
+ },
+ "downloadFailed": {
+  "ru": null,
+  "en": null
+ },
+ "installingAsset": {
+  "ru": null,
+  "en": null
+ },
+ "hoursShort": {
+  "ru": null,
+  "en": null
+ },
+ "notifConnectedMode": {
+  "ru": null,
+  "en": null
+ },
+ "proxyManualSetup": {
+  "ru": null,
+  "en": null
+ },
+ "cannotOpenFilePicker": {
+  "ru": null,
+  "en": null
+ },
+ "otherVpnDetectedBody": {
+  "ru": null,
+  "en": null
+ },
+ "vkCallLinkBody": {
+  "ru": null,
+  "en": null
+ },
+ "logEntriesCount": {
+  "ru": null,
+  "en": null
+ },
+ "vkCallLinkNumbered": {
+  "ru": null,
+  "en": null
+ },
+ "subscriptionsUpdatedCount": {
+  "ru": null,
+  "en": null
+ },
+ "secondsShort": {
+  "ru": null,
+  "en": null
+ },
+ "latestAlreadyDownloaded": {
+  "ru": null,
+  "en": null
+ },
+ "channelUpdateAvailable": {
+  "ru": null,
+  "en": null
+ },
+ "checkingChannel": {
+  "ru": null,
+  "en": null
+ },
+ "subscriptionExpiry": {
+  "ru": null,
+  "en": null
+ },
+ "subscriptionEvery": {
+  "ru": null,
+  "en": null
+ },
+ "subscriptionUpdatedAt": {
+  "ru": null,
+  "en": null
+ },
+ "subscriptionUntil": {
+  "ru": null,
+  "en": null
+ },
+ "subscriptionExpiryFull": {
+  "ru": null,
+  "en": null
+ },
+ "advancedCoreSettings": {
+  "ru": null,
+  "en": null
+ },
+ "addDetectedMany": {
+  "ru": null,
+  "en": null
+ },
+ "addDetectedSubscription": {
+  "ru": null,
+  "en": null
+ },
+ "addDetectedKey": {
+  "ru": null,
+  "en": null
+ },
+ "addDetectedConfig": {
+  "ru": null,
+  "en": null
+ },
+ "subscriptionExpiresIn": {
+  "ru": null,
+  "en": null
+ },
+ "subscriptionServersCount": {
+  "ru": null,
+  "en": null
  }
 }

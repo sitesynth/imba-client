@@ -109,7 +109,7 @@ internal fun openSshSession(
     session.userInfo = if (useKey) SshKeyUserInfo(privateKeyPassphrase) else SshPasswordUserInfo(password)
 
     if (logProgress) {
-        val how = if (useKey) "ключ" else "пароль ${password.length} симв."
+        val how = org.olcbox.app.remote.AppConfig.tr(useKey, "ключ", "пароль ${password.length} симв.")
         onLog("Подключение к $host:$port (пользователь '$user', $how)…")
     }
     try {

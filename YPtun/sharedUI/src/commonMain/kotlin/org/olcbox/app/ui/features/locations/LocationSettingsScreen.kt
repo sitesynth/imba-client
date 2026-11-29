@@ -2347,13 +2347,13 @@ private fun SnolcInstallDialog(
                         CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                         Spacer(Modifier.width(8.dp))
                     }
-                    Text(if (running) "Установка…" else "Установить")
+                    Text(org.olcbox.app.remote.AppConfig.tr(running, "Установка…", "Установить"))
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !running) {
-                Text(if (succeeded) "Закрыть" else "Отмена")
+                Text(org.olcbox.app.remote.AppConfig.tr(succeeded, "Закрыть", "Отмена"))
             }
         }
     )
@@ -2520,13 +2520,13 @@ private fun OpenFluxInstallDialog(
                         CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                         Spacer(Modifier.width(8.dp))
                     }
-                    Text(if (running) "Установка…" else "Установить")
+                    Text(org.olcbox.app.remote.AppConfig.tr(running, "Установка…", "Установить"))
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !running) {
-                Text(if (succeeded) "Закрыть" else "Отмена")
+                Text(org.olcbox.app.remote.AppConfig.tr(succeeded, "Закрыть", "Отмена"))
             }
         }
     )
@@ -2737,13 +2737,13 @@ private fun WdttInstallDialog(
                         CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                         Spacer(Modifier.width(8.dp))
                     }
-                    Text(if (running) "Установка…" else "Установить")
+                    Text(org.olcbox.app.remote.AppConfig.tr(running, "Установка…", "Установить"))
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !running) {
-                Text(if (succeeded) "Закрыть" else "Отмена")
+                Text(org.olcbox.app.remote.AppConfig.tr(succeeded, "Закрыть", "Отмена"))
             }
         }
     )
@@ -3010,13 +3010,13 @@ private fun CsqttInstallDialog(
                         CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                         Spacer(Modifier.width(8.dp))
                     }
-                    Text(if (running) "Установка…" else "Установить")
+                    Text(org.olcbox.app.remote.AppConfig.tr(running, "Установка…", "Установить"))
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !running) {
-                Text(if (succeeded) "Закрыть" else "Отмена")
+                Text(org.olcbox.app.remote.AppConfig.tr(succeeded, "Закрыть", "Отмена"))
             }
         }
     )
@@ -3209,7 +3209,7 @@ internal fun TurnableInstallDialog(
                         CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                         Spacer(Modifier.width(8.dp))
                     }
-                    Text(if (running) "Установка…" else "Установить")
+                    Text(org.olcbox.app.remote.AppConfig.tr(running, "Установка…", "Установить"))
                 }
             }
         },
@@ -3228,7 +3228,7 @@ internal fun TurnableInstallDialog(
                     },
                 ) { Text("Удалить с VPS") }
                 TextButton(onClick = onDismiss, enabled = !running) {
-                    Text(if (succeeded) "Закрыть" else "Отмена")
+                    Text(org.olcbox.app.remote.AppConfig.tr(succeeded, "Закрыть", "Отмена"))
                 }
             }
         },
@@ -3462,7 +3462,7 @@ private fun FreeturnInstallDialog(
                         CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                         Spacer(Modifier.width(8.dp))
                     }
-                    Text(if (running) "Установка…" else "Установить")
+                    Text(org.olcbox.app.remote.AppConfig.tr(running, "Установка…", "Установить"))
                 }
             }
         },
@@ -3496,7 +3496,7 @@ private fun FreeturnInstallDialog(
                     }
                 ) { Text("Удалить с VPS") }
                 TextButton(onClick = onDismiss, enabled = !running) {
-                    Text(if (succeeded) "Закрыть" else "Отмена")
+                    Text(org.olcbox.app.remote.AppConfig.tr(succeeded, "Закрыть", "Отмена"))
                 }
             }
         }
@@ -3709,13 +3709,13 @@ private fun MasterDnsInstallDialog(
                         CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                         Spacer(Modifier.width(8.dp))
                     }
-                    Text(if (running) "Установка…" else "Установить")
+                    Text(org.olcbox.app.remote.AppConfig.tr(running, "Установка…", "Установить"))
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !running) {
-                Text(if (succeeded) "Закрыть" else "Отмена")
+                Text(org.olcbox.app.remote.AppConfig.tr(succeeded, "Закрыть", "Отмена"))
             }
         }
     )
@@ -3940,7 +3940,7 @@ private fun WdttPlusAdvanced(
             }
         }
         Text(
-            text = if (options.rawMode) "Raw — без WireGuard, быстрее" else "WG — WireGuard, любой сервер",
+            text = org.olcbox.app.remote.AppConfig.tr(options.rawMode, "Raw — без WireGuard, быстрее", "WG — WireGuard, любой сервер"),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

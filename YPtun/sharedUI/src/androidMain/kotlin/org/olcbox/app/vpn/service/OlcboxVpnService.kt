@@ -1706,7 +1706,7 @@ class OlcboxVpnService : VpnService() {
         if (config.warpEnabled) {
             val serverSide = config.warpMode == WarpMode.Server
             val awg = config.warpProtocol == WarpProtocol.Awg
-            addLog("WARP: включён — ${if (serverSide) "на сервере (VLESS → WARP)" else "на клиенте (WARP → VLESS)"}, протокол ${if (awg) "AmneziaWG" else "WireGuard"}")
+            addLog("WARP: включён — ${org.olcbox.app.remote.AppConfig.tr(serverSide, "на сервере (VLESS → WARP)", "на клиенте (WARP → VLESS)")}, протокол ${if (awg) "AmneziaWG" else "WireGuard"}")
             if (!serverSide && !awg) {
                 addLog("WARP: WireGuard без обфускации в режиме клиента идёт к Cloudflare напрямую по UDP — многие провайдеры его режут; если рукопожатие не проходит («handshake никогда»), выбери AmneziaWG")
             }

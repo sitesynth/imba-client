@@ -286,12 +286,12 @@ object ImbaAuth {
         )
         known[detail]?.let { return if (ru) it.first else it.second }
         return when {
-            code == 402 -> if (ru) "Недостаточно средств на балансе — пополните его." else "Not enough balance, top it up."
-            code == 429 -> if (ru) "Слишком много попыток. Подождите пару минут." else "Too many attempts. Wait a couple of minutes."
-            code == 422 -> if (ru) "Проверьте, правильно ли заполнены поля." else "Check the fields."
+            code == 402 -> org.olcbox.app.remote.AppConfig.tr(ru, "Недостаточно средств на балансе — пополните его.", "Not enough balance, top it up.")
+            code == 429 -> org.olcbox.app.remote.AppConfig.tr(ru, "Слишком много попыток. Подождите пару минут.", "Too many attempts. Wait a couple of minutes.")
+            code == 422 -> org.olcbox.app.remote.AppConfig.tr(ru, "Проверьте, правильно ли заполнены поля.", "Check the fields.")
             detail != null -> detail
-            code == 0 -> if (ru) "Нет связи с сервером. Проверьте интернет." else "No connection to the server."
-            else -> if (ru) "Не получилось, попробуйте ещё раз." else "Something went wrong, try again."
+            code == 0 -> org.olcbox.app.remote.AppConfig.tr(ru, "Нет связи с сервером. Проверьте интернет.", "No connection to the server.")
+            else -> org.olcbox.app.remote.AppConfig.tr(ru, "Не получилось, попробуйте ещё раз.", "Something went wrong, try again.")
         }
     }
 

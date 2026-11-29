@@ -90,7 +90,7 @@ class CsqttBridge(private val onLog: (String) -> Unit) {
                 val parts = line.removePrefix("ERROR ").split(' ', limit = 3)
                 val fatal = parts.getOrNull(0) == "1"
                 val text = listOfNotNull(parts.getOrNull(1), parts.getOrNull(2)).joinToString(": ")
-                onLog("csqtt: ошибка${if (fatal) " (критическая)" else ""}: $text")
+                onLog("csqtt: ошибка${org.olcbox.app.remote.AppConfig.tr(fatal, " (критическая)", "")}: $text")
                 if (fatal) lastError = text
             }
             line == "STOPPED" -> Unit

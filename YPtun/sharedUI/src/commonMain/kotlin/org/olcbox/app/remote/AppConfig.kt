@@ -31,6 +31,8 @@ internal data class AppConfigData(
     val icons: Map<String, String> = emptyMap(),
     /** Texts of the app by language id and key (see docs/strings-keys.json): {"ru": {"navSettings": "..."}}. */
     val strings: Map<String, Map<String, String>> = emptyMap(),
+    /** Texts written in the code as «ru / en» pairs, keyed by the Russian original: {"Выход": {"ru": "...", "en": "..."}}. */
+    val texts: Map<String, Map<String, String>> = emptyMap(),
 )
 
 @Serializable
@@ -41,19 +43,26 @@ internal data class AppTheme(
     val styles: Map<String, SduiNode> = emptyMap(),
 )
 
-internal object AppConfig {
+/** Public so the desktop and Android apps can read flags and texts; the data classes stay internal. */
+object AppConfig {
     private val BASES = listOf("https://imba.run/app/", "https://imba.live/app/")
     private const val DISK = "app_config.json"
     private const val MAX_BYTES = 200_000
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
     /** Compose state: screens that read it redraw when the file has been loaded. */
-    var data: AppConfigData by androidx.compose.runtime.mutableStateOf(AppConfigData())
+    internal var data: AppConfigData by androidx.compose.runtime.mutableStateOf(AppConfigData())
         private set
 
     /** True once the bundled/cached config has been read: before that, icons are blank instead of missing. */
     var loaded: Boolean by androidx.compose.runtime.mutableStateOf(false)
         private set
+
+    /** A «Russian / English» text of the code; config.json -> texts[<Russian original>] replaces it. */
+    fun tr(russian: Boolean, ru: String, en: String): String {
+        val o = data.texts[ru]
+        return (if (russian) o?.get("ru") else o?.get("en")) ?: if (russian) ru else en
+    }
 
     fun flag(key: String, default: Boolean) = data.flags[key] ?: default
     fun number(key: String, default: Double) = data.numbers[key] ?: default
@@ -64,7 +73,7 @@ internal object AppConfig {
         if (text.length > MAX_BYTES) null else runCatching { json.decodeFromString<AppConfigData>(text) }.getOrNull()
 
     /** Picks the newer of the bundled copy and the last download. Cheap; call at start. */
-    suspend fun load() {
+    internal suspend fun load() {
         val bundled = runCatching { Res.readBytes("files/config.json").decodeToString() }.getOrNull()?.let(::parse)
         val cached = SplashDisk.read(DISK)?.decodeToString()?.let(::parse)
         data = if (cached != null && (bundled == null || cached.rev > bundled.rev)) cached else bundled ?: AppConfigData()
@@ -72,7 +81,7 @@ internal object AppConfig {
     }
 
     /** Downloads the file (ETag). Invalid files are never stored; the new values apply from the next start. */
-    suspend fun refresh() {
+    internal suspend fun refresh() {
         val client = runCatching { createProxyHttpClient(requestTimeoutMs = 15_000, socketTimeoutMs = 15_000) }.getOrNull() ?: return
         try {
             for (base in BASES) {

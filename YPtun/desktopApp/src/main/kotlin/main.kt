@@ -559,10 +559,10 @@ private fun runApp(args: Array<String>) = application {
         ?.trim()
         ?.takeIf { it.isNotBlank() }
     val trayStatusText = when {
-        trayConnected -> (if (trayRussian) "● Подключено" else "● Connected") +
+        trayConnected -> (org.olcbox.app.remote.AppConfig.tr(trayRussian, "● Подключено", "● Connected")) +
             (trayLocationName?.let { " · $it" } ?: "")
-        trayLoading -> if (trayRussian) "○ Подключение…" else "○ Connecting…"
-        else -> if (trayRussian) "○ Отключено" else "○ Disconnected"
+        trayLoading -> org.olcbox.app.remote.AppConfig.tr(trayRussian, "○ Подключение…", "○ Connecting…")
+        else -> org.olcbox.app.remote.AppConfig.tr(trayRussian, "○ Отключено", "○ Disconnected")
     }
     // java.awt.SystemTray only speaks the legacy XEmbed tray protocol on Linux, which most
     // Wayland-native panels (Noctalia, most GTK4/QtQuick shells) never implemented - the icon just
@@ -604,47 +604,47 @@ private fun runApp(args: Array<String>) = application {
         ) {
             Item(
                 label = when {
-                    trayConnected -> if (trayRussian) "Подключено" else "Connected"
-                    trayLoading -> if (trayRussian) "Подключение…" else "Connecting…"
-                    else -> if (trayRussian) "Отключено" else "Disconnected"
+                    trayConnected -> org.olcbox.app.remote.AppConfig.tr(trayRussian, "Подключено", "Connected")
+                    trayLoading -> org.olcbox.app.remote.AppConfig.tr(trayRussian, "Подключение…", "Connecting…")
+                    else -> org.olcbox.app.remote.AppConfig.tr(trayRussian, "Отключено", "Disconnected")
                 } + (trayLocationName?.let { " · $it" } ?: ""),
                 isEnabled = false,
             )
             Divider()
             Item(
-                label = if (trayRussian) "Открыть" else "Open",
+                label = org.olcbox.app.remote.AppConfig.tr(trayRussian, "Открыть", "Open"),
                 icon = Icons.Outlined.Home,
             ) { isWindowVisible = true }
             Item(
                 label = when {
-                    trayConnected || trayLoading -> if (trayRussian) "Отключиться" else "Disconnect"
-                    else -> if (trayRussian) "Подключиться" else "Connect"
+                    trayConnected || trayLoading -> org.olcbox.app.remote.AppConfig.tr(trayRussian, "Отключиться", "Disconnect")
+                    else -> org.olcbox.app.remote.AppConfig.tr(trayRussian, "Подключиться", "Connect")
                 },
                 icon = Icons.Outlined.PowerSettingsNew,
                 isEnabled = trayConnected || trayLoading || trayHomeState.canStartVpn,
             ) { dependencies.homeViewModel.ToggleVpn() }
             Item(
-                label = if (trayRussian) "Мой IP" else "My IP",
+                label = org.olcbox.app.remote.AppConfig.tr(trayRussian, "Мой IP", "My IP"),
                 icon = Icons.Outlined.Public,
             ) { showMyIpDialog = true }
             Item(
-                label = if (trayRussian) "Бесплатные серверы" else "Free servers",
+                label = org.olcbox.app.remote.AppConfig.tr(trayRussian, "Бесплатные серверы", "Free servers"),
                 icon = Icons.Outlined.Public,
             ) {
                 isWindowVisible = true
                 dependencies.homeViewModel.loadFreeServers(dependencies.settings.appBehavior.value.effectivePingParallelism(), dependencies.settings.appBehavior.value.freeServersLimit)
             }
             Item(
-                label = if (trayRussian) "Горячая клавиша" else "Global hotkey",
+                label = org.olcbox.app.remote.AppConfig.tr(trayRussian, "Горячая клавиша", "Global hotkey"),
                 icon = Icons.Outlined.Keyboard,
             ) { hotkeyDialogVisible = true }
             Item(
-                label = if (trayRussian) "Настройки" else "Settings",
+                label = org.olcbox.app.remote.AppConfig.tr(trayRussian, "Настройки", "Settings"),
                 icon = Icons.Outlined.Settings,
             ) { isWindowVisible = true; showDesktopSettings = true }
             Divider()
             Item(
-                label = if (trayRussian) "Выход" else "Quit",
+                label = org.olcbox.app.remote.AppConfig.tr(trayRussian, "Выход", "Quit"),
                 icon = Icons.Outlined.Close,
             ) { quitApplication(dependencies) }
         }
@@ -706,28 +706,28 @@ private fun runApp(args: Array<String>) = application {
         ic.popupMenu = java.awt.PopupMenu().apply {
             add(item(trayStatusText, enabled = false) {})
             addSeparator()
-            add(item(if (trayRussian) "Открыть" else "Open") { isWindowVisible = true })
+            add(item(org.olcbox.app.remote.AppConfig.tr(trayRussian, "Открыть", "Open")) { isWindowVisible = true })
             add(
                 item(
                     when {
-                        trayConnected || trayLoading -> if (trayRussian) "Отключиться" else "Disconnect"
-                        else -> if (trayRussian) "Подключиться" else "Connect"
+                        trayConnected || trayLoading -> org.olcbox.app.remote.AppConfig.tr(trayRussian, "Отключиться", "Disconnect")
+                        else -> org.olcbox.app.remote.AppConfig.tr(trayRussian, "Подключиться", "Connect")
                     },
                     enabled = trayConnected || trayLoading || trayHomeState.canStartVpn,
                 ) { dependencies.homeViewModel.ToggleVpn() }
             )
-            add(item(if (trayRussian) "Мой IP" else "My IP") { showMyIpDialog = true })
-            add(item(if (trayRussian) "Бесплатные серверы" else "Free servers") {
+            add(item(org.olcbox.app.remote.AppConfig.tr(trayRussian, "Мой IP", "My IP")) { showMyIpDialog = true })
+            add(item(org.olcbox.app.remote.AppConfig.tr(trayRussian, "Бесплатные серверы", "Free servers")) {
                 isWindowVisible = true
                 dependencies.homeViewModel.loadFreeServers(dependencies.settings.appBehavior.value.effectivePingParallelism(), dependencies.settings.appBehavior.value.freeServersLimit)
             })
-            add(item(if (trayRussian) "Горячая клавиша" else "Global hotkey") { hotkeyDialogVisible = true })
-            add(item(if (trayRussian) "Настройки" else "Settings") {
+            add(item(org.olcbox.app.remote.AppConfig.tr(trayRussian, "Горячая клавиша", "Global hotkey")) { hotkeyDialogVisible = true })
+            add(item(org.olcbox.app.remote.AppConfig.tr(trayRussian, "Настройки", "Settings")) {
                 isWindowVisible = true
                 showDesktopSettings = true
             })
             addSeparator()
-            add(item(if (trayRussian) "Выход" else "Quit") { quitApplication(dependencies) })
+            add(item(org.olcbox.app.remote.AppConfig.tr(trayRussian, "Выход", "Quit")) { quitApplication(dependencies) })
         }
     }
     // Keep the tray tooltip + status-dot color in sync with the connection state.
@@ -1561,8 +1561,8 @@ private fun DesktopModeSwitch(
     onModeSelected: (org.olcbox.app.vpn.AndroidConnectionMode) -> Unit
 ) {
     val isRussian = org.olcbox.app.ui.i18n.LocalizationState.effective == org.olcbox.app.ui.i18n.AppLanguage.Russian
-    val proxyLabel = if (isRussian) "ПРОКСИ" else "PROXY"
-    val tunLabel = if (isRussian) "ТУННЕЛЬ" else "TUNNEL"
+    val proxyLabel = org.olcbox.app.remote.AppConfig.tr(isRussian, "ПРОКСИ", "PROXY")
+    val tunLabel = org.olcbox.app.remote.AppConfig.tr(isRussian, "ТУННЕЛЬ", "TUNNEL")
 
     Row(
         modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
@@ -1570,7 +1570,7 @@ private fun DesktopModeSwitch(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = if (isRussian) "Режим" else "Mode",
+            text = org.olcbox.app.remote.AppConfig.tr(isRussian, "Режим", "Mode"),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -1901,9 +1901,9 @@ private fun TrayMenu(
                 Column {
                     Text(
                         text = when {
-                            connected -> if (russian) "Подключено" else "Connected"
-                            loading -> if (russian) "Подключение…" else "Connecting…"
-                            else -> if (russian) "Отключено" else "Disconnected"
+                            connected -> org.olcbox.app.remote.AppConfig.tr(russian, "Подключено", "Connected")
+                            loading -> org.olcbox.app.remote.AppConfig.tr(russian, "Подключение…", "Connecting…")
+                            else -> org.olcbox.app.remote.AppConfig.tr(russian, "Отключено", "Disconnected")
                         },
                         color = scheme.onSurface,
                         fontSize = 13.sp,
@@ -1921,33 +1921,33 @@ private fun TrayMenu(
                 }
             }
             HorizontalDivider(color = scheme.outlineVariant, modifier = Modifier.padding(horizontal = 6.dp))
-            TrayMenuItem(Icons.Outlined.Home, if (russian) "Открыть" else "Open", onClick = onOpen)
+            TrayMenuItem(Icons.Outlined.Home, org.olcbox.app.remote.AppConfig.tr(russian, "Открыть", "Open"), onClick = onOpen)
             TrayMenuItem(
                 Icons.Outlined.PowerSettingsNew,
                 when {
-                    connected || loading -> if (russian) "Отключиться" else "Disconnect"
-                    else -> if (russian) "Подключиться" else "Connect"
+                    connected || loading -> org.olcbox.app.remote.AppConfig.tr(russian, "Отключиться", "Disconnect")
+                    else -> org.olcbox.app.remote.AppConfig.tr(russian, "Подключиться", "Connect")
                 },
                 enabled = canToggle,
                 tint = if (connected || loading) scheme.primary else scheme.onSurface,
                 onClick = onToggle,
             )
-            TrayMenuItem(Icons.Outlined.Public, if (russian) "Мой IP" else "My IP", onClick = onMyIp)
+            TrayMenuItem(Icons.Outlined.Public, org.olcbox.app.remote.AppConfig.tr(russian, "Мой IP", "My IP"), onClick = onMyIp)
             TrayMenuItem(
                 Icons.Outlined.Public,
-                if (russian) "Бесплатные серверы" else "Free servers",
+                org.olcbox.app.remote.AppConfig.tr(russian, "Бесплатные серверы", "Free servers"),
                 onClick = onFreeServers,
             )
             TrayMenuItem(
                 Icons.Outlined.Keyboard,
-                if (russian) "Горячая клавиша" else "Global hotkey",
+                org.olcbox.app.remote.AppConfig.tr(russian, "Горячая клавиша", "Global hotkey"),
                 onClick = onHotkey,
             )
-            TrayMenuItem(Icons.Outlined.Settings, if (russian) "Настройки" else "Settings", onClick = onSettings)
+            TrayMenuItem(Icons.Outlined.Settings, org.olcbox.app.remote.AppConfig.tr(russian, "Настройки", "Settings"), onClick = onSettings)
             HorizontalDivider(color = scheme.outlineVariant, modifier = Modifier.padding(horizontal = 6.dp))
             TrayMenuItem(
                 Icons.Outlined.Close,
-                if (russian) "Выход" else "Quit",
+                org.olcbox.app.remote.AppConfig.tr(russian, "Выход", "Quit"),
                 tint = scheme.error,
                 onClick = onQuit,
             )
@@ -2183,7 +2183,7 @@ private fun HotkeyCaptureDialog(
     androidx.compose.ui.window.DialogWindow(
         onCloseRequest = onDismiss,
         state = androidx.compose.ui.window.rememberDialogState(size = DpSize(400.dp, 230.dp)),
-        title = if (russian) "Горячая клавиша" else "Global hotkey",
+        title = org.olcbox.app.remote.AppConfig.tr(russian, "Горячая клавиша", "Global hotkey"),
     ) {
         AppTheme(useDynamicColor = useDynamicColor) {
             PaintNativeWindowBackground(window, MaterialTheme.colorScheme.surface)
@@ -2217,7 +2217,7 @@ private fun HotkeyCaptureDialog(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(
-                            captured?.label ?: (if (russian) "Не задано" else "Not set"),
+                            captured?.label ?: (org.olcbox.app.remote.AppConfig.tr(russian, "Не задано", "Not set")),
                             modifier = Modifier.fillMaxWidth().padding(14.dp),
                             color = MaterialTheme.colorScheme.onSurface,
                             fontSize = 18.sp,
@@ -2230,14 +2230,14 @@ private fun HotkeyCaptureDialog(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         TextButton(onClick = { captured = null }) {
-                            Text(if (russian) "Очистить" else "Clear")
+                            Text(org.olcbox.app.remote.AppConfig.tr(russian, "Очистить", "Clear"))
                         }
                         Spacer(Modifier.weight(1f))
                         TextButton(onClick = onDismiss) {
-                            Text(if (russian) "Отмена" else "Cancel")
+                            Text(org.olcbox.app.remote.AppConfig.tr(russian, "Отмена", "Cancel"))
                         }
                         Button(onClick = { onSave(captured) }) {
-                            Text(if (russian) "Сохранить" else "Save")
+                            Text(org.olcbox.app.remote.AppConfig.tr(russian, "Сохранить", "Save"))
                         }
                     }
                 }
@@ -2261,7 +2261,7 @@ private fun MyIpDialog(
     androidx.compose.ui.window.DialogWindow(
         onCloseRequest = onDismiss,
         state = androidx.compose.ui.window.rememberDialogState(size = DpSize(420.dp, 290.dp)),
-        title = if (russian) "Мой IP" else "My IP",
+        title = org.olcbox.app.remote.AppConfig.tr(russian, "Мой IP", "My IP"),
     ) {
         AppTheme(useDynamicColor = useDynamicColor) {
             val scheme = MaterialTheme.colorScheme
@@ -2297,9 +2297,9 @@ private fun MyIpDialog(
                         ) {
                             Text(
                                 text = when {
-                                    loading -> if (russian) "Загрузка…" else "Loading…"
+                                    loading -> org.olcbox.app.remote.AppConfig.tr(russian, "Загрузка…", "Loading…")
                                     ip != null -> ip!!
-                                    else -> if (russian) "Не удалось получить" else "Failed"
+                                    else -> org.olcbox.app.remote.AppConfig.tr(russian, "Не удалось получить", "Failed")
                                 },
                                 color = scheme.onSurface,
                                 fontSize = 24.sp,
@@ -2308,9 +2308,9 @@ private fun MyIpDialog(
                             Spacer(Modifier.height(4.dp))
                             Text(
                                 text = if (connected) {
-                                    if (russian) "Через VPN" else "Through VPN"
+                                    org.olcbox.app.remote.AppConfig.tr(russian, "Через VPN", "Through VPN")
                                 } else {
-                                    if (russian) "Без VPN (реальный IP)" else "No VPN (real IP)"
+                                    org.olcbox.app.remote.AppConfig.tr(russian, "Без VPN (реальный IP)", "No VPN (real IP)")
                                 },
                                 color = if (connected) Color(0xFF34C759) else scheme.onSurfaceVariant,
                                 fontSize = 12.sp,
@@ -2324,10 +2324,10 @@ private fun MyIpDialog(
                     ) {
                         Spacer(Modifier.weight(1f))
                         TextButton(onClick = { refresh() }) {
-                            Text(if (russian) "Обновить" else "Refresh")
+                            Text(org.olcbox.app.remote.AppConfig.tr(russian, "Обновить", "Refresh"))
                         }
                         Button(onClick = onDismiss) {
-                            Text(if (russian) "Закрыть" else "Close")
+                            Text(org.olcbox.app.remote.AppConfig.tr(russian, "Закрыть", "Close"))
                         }
                     }
                 }
