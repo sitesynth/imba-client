@@ -100,7 +100,7 @@ fun HomeScreenAppBar(
                     }
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Notifications,
+                        imageVector = org.olcbox.app.ui.sdui.svgIcon("bell")!!,
                         contentDescription = "Сообщения",
                         tint = MaterialTheme.colorScheme.onSurface
                     )
@@ -112,7 +112,7 @@ fun HomeScreenAppBar(
             if (showOverflowMenu || hasViewItems) {
                 IconButton(onClick = { overflowExpanded = true }) {
                     Icon(
-                        imageVector = Icons.Rounded.MoreVert,
+                        imageVector = org.olcbox.app.ui.sdui.svgIcon("more")!!,
                         contentDescription = "More",
                         tint = MaterialTheme.colorScheme.onSurface
                     )

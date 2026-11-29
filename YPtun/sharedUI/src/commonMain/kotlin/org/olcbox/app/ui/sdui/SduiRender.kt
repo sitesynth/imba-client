@@ -384,7 +384,7 @@ private fun SduiMenu(n: SduiNode, host: SduiHost, extra: Modifier) {
     var open by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     Box(n.mod(extra).size(48.dp), contentAlignment = Alignment.Center) {
         androidx.compose.material3.IconButton(onClick = { open = true }) {
-            Icon(sduiIcon(n.icon) ?: androidx.compose.material.icons.Icons.Rounded.MoreVert, contentDescription = "Menu", tint = MaterialTheme.colorScheme.onSurface)
+            Icon(sduiIcon(n.icon) ?: svgIcon("more")!!, contentDescription = "Menu", tint = MaterialTheme.colorScheme.onSurface)
         }
         androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             n.children.filter { it.type in known && it.visible(host) }.forEach { item ->
