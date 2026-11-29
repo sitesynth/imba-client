@@ -7,10 +7,12 @@
 
 Новая версия нужна для нового нативного кода: ядра (xray/sing-box), новые виды элементов, новая логика. Её
 приложение находит само:
-1. Собрать артефакты (GitHub Actions: macOS dmg, Windows, Android apk).
-2. Выложить файлы туда, откуда их можно скачать без авторизации (публичный репозиторий релизов, S3/R2, свой сервер).
-3. `python3 scripts/make-update-manifest.py <версия> <базовый URL файлов> <файлы...> > release.json`
-4. Положить `release.json` в `public/app/update/` сайта imba.run (ветка `fly-migration-test` репо imba-run) и в
+1. Собрать артефакты (GitHub Actions: macOS dmg, Windows, Android apk) и скачать их в одну папку.
+2. `scripts/publish-update.sh <версия> <папка>` — заливает файлы в наше S3 (SeaweedFS на 38.45.81.83, контейнер
+   `imba-dl-s3`, данные `/opt/imba-dl/data`, ключи `/opt/imba-dl/s3.json`) и пишет `release.json`.
+   Файлы отдаются как `https://dl.imba.live/imba-app/<версия>/<файл>` через туннель Cloudflare `imba-dl`
+   (IP сервера не светится, из РФ доступно). Анонимно можно только скачать файл: список и запись закрыты.
+3. Положить `release.json` в `public/app/update/` сайта imba.run (ветка `fly-migration-test` репо imba-run) и в
    `~/IMBA/public/app/update/` (зеркало imba.live), `git push`.
 
 Приложение проверяет `https://imba.run/app/update/release.json`, затем зеркало, затем релизы GitHub; файл выбирается
