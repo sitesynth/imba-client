@@ -162,6 +162,14 @@ class AppUpdateService(
             // Use the releases LIST (newest first), NOT /releases/latest — the latter returns 404 when
             // every published release is flagged "pre-release". Pick the newest non-draft entry.
             ReleaseChannel.Stable -> {
+                // Our own feed first (reachable from Russia, works while the source repo is private):
+                // a release.json in the GitHub release format, asset URLs and sha256 digests inside.
+                for (feed in UPDATE_FEEDS) {
+                    val own = runCatching {
+                        json.decodeFromString(GithubRelease.serializer(), getFeedBody(client, feed))
+                    }.getOrNull()
+                    if (own != null && !own.draft && own.assets.isNotEmpty()) return own
+                }
                 val body = getBody(client, "$base/releases?per_page=20")
                 val releases = json.decodeFromString(ListSerializer(GithubRelease.serializer()), body)
                 releases.firstOrNull { !it.draft }
@@ -170,6 +178,14 @@ class AppUpdateService(
             ReleaseChannel.Nightly ->
                 json.decodeFromString(GithubRelease.serializer(), getBody(client, "$base/releases/tags/nightly"))
         }
+    }
+
+    private suspend fun getFeedBody(client: HttpClient, endpoint: String): String {
+        val response = client.get(endpoint) {
+            headers { append(HttpHeaders.UserAgent, CurrentAppInfo.userAgent) }
+        }
+        if (response.status.value !in 200..299) error("Update feed request failed with HTTP ${response.status.value}")
+        return response.bodyAsText()
     }
 
     private suspend fun getBody(client: HttpClient, endpoint: String): String {
@@ -187,6 +203,12 @@ class AppUpdateService(
     }
 
     companion object {
+        /** Update manifests published with the site (public/app/update/release.json); imba.run first. */
+        val UPDATE_FEEDS = listOf(
+            "https://imba.run/app/update/release.json",
+            "https://imba.live/app/update/release.json",
+        )
+
         fun selectAsset(
             assets: List<GithubReleaseAsset>,
             platform: UpdatePlatform,
