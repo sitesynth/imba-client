@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 10,
+  "rev": 11,
   "screen": "login",
   "top": [
     {
@@ -293,13 +293,54 @@
               "i18n": {
                 "ru": "••••••••",
                 "en": "••••••••"
-              }
+              },
+              "show_if": "{{form.pwshow}}!=1"
+            },
+            {
+              "type": "input",
+              "id": "password",
+              "variant": "text",
+              "i18n": {
+                "ru": "Пароль",
+                "en": "Password"
+              },
+              "show_if": "{{form.pwshow}}==1"
             },
             {
               "type": "row",
               "fill": "width",
               "arrange": "end",
               "children": [
+                {
+                  "type": "button",
+                  "variant": "text",
+                  "bold": false,
+                  "show_if": "{{form.pwshow}}!=1",
+                  "i18n": {
+                    "ru": "Показать пароль",
+                    "en": "Show password"
+                  },
+                  "action": {
+                    "name": "set",
+                    "key": "pwshow",
+                    "value": "1"
+                  }
+                },
+                {
+                  "type": "button",
+                  "variant": "text",
+                  "bold": false,
+                  "show_if": "{{form.pwshow}}==1",
+                  "i18n": {
+                    "ru": "Скрыть пароль",
+                    "en": "Hide password"
+                  },
+                  "action": {
+                    "name": "set",
+                    "key": "pwshow",
+                    "value": "0"
+                  }
+                },
                 {
                   "type": "button",
                   "variant": "text",
@@ -318,7 +359,8 @@
                     "success_text": "Если такой аккаунт есть, письмо со ссылкой для нового пароля уже в почте."
                   }
                 }
-              ]
+              ],
+              "spacing": 16
             },
             {
               "type": "button",
