@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 19,
+  "rev": 20,
   "screen": "home",
   "top": [
     {
@@ -26,7 +26,7 @@
             {
               "type": "icon_button",
               "icon": "vpn_off",
-              "size": 28,
+              "size": 26,
               "color": "#9A9A9A",
               "text": "VPN",
               "action": {
@@ -51,7 +51,7 @@
             {
               "type": "icon_button",
               "icon": "vpn_ready",
-              "size": 28,
+              "size": 26,
               "color": "#111111",
               "text": "VPN",
               "action": {
@@ -75,7 +75,7 @@
             {
               "type": "icon_button",
               "icon": "vpn_on",
-              "size": 28,
+              "size": 26,
               "color": "#111111",
               "text": "VPN",
               "action": {
@@ -95,8 +95,8 @@
           "children": [
             {
               "type": "icon_button",
-              "icon": "sim",
-              "size": 28,
+              "icon": "sim_off",
+              "size": 26,
               "color": "#9A9A9A",
               "text": "eSIM",
               "action": {
@@ -118,7 +118,7 @@
             {
               "type": "icon_button",
               "icon": "sim",
-              "size": 28,
+              "size": 26,
               "color": "#111111",
               "text": "eSIM",
               "action": {
@@ -139,8 +139,8 @@
           "children": [
             {
               "type": "icon_button",
-              "icon": "card",
-              "size": 28,
+              "icon": "card_off",
+              "size": 26,
               "color": "#9A9A9A",
               "text": "Карта",
               "action": {
@@ -162,7 +162,7 @@
             {
               "type": "icon_button",
               "icon": "card",
-              "size": 28,
+              "size": 26,
               "color": "#111111",
               "text": "Карта",
               "action": {
