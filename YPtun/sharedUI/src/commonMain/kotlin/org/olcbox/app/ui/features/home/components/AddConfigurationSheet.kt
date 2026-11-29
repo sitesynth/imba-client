@@ -35,7 +35,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
+import org.olcbox.app.ui.sdui.ImbaOutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -164,7 +164,7 @@ private fun AddMainPage(
     Spacer(Modifier.height(8.dp))
     // The clipboard is read only when the user taps «Вставить»: reading it on open would pop the
     // system's "pasted from clipboard" notice (Android 12+) or the paste permission prompt (iOS).
-    OutlinedTextField(
+    ImbaOutlinedTextField(
         value = text,
         onValueChange = { text = it },
         label = { Text(s.addLinkLabel) },

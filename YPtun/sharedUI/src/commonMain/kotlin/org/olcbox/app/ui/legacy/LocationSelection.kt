@@ -54,7 +54,7 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.OutlinedTextField
+import org.olcbox.app.ui.sdui.ImbaOutlinedTextField
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -1065,7 +1065,7 @@ private fun SubscriptionGroupMenu(
             onDismissRequest = { renaming = false },
             title = { Text(s.renameSubscription) },
             text = {
-                OutlinedTextField(
+                ImbaOutlinedTextField(
                     value = draft,
                     onValueChange = { draft = it },
                     singleLine = true,
@@ -1097,7 +1097,7 @@ private fun SubscriptionGroupMenu(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = draft,
                         onValueChange = { draft = it },
                         readOnly = onChangeUrl == null,
@@ -1106,7 +1106,7 @@ private fun SubscriptionGroupMenu(
                         supportingText = { Text(if (onChangeUrl != null) s.subscriptionLinkHint else s.subscriptionLinkReadOnlyHint) }
                     )
                     if (onSetCascade != null) {
-                        OutlinedTextField(
+                        ImbaOutlinedTextField(
                             value = cascadeDraft,
                             onValueChange = { cascadeDraft = it },
                             label = { Text(s.subscriptionCascadeTitle) },

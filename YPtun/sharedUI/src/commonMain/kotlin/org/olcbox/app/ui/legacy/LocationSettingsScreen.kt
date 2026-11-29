@@ -57,7 +57,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import org.olcbox.app.ui.sdui.ImbaOutlinedTextField
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
@@ -1111,7 +1111,7 @@ private fun ProxyField(
             title = title,
             subtitle = subtitle
         )
-        OutlinedTextField(
+        ImbaOutlinedTextField(
             value = link,
             onValueChange = onChange,
             label = { Text(LocalStrings.current.proxyLinkOrConfig) },
@@ -1152,7 +1152,7 @@ private fun LazyListScope.masterDnsSection(
                 title = "MasterDNS — туннель через DNS",
                 subtitle = "Домен и ключ шифрования от твоего MasterDNS-сервера; резолверы — любые UDP-DNS, которые его дотягивают"
             )
-            OutlinedTextField(
+            ImbaOutlinedTextField(
                 value = config.domains,
                 onValueChange = { v -> onChange { it.copy(domains = v) } },
                 label = { Text("Домен(ы) туннеля") },
@@ -1173,7 +1173,7 @@ private fun LazyListScope.masterDnsSection(
                 enabled = enabled,
                 onSelected = { v -> onChange { it.copy(encryptionMethod = v) } }
             )
-            OutlinedTextField(
+            ImbaOutlinedTextField(
                 value = config.resolvers,
                 onValueChange = { v -> onChange { it.copy(resolvers = v) } },
                 label = { Text("DNS-резолверы (UDP)") },
@@ -1255,7 +1255,7 @@ private fun LazyListScope.proxyOverTunnelSection(
                 }
             )
             if (proxyOn) {
-                OutlinedTextField(
+                ImbaOutlinedTextField(
                     value = proxyLink,
                     onValueChange = onLinkChange,
                     label = { Text(LocalStrings.current.proxyLink) },
@@ -1450,7 +1450,7 @@ private fun LazyListScope.vkTurnSection(
                 )
             }
             if (draft.core == VkTurnConfig.CORE_TURNABLE) {
-                OutlinedTextField(
+                ImbaOutlinedTextField(
                     value = draft.turnableConfig,
                     onValueChange = { value -> onChange { it.copy(turnableConfig = value) } },
                     label = { Text("Turnable client config") },
@@ -1603,7 +1603,7 @@ private fun LazyListScope.vkTurnSection(
                         val extraLines = draft.extraFreeturnUris.split('\n')
                             .map { it.trim() }.filter { it.startsWith("freeturn://", ignoreCase = true) }
                         val overCap = extraLines.size > 5
-                        OutlinedTextField(
+                        ImbaOutlinedTextField(
                             value = draft.extraFreeturnUris,
                             onValueChange = { v -> onChange { it.copy(extraFreeturnUris = v) } },
                             label = { Text("Доп. серверы freeturn (до 5, по одной ссылке в строке)") },
@@ -1761,7 +1761,7 @@ private fun LazyListScope.vkTurnSection(
                 title = LocalStrings.current.proxyOverVkturn,
                 subtitle = LocalStrings.current.proxyOverVkturnSubtitle
             )
-            OutlinedTextField(
+            ImbaOutlinedTextField(
                 value = draft.outboundProxyLink,
                 onValueChange = { v -> onChange { it.copy(outboundProxyLink = v) } },
                 label = { Text(LocalStrings.current.proxyLink) },
@@ -1803,7 +1803,7 @@ private fun LazyListScope.vkTurnSection(
                 }
             )
             if (proxyEnabled) {
-                OutlinedTextField(
+                ImbaOutlinedTextField(
                     value = draft.chainProxyLink,
                     onValueChange = { v -> onChange { it.copy(chainProxyLink = v) } },
                     label = { Text(LocalStrings.current.proxyLink) },
@@ -1945,7 +1945,7 @@ private fun LazyListScope.openFluxSection(
                         keyboardType = KeyboardType.Number
                     )
                 } else {
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = config.docUrl,
                         onValueChange = { v -> onChange { it.copy(docUrl = v.trim()) } },
                         label = {
@@ -2306,7 +2306,7 @@ private fun SnolcInstallDialog(
                         "Если стоит ufw, открою порт. Повторная установка сохраняет ключ — старые ссылки продолжают работать.",
                     style = MaterialTheme.typography.bodySmall
                 )
-                OutlinedTextField(
+                ImbaOutlinedTextField(
                     value = ip,
                     onValueChange = { ip = it.trim() },
                     label = { Text("IP/хост VPS") },
@@ -2315,7 +2315,7 @@ private fun SnolcInstallDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = login,
                         onValueChange = { login = it.trim() },
                         label = { Text("Логин SSH") },
@@ -2323,7 +2323,7 @@ private fun SnolcInstallDialog(
                         enabled = !running,
                         modifier = Modifier.weight(1f)
                     )
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = sshPort,
                         onValueChange = { v -> sshPort = v.filter(Char::isDigit) },
                         label = { Text("Порт SSH") },
@@ -2345,7 +2345,7 @@ private fun SnolcInstallDialog(
                     enabled = !running,
                 )
                 HorizontalDivider()
-                OutlinedTextField(
+                ImbaOutlinedTextField(
                     value = listenPort,
                     onValueChange = { v -> listenPort = v.filter(Char::isDigit) },
                     label = { Text("Порт ноды snolc (TCP)") },
@@ -2470,7 +2470,7 @@ private fun OpenFluxInstallDialog(
                         "другим сервисам на этом VPS это может мешать.",
                     style = MaterialTheme.typography.bodySmall
                 )
-                OutlinedTextField(
+                ImbaOutlinedTextField(
                     value = ip,
                     onValueChange = { ip = it.trim() },
                     label = { Text("IP/хост VPS") },
@@ -2479,7 +2479,7 @@ private fun OpenFluxInstallDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = login,
                         onValueChange = { login = it.trim() },
                         label = { Text("Логин SSH") },
@@ -2487,7 +2487,7 @@ private fun OpenFluxInstallDialog(
                         enabled = !running,
                         modifier = Modifier.weight(1f)
                     )
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = sshPort,
                         onValueChange = { v -> sshPort = v.filter(Char::isDigit) },
                         label = { Text("Порт") },
@@ -2510,7 +2510,7 @@ private fun OpenFluxInstallDialog(
                 )
                 HorizontalDivider()
                 if (usesMax) {
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = exitToken,
                         onValueChange = { exitToken = it.trim() },
                         label = { Text("Токен MAX выходной ноды") },
@@ -2520,7 +2520,7 @@ private fun OpenFluxInstallDialog(
                         modifier = Modifier.fillMaxWidth()
                     )
                 } else {
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = docUrl,
                         onValueChange = { docUrl = it.trim() },
                         label = { Text("Ссылка на Яндекс Документ") },
@@ -2650,7 +2650,7 @@ private fun WdttInstallDialog(
                         "Порт, пароль и DNS можно изменить ниже — они сохранятся в настройки локации.",
                     style = MaterialTheme.typography.bodySmall
                 )
-                OutlinedTextField(
+                ImbaOutlinedTextField(
                     value = ip,
                     onValueChange = { ip = it.trim() },
                     label = { Text("IP/хост VPS") },
@@ -2659,7 +2659,7 @@ private fun WdttInstallDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = login,
                         onValueChange = { login = it.trim() },
                         label = { Text("Логин SSH") },
@@ -2667,7 +2667,7 @@ private fun WdttInstallDialog(
                         enabled = !running,
                         modifier = Modifier.weight(1f)
                     )
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = sshPort,
                         onValueChange = { v -> sshPort = v.filter(Char::isDigit) },
                         label = { Text("Порт") },
@@ -2690,7 +2690,7 @@ private fun WdttInstallDialog(
                 )
                 HorizontalDivider()
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = wdttPass,
                         onValueChange = { wdttPass = it },
                         label = { Text("Пароль WDTT") },
@@ -2698,7 +2698,7 @@ private fun WdttInstallDialog(
                         enabled = !running,
                         modifier = Modifier.weight(2f)
                     )
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = wdttPortText,
                         onValueChange = { v -> wdttPortText = v.filter(Char::isDigit) },
                         label = { Text("Порт WDTT") },
@@ -2708,7 +2708,7 @@ private fun WdttInstallDialog(
                         modifier = Modifier.weight(1f)
                     )
                 }
-                OutlinedTextField(
+                ImbaOutlinedTextField(
                     value = dns,
                     onValueChange = { dns = it.trim() },
                     label = { Text("DNS для клиента") },
@@ -2937,7 +2937,7 @@ private fun CsqttInstallDialog(
                         "веб-панель $webPort/tcp). Занятый порт заменю свободным. Пароль и порт сохранятся в настройки локации.",
                     style = MaterialTheme.typography.bodySmall
                 )
-                OutlinedTextField(
+                ImbaOutlinedTextField(
                     value = ip,
                     onValueChange = { ip = it.trim() },
                     label = { Text("IP/хост VPS") },
@@ -2946,7 +2946,7 @@ private fun CsqttInstallDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = login,
                         onValueChange = { login = it.trim() },
                         label = { Text("Логин SSH") },
@@ -2954,7 +2954,7 @@ private fun CsqttInstallDialog(
                         enabled = !running,
                         modifier = Modifier.weight(1f)
                     )
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = sshPort,
                         onValueChange = { v -> sshPort = v.filter(Char::isDigit) },
                         label = { Text("Порт") },
@@ -2976,7 +2976,7 @@ private fun CsqttInstallDialog(
                     enabled = !running,
                 )
                 HorizontalDivider()
-                OutlinedTextField(
+                ImbaOutlinedTextField(
                     value = csqttPass,
                     onValueChange = { csqttPass = it.filterNot(Char::isWhitespace) },
                     label = { Text("Пароль csqtt") },
@@ -2985,7 +2985,7 @@ private fun CsqttInstallDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = peerPortText,
                         onValueChange = { v -> peerPortText = v.filter(Char::isDigit) },
                         label = { Text("Порт csqtt (udp)") },
@@ -2994,7 +2994,7 @@ private fun CsqttInstallDialog(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f)
                     )
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = webPortText,
                         onValueChange = { v -> webPortText = v.filter(Char::isDigit) },
                         label = { Text("Порт веб-панели") },
@@ -3148,7 +3148,7 @@ private fun FreeturnInstallDialog(
                         "Ключи и obf-key подставятся в локацию.",
                     style = MaterialTheme.typography.bodySmall
                 )
-                OutlinedTextField(
+                ImbaOutlinedTextField(
                     value = ip,
                     onValueChange = { ip = it.trim() },
                     label = { Text("IP/хост VPS") },
@@ -3157,7 +3157,7 @@ private fun FreeturnInstallDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = login,
                         onValueChange = { login = it.trim() },
                         label = { Text("Логин SSH") },
@@ -3165,7 +3165,7 @@ private fun FreeturnInstallDialog(
                         enabled = !running,
                         modifier = Modifier.weight(1f)
                     )
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = sshPort,
                         onValueChange = { v -> sshPort = v.filter(Char::isDigit) },
                         label = { Text("Порт") },
@@ -3188,7 +3188,7 @@ private fun FreeturnInstallDialog(
                 )
                 HorizontalDivider()
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = ftPortText,
                         onValueChange = { v -> ftPortText = v.filter(Char::isDigit) },
                         label = { Text("Порт freeturn") },
@@ -3197,7 +3197,7 @@ private fun FreeturnInstallDialog(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f)
                     )
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = dns,
                         onValueChange = { dns = it.trim() },
                         label = { Text("DNS клиента") },
@@ -3412,7 +3412,7 @@ private fun MasterDnsInstallDialog(
                         "($ip:$udpPort) подставятся в локацию.",
                     style = MaterialTheme.typography.bodySmall
                 )
-                OutlinedTextField(
+                ImbaOutlinedTextField(
                     value = ip,
                     onValueChange = { ip = it.trim() },
                     label = { Text("IP/хост VPS") },
@@ -3421,7 +3421,7 @@ private fun MasterDnsInstallDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = login,
                         onValueChange = { login = it.trim() },
                         label = { Text("Логин SSH") },
@@ -3429,7 +3429,7 @@ private fun MasterDnsInstallDialog(
                         enabled = !running,
                         modifier = Modifier.weight(1f)
                     )
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = sshPort,
                         onValueChange = { v -> sshPort = v.filter(Char::isDigit) },
                         label = { Text("Порт") },
@@ -3452,7 +3452,7 @@ private fun MasterDnsInstallDialog(
                 )
                 HorizontalDivider()
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = domain,
                         onValueChange = { domain = it.trim() },
                         label = { Text("Домен туннеля") },
@@ -3460,7 +3460,7 @@ private fun MasterDnsInstallDialog(
                         enabled = !running,
                         modifier = Modifier.weight(2f)
                     )
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = udpPortText,
                         onValueChange = { v -> udpPortText = v.filter(Char::isDigit) },
                         label = { Text("UDP-порт") },
@@ -3475,7 +3475,7 @@ private fun MasterDnsInstallDialog(
                     enabled = !running,
                     onSelected = { encryptionMethod = it }
                 )
-                OutlinedTextField(
+                ImbaOutlinedTextField(
                     value = dnsUpstream,
                     onValueChange = { dnsUpstream = it },
                     label = { Text("DNS сервера на выходе") },
@@ -3653,7 +3653,7 @@ private fun VkTurnField(
     keyboardType: KeyboardType = KeyboardType.Text,
     modifier: Modifier = Modifier
 ) {
-    OutlinedTextField(
+    ImbaOutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
@@ -4240,7 +4240,7 @@ internal fun SettingsDropdown(
         onExpandedChange = { if (canExpand) expanded = it },
         modifier = Modifier.fillMaxWidth()
     ) {
-        OutlinedTextField(
+        ImbaOutlinedTextField(
             value = valueLabel(selectedValue),
             onValueChange = {},
             label = { Text(label) },
@@ -4333,7 +4333,7 @@ private fun SettingsTextField(
     keyboardActions: KeyboardActions = KeyboardActions(),
     visualTransformation: VisualTransformation = VisualTransformation.None
 ) {
-    OutlinedTextField(
+    ImbaOutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
@@ -4365,7 +4365,7 @@ private fun NumericTextField(
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    OutlinedTextField(
+    ImbaOutlinedTextField(
         value = value.takeIf { it > 0 }?.toString().orEmpty(),
         onValueChange = onValueChange,
         label = { Text(label) },

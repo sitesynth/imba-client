@@ -14,7 +14,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import org.olcbox.app.ui.sdui.ImbaOutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -116,7 +116,7 @@ internal fun OlcRtcInstallDialog(
                         "сгенерируется на сервере и подставится в локацию вместе с комнатами.",
                     style = MaterialTheme.typography.bodySmall
                 )
-                OutlinedTextField(
+                ImbaOutlinedTextField(
                     value = ip,
                     onValueChange = { ip = it.trim() },
                     label = { Text("IP/хост VPS") },
@@ -125,7 +125,7 @@ internal fun OlcRtcInstallDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = login,
                         onValueChange = { login = it.trim() },
                         label = { Text("Логин SSH") },
@@ -133,7 +133,7 @@ internal fun OlcRtcInstallDialog(
                         enabled = !running,
                         modifier = Modifier.weight(1f)
                     )
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = sshPort,
                         onValueChange = { v -> sshPort = v.filter(Char::isDigit) },
                         label = { Text("Порт") },
@@ -179,7 +179,7 @@ internal fun OlcRtcInstallDialog(
                 if (provider == "jitsi") {
                     // У jitsi комната появляется при первом заходе, отдельного API создания нет —
                     // поэтому имена просто генерируются, а инстанс выбирает пользователь.
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = jitsiInstance,
                         onValueChange = { jitsiInstance = it.trim() },
                         label = { Text("Инстанс jitsi") },
@@ -196,7 +196,7 @@ internal fun OlcRtcInstallDialog(
                         }
                     }
                 }
-                OutlinedTextField(
+                ImbaOutlinedTextField(
                     value = roomsText,
                     onValueChange = { roomsText = it },
                     label = { Text("Комнаты (по одной в строке, до $OLCRTC_MAX_ROOMS)") },
@@ -205,7 +205,7 @@ internal fun OlcRtcInstallDialog(
                     maxLines = 6,
                     modifier = Modifier.fillMaxWidth()
                 )
-                OutlinedTextField(
+                ImbaOutlinedTextField(
                     value = dns,
                     onValueChange = { dns = it.trim() },
                     label = { Text("DNS сервера") },

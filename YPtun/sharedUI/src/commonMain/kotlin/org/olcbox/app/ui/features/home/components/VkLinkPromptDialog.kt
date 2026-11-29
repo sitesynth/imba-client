@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
+import org.olcbox.app.ui.sdui.ImbaOutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,7 +29,7 @@ fun VkLinkPromptDialog(onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
             Column {
                 Text(s.vkCallLinksSubtitle)
                 Spacer(Modifier.height(12.dp))
-                OutlinedTextField(
+                ImbaOutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
                     modifier = Modifier.fillMaxWidth(),

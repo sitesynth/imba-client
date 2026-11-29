@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import org.olcbox.app.ui.sdui.ImbaOutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,7 +44,7 @@ fun SshAuthFields(
             Switch(checked = useKey, onCheckedChange = onUseKeyChange, enabled = enabled)
         }
         if (!useKey) {
-            OutlinedTextField(
+            ImbaOutlinedTextField(
                 value = password,
                 onValueChange = onPasswordChange,
                 label = { Text(s.sshPasswordLabel) },
@@ -54,7 +54,7 @@ fun SshAuthFields(
                 modifier = Modifier.fillMaxWidth()
             )
         } else {
-            OutlinedTextField(
+            ImbaOutlinedTextField(
                 value = privateKey,
                 onValueChange = onPrivateKeyChange,
                 label = { Text(s.sshKeyLabel) },
@@ -70,7 +70,7 @@ fun SshAuthFields(
                 modifier = Modifier.fillMaxWidth()
             )
             SshKeyLoadButton(enabled = enabled, onKeyLoaded = onPrivateKeyChange)
-            OutlinedTextField(
+            ImbaOutlinedTextField(
                 value = passphrase,
                 onValueChange = onPassphraseChange,
                 label = { Text(s.sshKeyPassphraseLabel) },

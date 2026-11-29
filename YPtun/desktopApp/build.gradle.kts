@@ -1020,7 +1020,8 @@ compose.desktop {
             macOS {
                 iconFile.set(project.file("appIcons/MacosIcon.icns"))
                 bundleID = "org.olcbox.app.desktopApp"
-                // the name in the menu bar and Dock (the files keep their technical names)
+                // IMBA.app: the name in the menu bar, Dock and Finder (Windows/Linux keep their technical names)
+                packageName = "IMBA"
                 dockName = "IMBA"
                 // yptun://login?code=.. brings the browser sign-in back into the app (and yptun://import/..)
                 infoPlist {

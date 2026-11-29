@@ -53,7 +53,7 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.OutlinedTextField
+import org.olcbox.app.ui.sdui.ImbaOutlinedTextField
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -1081,7 +1081,7 @@ private fun SubscriptionGroupMenu(
             onDismissRequest = { renaming = false },
             title = { Text(s.renameSubscription) },
             text = {
-                OutlinedTextField(
+                ImbaOutlinedTextField(
                     value = draft,
                     onValueChange = { draft = it },
                     singleLine = true,
@@ -1397,7 +1397,7 @@ private fun SubscriptionSheet(
                     val trimmed = urlDraft.trim()
                     val valid = trimmed.startsWith("http://", ignoreCase = true) || trimmed.startsWith("https://", ignoreCase = true)
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(
+                        ImbaOutlinedTextField(
                             value = urlDraft,
                             onValueChange = { urlDraft = it },
                             isError = !valid,
@@ -1452,7 +1452,7 @@ private fun SubscriptionSheet(
                     if (onSetCascade != null) {
                         val cascadeTrimmed = cascadeDraft.trim()
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            OutlinedTextField(
+                            ImbaOutlinedTextField(
                                 value = cascadeDraft,
                                 onValueChange = { cascadeDraft = it },
                                 label = { Text(s.subscriptionCascadeTitle) },

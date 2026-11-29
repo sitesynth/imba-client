@@ -15,7 +15,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import org.olcbox.app.ui.sdui.ImbaOutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -59,7 +59,7 @@ fun LockedLocationNotice(
                 Spacer(Modifier.height(24.dp))
                 Text(s.vkCallLinksSection, style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
+                ImbaOutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
                     modifier = Modifier.fillMaxWidth(),

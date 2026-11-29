@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.OutlinedTextField
+import org.olcbox.app.ui.sdui.ImbaOutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,7 +39,7 @@ internal fun VlessEditor(proxy: ProxyProfile?, enabled: Boolean, onEdit: ((Proxy
     val xhttp = p.network == ProxyProfile.NETWORK_XHTTP
     @Composable
     fun field(label: String, value: String, keyboard: KeyboardType = KeyboardType.Text, placeholder: String = "", set: (ProxyProfile, String) -> ProxyProfile) {
-        OutlinedTextField(
+        ImbaOutlinedTextField(
             value = value,
             onValueChange = { v -> onEdit { set(it, v.trim()) } },
             label = { Text(label) },
@@ -91,7 +91,7 @@ internal fun VlessEditor(proxy: ProxyProfile?, enabled: Boolean, onEdit: ((Proxy
                 if (tls) {
                     // Own text state: re-joining the parsed list on every keystroke would eat the typed comma.
                     var alpn by remember { mutableStateOf(p.alpn.joinToString(",")) }
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = alpn,
                         onValueChange = { v ->
                             alpn = v

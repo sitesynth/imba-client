@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
+import org.olcbox.app.ui.sdui.ImbaOutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -38,7 +38,7 @@ fun VkTurnLinkPromptDialog(
             Column {
                 Text(s.vkCallLinkBody(locationName))
                 Spacer(modifier = Modifier.height(12.dp))
-                OutlinedTextField(
+                ImbaOutlinedTextField(
                     value = link,
                     onValueChange = { link = it },
                     placeholder = { Text("https://vk.com/call/join/…") },

@@ -48,7 +48,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.OutlinedTextField
+import org.olcbox.app.ui.sdui.ImbaOutlinedTextField
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.TextButton
@@ -1299,7 +1299,7 @@ fun HomeScreen(
                 onDismissRequest = { folderDialog = null },
                 title = { Text(if (dialog is FolderDialog.Rename) s.folderRename else s.newFolderTitle) },
                 text = {
-                    OutlinedTextField(
+                    ImbaOutlinedTextField(
                         value = name,
                         onValueChange = { name = it },
                         singleLine = true,
