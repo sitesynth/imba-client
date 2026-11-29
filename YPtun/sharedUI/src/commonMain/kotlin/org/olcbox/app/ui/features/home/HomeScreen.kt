@@ -994,6 +994,20 @@ fun HomeScreen(
             if (g.screen.isNotBlank() && g.cond.matches(sduiEnv)) sduiOverlay = g.screen
         }
     }
+    // Signed out (the button, or the server dropped the session): screens that need an account give way to the sign-in
+    LaunchedEffect(authToken) {
+        if (authToken == null) {
+            val g = sduiScreen?.gate
+            val signInScreens = setOfNotNull(g?.screen, "login", "register") + (g?.authScreens ?: emptyList())
+            val current = sduiOverlay
+            if (current != null && current !in signInScreens) {
+                overlayStack.clear()
+                sduiOverlay = if (g != null && g.screen.isNotBlank() && g.cond.matches(sduiEnv)) g.screen else null
+            } else if (current == null && gateApplied && g != null && g.screen.isNotBlank() && g.cond.matches(sduiEnv)) {
+                sduiOverlay = g.screen          // back on the home screen after signing out: the sign-in comes first again
+            }
+        }
+    }
     LaunchedEffect(authToken) {
         val g = sduiScreen?.gate
         val next = g?.afterLogin
