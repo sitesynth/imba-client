@@ -367,6 +367,7 @@ internal fun SduiNodeView(n0: SduiNode, host: SduiHost, extra0: Modifier) {
                 modifier = n.mod(extra).fillMaxWidth(),
                 password = password,
                 eye = n.options?.get("eye") == "1",
+                plain = n.options?.get("plain") == "1",
                 fontSize = n.options?.get("font")?.toFloatOrNull(),
                 radius = n.options?.get("radius")?.toFloatOrNull(),
                 padV = n.options?.get("pad_v")?.toFloatOrNull(),

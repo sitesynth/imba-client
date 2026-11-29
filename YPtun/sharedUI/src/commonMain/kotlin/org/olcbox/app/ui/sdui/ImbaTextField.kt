@@ -37,6 +37,7 @@ internal fun ImbaTextField(
     modifier: Modifier = Modifier,
     password: Boolean = false,
     eye: Boolean = false,
+    plain: Boolean = false,
     fontSize: Float? = null,
     radius: Float? = null,
     padV: Float? = null,
@@ -53,8 +54,7 @@ internal fun ImbaTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier
-            .background(Color(0xFFF1EFE8), shape)
-            .border(2.dp, Color(0xFF111111), shape)
+            .then(if (plain) Modifier else Modifier.background(Color(0xFFF1EFE8), shape).border(2.dp, Color(0xFF111111), shape))
             .padding(start = (padH ?: 16f).dp, end = if (eye) 8.dp else (padH ?: 16f).dp, top = (padV ?: 10f).dp, bottom = (padV ?: 10f).dp),
         textStyle = textStyle.copy(color = cs.onSurface),
         singleLine = singleLine,
