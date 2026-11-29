@@ -151,6 +151,19 @@ object ImbaAuth {
         }
     }.getOrNull()
 
+    /** The balance in the currency chosen in the account (the API keeps it in USD and sends the rates), like the site shows it. */
+    private fun balanceText(o: JsonObject): String {
+        fun num(e: kotlinx.serialization.json.JsonElement?) = (e as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull()
+        fun money(x: Double): String { val c = kotlin.math.round(x * 100).toLong(); return "${c / 100}.${(c % 100).toString().padStart(2, '0')}" }
+        val usd = num(o["balance"]) ?: 0.0
+        val rates = o["rates"] as? JsonObject
+        return when ((o["currency"] as? JsonPrimitive)?.contentOrNull?.uppercase()) {
+            "RUB" -> "${kotlin.math.round(usd * (num(rates?.get("RUB")) ?: 90.0)).toLong()} ₽"
+            "EUR" -> "€" + money(usd * (num(rates?.get("EUR")) ?: 0.92))
+            else -> "$" + money(usd)
+        }
+    }
+
     /** Profile for the templates plus the subscription links not imported yet. */
     suspend fun refresh() {
         val token = _token.value ?: return
@@ -163,7 +176,7 @@ object ImbaAuth {
                     val o = json.parseToJsonElement(me.bodyAsText()).jsonObject
                     _profile.value = o.entries.mapNotNull { (k, v) ->
                         (v as? JsonPrimitive)?.contentOrNull?.let { "me_$k" to it }
-                    }.toMap()
+                    }.toMap() + ("me_balance_text" to balanceText(o))
                 }
                 // how many eSIMs / cards the account has: the top icons of those sections are grey while it is zero
                 suspend fun count(path: String): String? {

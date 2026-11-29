@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 2,
+  "rev": 62,
   "screen": "inbox",
   "top": [
     {
@@ -13,9 +13,14 @@
       "spacing": 4,
       "children": [
         {
-          "type": "icon_button",
-          "icon": "close",
-          "text": "Back",
+          "type": "button",
+          "variant": "tonal",
+          "height": 40,
+          "radius": 20,
+          "i18n": {
+            "ru": "← Назад",
+            "en": "← Back"
+          },
           "action": {
             "name": "back"
           }

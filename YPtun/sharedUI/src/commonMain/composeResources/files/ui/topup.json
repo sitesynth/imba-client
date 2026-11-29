@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 1,
+  "rev": 61,
   "screen": "topup",
   "on_open": {
     "name": "refresh_account"
@@ -64,7 +64,8 @@
               "bold": true,
               "text": "$ {{me_balance}}"
             }
-          ]
+          ],
+          "bg": "#FFFFFF"
         },
         {
           "type": "input",
@@ -131,7 +132,8 @@
                     "success_text": "Открыли страницу оплаты. После оплаты вернитесь сюда и нажмите «Обновить баланс»."
                   }
                 }
-              ]
+              ],
+              "bg": "#FFFFFF"
             }
           ]
         },
