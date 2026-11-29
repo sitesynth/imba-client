@@ -875,20 +875,6 @@ private fun TrafficProgressBar(location: LocationItem?) {
                 fontWeight = FontWeight.SemiBold
             )
         }
-        // the provider's support link (a globe) is replaced by the in-app support chat
-        if (false && supportUrl != null) {
-            IconButton(
-                onClick = { runCatching { uriHandler.openUri(supportUrl!!) } },
-                modifier = Modifier.size(32.dp)
-            ) {
-                Icon(
-                    imageVector = if (isTelegramLink(supportUrl)) TelegramIcon else Icons.Outlined.Public,
-                    contentDescription = s.subscriptionSupport,
-                    modifier = Modifier.size(20.dp),
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
-        }
     }
 }
 
