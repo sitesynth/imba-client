@@ -1,30 +1,55 @@
 {
   "schema": 1,
-  "rev": 4,
+  "rev": 5,
   "screen": "cabinet",
-  "top": [],
+  "on_open": {
+    "name": "refresh_account"
+  },
+  "top": [
+    {
+      "type": "row",
+      "fill": "width",
+      "padding_h": 8,
+      "padding_v": 8,
+      "align": "center",
+      "spacing": 4,
+      "children": [
+        {
+          "type": "icon_button",
+          "icon": "close",
+          "text": "Back",
+          "action": {
+            "name": "back"
+          }
+        },
+        {
+          "type": "text",
+          "i18n": {
+            "ru": "Аккаунт",
+            "en": "Account"
+          },
+          "style": "title",
+          "bold": true,
+          "size": 20
+        }
+      ]
+    }
+  ],
   "body": [
     {
       "type": "scroll",
       "fill": "both",
-      "padding": 20,
-      "spacing": 12,
+      "padding_h": 16,
+      "padding_v": 8,
+      "spacing": 14,
       "children": [
         {
-          "type": "text",
-          "style": "title",
-          "size": 24,
-          "bold": true,
-          "i18n": {
-            "ru": "Ваш кабинет",
-            "en": "Your account"
-          }
-        },
-        {
           "type": "card",
-          "padding": 16,
-          "spacing": 6,
           "fill": "width",
+          "padding": 18,
+          "radius": 24,
+          "bg": "#FFFFFF",
+          "spacing": 4,
           "children": [
             {
               "type": "text",
@@ -34,62 +59,98 @@
             },
             {
               "type": "text",
-              "style": "title",
-              "bold": true,
               "i18n": {
-                "ru": "Баланс: {{me_balance}}",
-                "en": "Balance: {{me_balance}}"
-              }
+                "ru": "Баланс",
+                "en": "Balance"
+              },
+              "size": 13,
+              "bold": true,
+              "color": "onSurfaceVariant",
+              "padding_top": 10
             },
             {
               "type": "text",
-              "size": 13,
+              "size": 34,
+              "bold": true,
+              "text": "$ {{me_balance}}"
+            },
+            {
+              "type": "row",
+              "spacing": 6,
+              "align": "center",
+              "padding_top": 4,
+              "children": [
+                {
+                  "type": "text",
+                  "i18n": {
+                    "ru": "Тариф:",
+                    "en": "Plan:"
+                  },
+                  "size": 13,
+                  "color": "onSurfaceVariant"
+                },
+                {
+                  "type": "text",
+                  "size": 13,
+                  "bold": true,
+                  "text": "{{me_plan_name}}",
+                  "bg": "#FFD731",
+                  "radius": 10,
+                  "padding_h": 8,
+                  "padding_v": 2
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "size": 12,
               "color": "onSurfaceVariant",
+              "show_if": "{{me_plan_expires_at}}!=",
               "i18n": {
-                "ru": "Тариф: {{me_plan_name}}",
-                "en": "Plan: {{me_plan_name}}"
+                "ru": "до {{me_plan_expires_at}}",
+                "en": "until {{me_plan_expires_at}}"
               }
             }
           ]
         },
         {
-          "type": "button",
-          "icon": "bolt",
+          "type": "row",
           "fill": "width",
-          "i18n": {
-            "ru": "На главную",
-            "en": "Home"
-          },
-          "action": {
-            "name": "back"
-          }
-        },
-        {
-          "type": "button",
-          "icon": "add",
-          "fill": "width",
-          "i18n": {
-            "ru": "Пополнить",
-            "en": "Top up"
-          },
-          "action": {
-            "name": "open_screen",
-            "screen": "topup"
-          }
-        },
-        {
-          "type": "button",
-          "variant": "tonal",
-          "icon": "account",
-          "fill": "width",
-          "i18n": {
-            "ru": "Тарифы и покупка",
-            "en": "Plans & purchase"
-          },
-          "action": {
-            "name": "open_screen",
-            "screen": "tariffs"
-          }
+          "spacing": 10,
+          "children": [
+            {
+              "type": "button",
+              "weight": 1,
+              "bg": "#FFD731",
+              "color": "#111111",
+              "radius": 24,
+              "icon": "add",
+              "i18n": {
+                "ru": "Пополнить",
+                "en": "Top up"
+              },
+              "action": {
+                "name": "open_screen",
+                "screen": "topup"
+              }
+            },
+            {
+              "type": "button",
+              "weight": 1,
+              "bg": "#111111",
+              "color": "#FFFFFF",
+              "radius": 24,
+              "icon": "bolt",
+              "i18n": {
+                "ru": "Тарифы",
+                "en": "Plans"
+              },
+              "action": {
+                "name": "open_screen",
+                "screen": "tariffs"
+              }
+            }
+          ]
         },
         {
           "type": "button",
@@ -100,15 +161,12 @@
             "en": "Sign out"
           },
           "action": {
-            "name": "logout"
+            "name": "logout",
+            "then": null
           }
         }
-      ],
-      "arrange": "center"
+      ]
     }
   ],
-  "bottom": [],
-  "on_open": {
-    "name": "refresh_account"
-  }
+  "bottom": []
 }
