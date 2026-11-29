@@ -25,7 +25,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CreateNewFolder
+import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bolt
@@ -555,14 +557,14 @@ internal fun sduiColor(s: String?): Color? {
 
 private fun sduiIcon(name: String?): ImageVector? = svgIcon(name) ?: when (name) {
     "bolt" -> Icons.Rounded.Bolt
-    "settings" -> Icons.Rounded.Settings
+    "settings" -> Icons.Outlined.Settings
     "public" -> Icons.Rounded.Public
     "refresh" -> Icons.Rounded.Refresh
     "close" -> Icons.Rounded.Close
     "add" -> Icons.Rounded.Add
     "home" -> Icons.Rounded.Home
     "person" -> Icons.Rounded.Person
-    "account" -> Icons.Rounded.AccountCircle
+    "account" -> Icons.Outlined.AccountCircle
     "lock" -> Icons.Rounded.Lock
     "info" -> Icons.Rounded.Info
     "bell" -> Icons.Rounded.Notifications

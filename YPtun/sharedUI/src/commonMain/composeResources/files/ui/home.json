@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 17,
+  "rev": 18,
   "screen": "home",
   "top": [
     {
@@ -206,6 +206,30 @@
           }
         },
         {
+          "type": "icon_button",
+          "icon": "account",
+          "text": "Account",
+          "when": {
+            "logged_in": true
+          },
+          "action": {
+            "name": "open_screen",
+            "screen": "cabinet"
+          }
+        },
+        {
+          "type": "icon_button",
+          "icon": "account",
+          "text": "Sign in",
+          "when": {
+            "logged_in": false
+          },
+          "action": {
+            "name": "open_screen",
+            "screen": "login"
+          }
+        },
+        {
           "type": "menu",
           "children": [
             {
@@ -262,30 +286,6 @@
               }
             }
           ]
-        },
-        {
-          "type": "icon_button",
-          "icon": "account",
-          "text": "Account",
-          "when": {
-            "logged_in": true
-          },
-          "action": {
-            "name": "open_screen",
-            "screen": "cabinet"
-          }
-        },
-        {
-          "type": "icon_button",
-          "icon": "account",
-          "text": "Sign in",
-          "when": {
-            "logged_in": false
-          },
-          "action": {
-            "name": "open_screen",
-            "screen": "login"
-          }
         }
       ]
     }
