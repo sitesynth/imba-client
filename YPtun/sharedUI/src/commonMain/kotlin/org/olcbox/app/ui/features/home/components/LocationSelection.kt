@@ -981,6 +981,9 @@ private val TelegramIcon: androidx.compose.ui.graphics.vector.ImageVector by laz
     ).build()
 }
 
+/** IMBA keeps the ⋮ menu of a subscription short: link, refresh, sort by ping, auto-update. The rest of the upstream menu lives behind this flag. */
+private const val IMBA_SUBSCRIPTION_MENU_FULL = false
+
 /**
  * Parses a human-readable traffic string ("230,4 GB", "1.5 TB", "512 MB") into bytes.
  * Returns null for unlimited/unparseable values (e.g. "∞", "Unlimited", "").
@@ -1159,7 +1162,7 @@ private fun SubscriptionGroupMenu(
                 )
             }
             // Remnawave `profile-web-page-url` — the panel's subscription/management page.
-            if (!subscriptionPageUrl.isNullOrBlank()) {
+            if (IMBA_SUBSCRIPTION_MENU_FULL && !subscriptionPageUrl.isNullOrBlank()) {
                 DropdownMenuItem(
                     text = { Text(s.visitSubscriptionPage) },
                     leadingIcon = { Icon(Icons.Outlined.OpenInNew, contentDescription = null) },
@@ -1169,7 +1172,7 @@ private fun SubscriptionGroupMenu(
                     }
                 )
             }
-            if (onRename != null) {
+            if (IMBA_SUBSCRIPTION_MENU_FULL && onRename != null) {
                 DropdownMenuItem(
                     text = { Text(s.renameSubscription) },
                     leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
@@ -1200,7 +1203,7 @@ private fun SubscriptionGroupMenu(
                     }
                 )
             }
-            DropdownMenuItem(
+            if (IMBA_SUBSCRIPTION_MENU_FULL) DropdownMenuItem(
                 text = { Text(if (isPinned) s.groupUnpinFromTop else s.groupPinToTop) },
                 leadingIcon = {
                     Icon(
@@ -1254,7 +1257,7 @@ private fun SubscriptionGroupMenu(
                     expanded = false
                 }
             )
-            DropdownMenuItem(
+            if (IMBA_SUBSCRIPTION_MENU_FULL) DropdownMenuItem(
                 text = { Text(s.moveToFolder) },
                 leadingIcon = { Icon(Icons.Outlined.CreateNewFolder, contentDescription = null) },
                 onClick = {
@@ -1262,7 +1265,7 @@ private fun SubscriptionGroupMenu(
                     expanded = false
                 }
             )
-            DropdownMenuItem(
+            if (IMBA_SUBSCRIPTION_MENU_FULL) DropdownMenuItem(
                 text = {
                     Text(s.groupDelete, color = MaterialTheme.colorScheme.error)
                 },
