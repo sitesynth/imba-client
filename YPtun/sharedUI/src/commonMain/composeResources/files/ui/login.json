@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 3,
+  "rev": 4,
   "screen": "login",
   "top": [],
   "body": [
@@ -114,7 +114,8 @@
             "en": "Continue with Google"
           },
           "action": {
-            "name": "login"
+            "name": "login",
+            "url": "https://www.imba.run"
           },
           "variant": "tonal",
           "icon": "account"
@@ -127,7 +128,8 @@
             "en": "Continue with VK"
           },
           "action": {
-            "name": "login"
+            "name": "login",
+            "url": "https://www.imba.run"
           },
           "variant": "tonal",
           "icon": "account"
