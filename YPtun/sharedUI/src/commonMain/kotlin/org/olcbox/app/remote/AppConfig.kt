@@ -29,6 +29,8 @@ internal data class AppConfigData(
     val theme: AppTheme = AppTheme(),
     /** Icon path data (Material Symbols 960x960 viewBox, origin (0,-960)) by icon name: replaces or adds icons without a build. */
     val icons: Map<String, String> = emptyMap(),
+    /** Texts of the app by language id and key (see docs/strings-keys.json): {"ru": {"navSettings": "..."}}. */
+    val strings: Map<String, Map<String, String>> = emptyMap(),
 )
 
 @Serializable

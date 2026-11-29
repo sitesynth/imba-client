@@ -53,7 +53,15 @@ object LocalizationState {
 
 val LocalStrings = staticCompositionLocalOf<Strings> { RuStrings }
 
-fun stringsFor(language: AppLanguage): Strings = when (language) {
+private val remoteStrings = HashMap<String, RemoteStrings>()
+
+/** The built-in strings of [language] with the texts overridden in the app config (config.json -> "strings"). */
+fun stringsFor(language: AppLanguage): Strings {
+    val builtIn = builtInStringsFor(language)
+    return remoteStrings.getOrPut(language.id) { RemoteStrings(language.id, builtIn) }
+}
+
+private fun builtInStringsFor(language: AppLanguage): Strings = when (language) {
     AppLanguage.English -> EnStrings
     AppLanguage.Persian -> FaStrings
     AppLanguage.Chinese -> ZhStrings

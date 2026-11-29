@@ -1,0 +1,3058 @@
+{
+ "languageName": {
+  "ru": "Русский",
+  "en": "English"
+ },
+ "navConnection": {
+  "ru": "Подключение",
+  "en": "Connection"
+ },
+ "navSettings": {
+  "ru": "Настройки",
+  "en": "Settings"
+ },
+ "connectionTime": {
+  "ru": "Время подключения",
+  "en": "Connection time"
+ },
+ "refreshSubscriptions": {
+  "ru": "Обновить подписки",
+  "en": "Refresh subscriptions"
+ },
+ "configurations": {
+  "ru": "КОНФИГУРАЦИИ",
+  "en": "CONFIGURATIONS"
+ },
+ "labelSetup": {
+  "ru": "НАСТРОИТЬ",
+  "en": "SETUP"
+ },
+ "labelStop": {
+  "ru": "СТОП",
+  "en": "STOP"
+ },
+ "labelStart": {
+  "ru": "СТАРТ",
+  "en": "START"
+ },
+ "addCustomLocation": {
+  "ru": "Добавить локацию",
+  "en": "Add custom location"
+ },
+ "addSubscription": {
+  "ru": "Добавить подписку",
+  "en": "Add subscription"
+ },
+ "groupPinToTop": {
+  "ru": "Закрепить наверху",
+  "en": "Pin to top"
+ },
+ "groupUnpinFromTop": {
+  "ru": "Открепить",
+  "en": "Unpin"
+ },
+ "groupSortByPing": {
+  "ru": "Сортировать по пингу",
+  "en": "Sort by ping"
+ },
+ "groupAutoUpdate": {
+  "ru": "Автообновление",
+  "en": "Auto-update"
+ },
+ "refreshThisSubscription": {
+  "ru": "Обновить подписку",
+  "en": "Update subscription"
+ },
+ "renameSubscription": {
+  "ru": "Переименовать",
+  "en": "Rename"
+ },
+ "renameSubscriptionHint": {
+  "ru": "Пустое название вернёт исходное",
+  "en": "An empty name restores the original"
+ },
+ "subscriptionLink": {
+  "ru": "Ссылка подписки",
+  "en": "Subscription link"
+ },
+ "subscriptionLinkHint": {
+  "ru": "Новая ссылка (http/https). Серверы, названия и настройки сохранятся, подписка сразу обновится по ней.",
+  "en": "New link (http/https). Servers, names and settings are kept and the subscription refreshes from it right away."
+ },
+ "subscriptionLinkReadOnlyHint": {
+  "ru": "Ссылку этой подписки нельзя изменить",
+  "en": "This subscription's link cannot be changed"
+ },
+ "subscriptionLinkRejected": {
+  "ru": "Ссылка не принята: нужен адрес http/https, не совпадающий с адресом другой подписки",
+  "en": "Link rejected: it must be an http/https address that no other subscription uses"
+ },
+ "subscriptionCascadeTitle": {
+  "ru": "Каскад для всей подписки",
+  "en": "Cascade for the whole subscription"
+ },
+ "subscriptionCascadeHint": {
+  "ru": "Ссылка прокси (vless://, vmess://, trojan://, ss://). Впишется вторым прокси во все серверы подписки и сохранится при обновлении. Пусто — убрать",
+  "en": "Proxy link (vless://, vmess://, trojan://, ss://). It becomes the second proxy of every server in the subscription and survives refreshes. Empty — remove"
+ },
+ "subscriptionCascadeApply": {
+  "ru": "Применить ко всем",
+  "en": "Apply to all"
+ },
+ "subscriptionCascadeRemove": {
+  "ru": "Убрать каскад",
+  "en": "Remove cascade"
+ },
+ "subscriptionCascadeRejected": {
+  "ru": "Каскад не принят: нужна рабочая ссылка прокси (vless://, vmess://, trojan://, ss://)",
+  "en": "Cascade rejected: a working proxy link is needed (vless://, vmess://, trojan://, ss://)"
+ },
+ "subscriptionCopyJson": {
+  "ru": "Скопировать JSON подписки",
+  "en": "Copy subscription JSON"
+ },
+ "subscriptionJsonCopied": {
+  "ru": "JSON скопирован ✓",
+  "en": "JSON copied ✓"
+ },
+ "subscriptionJsonEmpty": {
+  "ru": "Нечего копировать: серверы подписки нельзя выразить в JSON",
+  "en": "Nothing to copy: the subscription servers cannot be expressed as JSON"
+ },
+ "exitApp": {
+  "ru": "Выход",
+  "en": "Quit"
+ },
+ "visitSubscriptionPage": {
+  "ru": "Посетить страницу подписки",
+  "en": "Visit subscription page"
+ },
+ "sshAuthUseKey": {
+  "ru": "Вход по SSH-ключу",
+  "en": "Sign in with SSH key"
+ },
+ "sshPasswordLabel": {
+  "ru": "Пароль SSH",
+  "en": "SSH password"
+ },
+ "sshKeyLabel": {
+  "ru": "Приватный SSH-ключ",
+  "en": "Private SSH key"
+ },
+ "sshKeyPassphraseLabel": {
+  "ru": "Пароль ключа (если есть)",
+  "en": "Key passphrase (if any)"
+ },
+ "sshKeyLoadFromFile": {
+  "ru": "Загрузить из файла",
+  "en": "Load from file"
+ },
+ "telegramProxyTitle": {
+  "ru": "Прокси Telegram",
+  "en": "Telegram proxy"
+ },
+ "telegramProxySubtitle": {
+  "ru": "Фоновый SOCKS5 для Telegram. При первом включении нужен интернет — затем пропишите адрес в настройках прокси Telegram (или нажмите «Открыть Telegram»).",
+  "en": "Background SOCKS5 for Telegram. First enable needs internet — then set the address in Telegram's proxy settings (or tap \\\"Open Telegram\\\")."
+ },
+ "telegramProxyNotifActive": {
+  "ru": "Прокси Telegram активен",
+  "en": "Telegram proxy active"
+ },
+ "telegramProxyRegionNote": {
+  "ru": "⚠️ Работает не во всех регионах (преимущественно в России) и не у всех провайдеров.",
+  "en": "⚠️ Works in some regions only (mainly Russia) and not on every ISP."
+ },
+ "telegramProxyGenerating": {
+  "ru": "Генерация конфигурации… (нужен интернет)",
+  "en": "Generating config… (internet required)"
+ },
+ "telegramProxyRunning": {
+  "ru": "Активен",
+  "en": "Active"
+ },
+ "telegramProxyError": {
+  "ru": "Ошибка",
+  "en": "Error"
+ },
+ "telegramProxyLogin": {
+  "ru": "Логин",
+  "en": "Login"
+ },
+ "telegramProxyPassword": {
+  "ru": "Пароль",
+  "en": "Password"
+ },
+ "telegramProxyCopyLink": {
+  "ru": "Копировать",
+  "en": "Copy"
+ },
+ "telegramProxyLinkCopied": {
+  "ru": "Ссылка скопирована",
+  "en": "Link copied"
+ },
+ "telegramProxyOpen": {
+  "ru": "Открыть",
+  "en": "Open"
+ },
+ "groupDelete": {
+  "ru": "Удалить подписку",
+  "en": "Delete subscription"
+ },
+ "delete": {
+  "ru": "Удалить",
+  "en": "Delete"
+ },
+ "cancel": {
+  "ru": "Отмена",
+  "en": "Cancel"
+ },
+ "deleteSubscriptionTitle": {
+  "ru": "Удалить подписку?",
+  "en": "Delete subscription?"
+ },
+ "deleteAllSubscriptionsTitle": {
+  "ru": "Удалить все подписки?",
+  "en": "Delete all subscriptions?"
+ },
+ "deleteAllSubscriptionsMessage": {
+  "ru": "Будут удалены все конфигурации из подписок. Собственные локации сохранятся.",
+  "en": "All subscription configurations will be removed. Custom locations are kept."
+ },
+ "deleteAllConfigsTitle": {
+  "ru": "Удалить все конфигурации?",
+  "en": "Delete all configs?"
+ },
+ "deleteLocationTitle": {
+  "ru": "Удалить конфигурацию?",
+  "en": "Delete config?"
+ },
+ "deleteLocationMessage": {
+  "ru": "Эта локация будет удалена. Действие необратимо.",
+  "en": "This location will be removed. This cannot be undone."
+ },
+ "deleteAllConfigsMessage": {
+  "ru": "Будут удалены все конфигурации и подписки. Это действие необратимо.",
+  "en": "All configurations and subscriptions will be removed. This cannot be undone."
+ },
+ "menuDeleteAllSubscriptions": {
+  "ru": "Удалить все подписки",
+  "en": "Delete all subscriptions"
+ },
+ "menuDeleteAllConfigs": {
+  "ru": "Удалить все конфигурации",
+  "en": "Delete all configs"
+ },
+ "menuAutoConnect": {
+  "ru": "Авто (быстрейший)",
+  "en": "Auto (fastest)"
+ },
+ "autoButtonLabel": {
+  "ru": "Авто",
+  "en": "Auto"
+ },
+ "autoConnectSearching": {
+  "ru": "Поиск быстрейшего сервера…",
+  "en": "Finding the fastest server…"
+ },
+ "autoConnectNoServers": {
+  "ru": "Нет готовых серверов",
+  "en": "No ready servers"
+ },
+ "autoConnectFailed": {
+  "ru": "Не удалось подключиться ни к одному серверу",
+  "en": "Couldn't connect to any server"
+ },
+ "menuDeleteUnreachable": {
+  "ru": "Удалить недоступные",
+  "en": "Delete unreachable"
+ },
+ "menuDeleteDuplicates": {
+  "ru": "Удалить дубликаты",
+  "en": "Delete duplicates"
+ },
+ "createFolder": {
+  "ru": "Создать группу",
+  "en": "Create group"
+ },
+ "folderEmpty": {
+  "ru": "Группа пуста — добавьте локации через долгое нажатие",
+  "en": "Group is empty — add locations via long-press"
+ },
+ "folderRename": {
+  "ru": "Переименовать",
+  "en": "Rename"
+ },
+ "folderDelete": {
+  "ru": "Удалить группу",
+  "en": "Delete group"
+ },
+ "folderDeleteTitle": {
+  "ru": "Удалить группу?",
+  "en": "Delete group?"
+ },
+ "folderDeleteMessage": {
+  "ru": "Группа будет удалена. Локации и подписки из неё не удаляются — они вернутся в общий список.",
+  "en": "The group will be removed. Its locations and subscriptions are not deleted — they return to the main list."
+ },
+ "newFolderTitle": {
+  "ru": "Новая группа",
+  "en": "New group"
+ },
+ "folderNameHint": {
+  "ru": "Название группы",
+  "en": "Group name"
+ },
+ "moveToFolder": {
+  "ru": "В группу",
+  "en": "To group"
+ },
+ "removeFromFolder": {
+  "ru": "Убрать из групп",
+  "en": "Remove from groups"
+ },
+ "chooseFolderTitle": {
+  "ru": "Выберите группу",
+  "en": "Choose a group"
+ },
+ "newFolderOption": {
+  "ru": "Новая группа…",
+  "en": "New group…"
+ },
+ "folderCreate": {
+  "ru": "Создать",
+  "en": "Create"
+ },
+ "folderSave": {
+  "ru": "Сохранить",
+  "en": "Save"
+ },
+ "deleteUnreachableTitle": {
+  "ru": "Удалить недоступные?",
+  "en": "Delete unreachable?"
+ },
+ "deleteUnreachableMessage": {
+  "ru": "Будут удалены собственные локации, которые при последнем пинге оказались недоступны. Подписки не затрагиваются.",
+  "en": "Custom locations that were unreachable on the last ping will be removed. Subscriptions are not touched."
+ },
+ "deleteDuplicatesTitle": {
+  "ru": "Удалить дубликаты?",
+  "en": "Delete duplicates?"
+ },
+ "deleteDuplicatesMessage": {
+  "ru": "Будут удалены повторяющиеся собственные локации с одинаковой конфигурацией (останется по одной). Подписки не затрагиваются.",
+  "en": "Duplicate custom locations with identical configuration will be removed (one copy kept). Subscriptions are not touched."
+ },
+ "noUnreachableFound": {
+  "ru": "Недоступные локации не найдены",
+  "en": "No unreachable locations found"
+ },
+ "noDuplicatesFound": {
+  "ru": "Дубликаты не найдены",
+  "en": "No duplicates found"
+ },
+ "settings": {
+  "ru": "Настройки",
+  "en": "Settings"
+ },
+ "dynamicTheme": {
+  "ru": "Динамическая тема",
+  "en": "Dynamic theme"
+ },
+ "dynamicThemeOn": {
+  "ru": "Системные цвета Android",
+  "en": "Using Android system colors"
+ },
+ "dynamicThemeOff": {
+  "ru": "Цвета IMBA",
+  "en": "Using IMBA colors"
+ },
+ "lightTheme": {
+  "ru": "Светлая тема",
+  "en": "Light theme"
+ },
+ "lightThemeOn": {
+  "ru": "Белый фон, тёмная тема системы игнорируется",
+  "en": "White canvas, system dark theme ignored"
+ },
+ "lightThemeOff": {
+  "ru": "Тёмный фон",
+  "en": "Dark canvas"
+ },
+ "routing": {
+  "ru": "Маршрутизация",
+  "en": "Routing"
+ },
+ "routingSubtitle": {
+  "ru": "Обход LAN/России, блокировка рекламы, домены",
+  "en": "Bypass LAN/Russia, block ads, custom domains"
+ },
+ "trafficSettings": {
+  "ru": "Настройки трафика",
+  "en": "Traffic settings"
+ },
+ "trafficSettingsSubtitle": {
+  "ru": "DNS, мультиплексирование, стратегия доменов",
+  "en": "DNS, multiplexing, domain strategy"
+ },
+ "connectionSettings": {
+  "ru": "Настройки подключения",
+  "en": "Connection settings"
+ },
+ "connectionSettingsSubtitle": {
+  "ru": "Режим, SOCKS5-прокси, маршрутизация приложений",
+  "en": "Mode, SOCKS5 proxy, per-app routing"
+ },
+ "subscriptionsSharing": {
+  "ru": "Подписки и обмен",
+  "en": "Subscriptions & sharing"
+ },
+ "updates": {
+  "ru": "Обновления",
+  "en": "Updates"
+ },
+ "applicationSettings": {
+  "ru": "Настройки приложения",
+  "en": "Application settings"
+ },
+ "applicationSettingsSubtitle": {
+  "ru": "Автоподключение, подтверждение удаления",
+  "en": "Auto-connect, delete confirmation"
+ },
+ "urlSchemes": {
+  "ru": "Схемы URL",
+  "en": "URL schemes"
+ },
+ "urlSchemesSubtitle": {
+  "ru": "Deep-link импорт и управление",
+  "en": "Deep-link import and control"
+ },
+ "logs": {
+  "ru": "Журнал",
+  "en": "Logs"
+ },
+ "logsSubtitle": {
+  "ru": "Диагностика и экспорт",
+  "en": "Diagnostics and export"
+ },
+ "info": {
+  "ru": "ИНФОРМАЦИЯ",
+  "en": "INFORMATION"
+ },
+ "community": {
+  "ru": "Сообщество",
+  "en": "Community"
+ },
+ "termsOfUse": {
+  "ru": "Условия использования",
+  "en": "Terms of Use"
+ },
+ "howToConnect": {
+  "ru": "Как подключиться?",
+  "en": "How to connect?"
+ },
+ "donate": {
+  "ru": "Поддержать проект",
+  "en": "Support the project"
+ },
+ "donateSubtitle": {
+  "ru": "USDT · TON · GRAM — нажмите, чтобы скопировать адрес",
+  "en": "USDT · TON · GRAM — tap to copy the address"
+ },
+ "donateAddressCopied": {
+  "ru": "Адрес кошелька скопирован",
+  "en": "Wallet address copied"
+ },
+ "supportProjectThanks": {
+  "ru": "Проект живёт на вашей поддержке — спасибо!",
+  "en": "The project lives on your support — thank you!"
+ },
+ "supportCrypto": {
+  "ru": "Криптовалюта",
+  "en": "Crypto"
+ },
+ "supportDonationAlertsHint": {
+  "ru": "Карты РФ, СБП · для России",
+  "en": "Cards, SBP · for Russia"
+ },
+ "supportVpnSub": {
+  "ru": "VPN-подписка от разработчика",
+  "en": "VPN subscription from the developer"
+ },
+ "supportVpnSubHint": {
+  "ru": "Купите VPN у автора и поддержите проект · Telegram @quofortpostbot",
+  "en": "Buy VPN from the author and support the project · Telegram @quofortpostbot"
+ },
+ "supportGithubStar": {
+  "ru": "Поставить звезду на GitHub",
+  "en": "Star the project on GitHub"
+ },
+ "supportGithubStarHint": {
+  "ru": "Бесплатный способ помочь проекту",
+  "en": "A free way to help the project"
+ },
+ "autoConnectTitle": {
+  "ru": "Автоподключение при запуске",
+  "en": "Auto-connect on launch"
+ },
+ "autoConnectSubtitle": {
+  "ru": "Подключаться к выбранному конфигу при открытии приложения",
+  "en": "Connect to the selected config when the app opens"
+ },
+ "showAutoButtonTitle": {
+  "ru": "Кнопка «Авто» на главном",
+  "en": "\\\"Auto\\\" button on Home"
+ },
+ "showAutoButtonSubtitle": {
+  "ru": "Круглая кнопка рядом с кнопкой подключения — пингует все серверы и подключает к самому быстрому",
+  "en": "Round button next to Connect — pings all servers and connects to the fastest"
+ },
+ "showGroupAutoPickTitle": {
+  "ru": "Кнопка быстрого сервера у подписок и групп",
+  "en": "Fastest-server button on subscriptions and groups"
+ },
+ "showGroupAutoPickSubtitle": {
+  "ru": "Значок у подписки, папки и «Своих серверов» — пингует их серверы и подключает к самому быстрому",
+  "en": "Button on a subscription, folder or custom list — pings its servers and connects to the fastest"
+ },
+ "energySaverTitle": {
+  "ru": "Режим энергоэффективности",
+  "en": "Energy-saver mode"
+ },
+ "energySaverSubtitle": {
+  "ru": "Меньше расход батареи: реже проверки соединения, без журнала. Может замедлить авто-восстановление; применяется при следующем подключении",
+  "en": "Lower battery use: less frequent health checks, no journal. May slow auto-recovery; applied on next connect"
+ },
+ "batteryOptTitle": {
+  "ru": "Отключить оптимизацию батареи",
+  "en": "Disable battery optimization"
+ },
+ "batteryOptSubtitle": {
+  "ru": "Чтобы VPN не отваливался в фоне за часы простоя. Открывает системные настройки",
+  "en": "Keeps the VPN alive in the background over long idle hours. Opens system settings"
+ },
+ "batteryOptDone": {
+  "ru": "Оптимизация батареи уже отключена ✓",
+  "en": "Battery optimization already disabled ✓"
+ },
+ "confirmDeleteTitle": {
+  "ru": "Подтверждение удаления",
+  "en": "Delete confirmation"
+ },
+ "confirmDeleteSubtitle": {
+  "ru": "Запрашивать подтверждение перед удалением подписок и конфигураций",
+  "en": "Ask before deleting subscriptions and configs"
+ },
+ "allowConfigEditingTitle": {
+  "ru": "Разрешить редактирование конфигураций",
+  "en": "Allow editing configurations"
+ },
+ "allowConfigEditingSubtitle": {
+  "ru": "В редакторе локации появятся все параметры конфигурации для тонкой настройки (AmneziaWG: Jc, Jmin, Jmax, S1–S4, H1–H4, I1–I5 и другие). Неверное значение ломает туннель",
+  "en": "The location editor shows every configuration parameter for fine-tuning (AmneziaWG: Jc, Jmin, Jmax, S1–S4, H1–H4, I1–I5 and more). A wrong value breaks the tunnel"
+ },
+ "shareUniversalLinkTitle": {
+  "ru": "Универсальная ссылка при «Поделиться»",
+  "en": "Universal link when sharing"
+ },
+ "shareUniversalLinkSubtitle": {
+  "ru": "Включено: ссылка yptun:// со всей локацией (движок, прокси, настройки). Выключено: ссылка конкретного протокола (vless://, freeturn:// и т. п.); у OpenFlux, Snolc и MasterDNS своей ссылки нет — отдаётся yptun://",
+  "en": "On: a yptun:// link carrying the whole location (engine, proxy, settings). Off: the link of the specific protocol (vless://, freeturn://, …); OpenFlux, Snolc and MasterDNS have no link of their own, so they still share yptun://"
+ },
+ "awgTuningTitle": {
+  "ru": "AmneziaWG: тонкая настройка",
+  "en": "AmneziaWG: fine-tuning"
+ },
+ "awgTuningHint": {
+  "ru": "Значения должны совпадать с сервером. Пустое поле — параметр не задан. Каждое изменение применяется при сохранении локации",
+  "en": "Values must match the server. An empty field means the parameter is not set. Changes apply when the location is saved"
+ },
+ "wgProtocolTitle": {
+  "ru": "Протокол",
+  "en": "Protocol"
+ },
+ "wgLoadFile": {
+  "ru": "Загрузить файл конфигурации AWG/WG",
+  "en": "Load AWG/WG configuration file"
+ },
+ "wgLoaded": {
+  "ru": "Конфигурация загружена",
+  "en": "Configuration loaded"
+ },
+ "wgReplaceFile": {
+  "ru": "Заменить файл конфигурации",
+  "en": "Replace configuration file"
+ },
+ "wgMissingPrefix": {
+  "ru": "Не хватает: ",
+  "en": "Missing: "
+ },
+ "wgConnectionTitle": {
+  "ru": "Параметры подключения (ключи, адреса, пир)",
+  "en": "Connection (keys, addresses, peer)"
+ },
+ "language": {
+  "ru": "Язык",
+  "en": "Language"
+ },
+ "dns": {
+  "ru": "DNS",
+  "en": "DNS"
+ },
+ "remoteDnsLabel": {
+  "ru": "Удалённый DNS (через прокси)",
+  "en": "Remote DNS (via proxy)"
+ },
+ "remoteDns2Label": {
+  "ru": "Второй удалённый DNS (необязательно)",
+  "en": "Second remote DNS (optional)"
+ },
+ "directDnsLabel": {
+  "ru": "Прямой DNS (bootstrap)",
+  "en": "Direct DNS (bootstrap)"
+ },
+ "dnsFormatsHint": {
+  "ru": "Можно обычный IP или DoH/DoT/DoQ: https://dns.google/dns-query, tls://1.1.1.1, quic://dns.adguard-dns.com",
+  "en": "Plain IP, or DoH/DoT/DoQ: https://dns.google/dns-query, tls://1.1.1.1, quic://dns.adguard-dns.com"
+ },
+ "domainStrategy": {
+  "ru": "Доменная стратегия",
+  "en": "Domain strategy"
+ },
+ "multiplexing": {
+  "ru": "Мультиплексирование",
+  "en": "Multiplexing"
+ },
+ "useMux": {
+  "ru": "Использовать Mux",
+  "en": "Use Mux"
+ },
+ "useMuxSubtitle": {
+  "ru": "Быстрее, но может снизить стабильность соединения",
+  "en": "Faster, but may reduce connection stability"
+ },
+ "muxMaxConnections": {
+  "ru": "Макс. соединений (1–64)",
+  "en": "Max connections (1–64)"
+ },
+ "fragmentation": {
+  "ru": "Фрагментирование (Xray)",
+  "en": "Fragmentation (Xray)"
+ },
+ "useFragment": {
+  "ru": "Включить фрагментирование",
+  "en": "Enable fragmentation"
+ },
+ "useFragmentSubtitle": {
+  "ru": "Дробит TLS-пакеты для обхода DPI. Работает на ядре Xray.",
+  "en": "Splits TLS packets to evade DPI. Requires the Xray core."
+ },
+ "fragmentPackets": {
+  "ru": "Пакеты (tlshello или 1-3)",
+  "en": "Packets (tlshello or 1-3)"
+ },
+ "fragmentLength": {
+  "ru": "Длина (напр. 50-100)",
+  "en": "Length (e.g. 50-100)"
+ },
+ "fragmentInterval": {
+  "ru": "Интервал, мс (напр. 10-20)",
+  "en": "Interval, ms (e.g. 10-20)"
+ },
+ "mtuLabel": {
+  "ru": "MTU (1280–9000)",
+  "en": "MTU (1280–9000)"
+ },
+ "blockRuDomains": {
+  "ru": "Блокировать РФ-домены",
+  "en": "Block RU domains"
+ },
+ "blockRuDomainsSubtitle": {
+  "ru": "Встроенный список доменов РФ → 0.0.0.0. Работает на ядре Xray.",
+  "en": "Bundled list of Russian domains → 0.0.0.0. Requires the Xray core."
+ },
+ "fakeDnsTitle": {
+  "ru": "FakeDNS",
+  "en": "FakeDNS"
+ },
+ "fakeDnsSubtitle": {
+  "ru": "Подменяет ответы DNS фейковыми IP — приложения не видят реальные адреса, домен резолвится за прокси. Конфиг подписки со своим fakedns используется как есть.",
+  "en": "Answers DNS with synthetic IPs — apps never see the real address; the domain is resolved behind the proxy. A subscription config with its own fakedns is used as-is."
+ },
+ "saveAndApply": {
+  "ru": "Сохранить и применить",
+  "en": "Save & apply"
+ },
+ "routingTitle": {
+  "ru": "Маршрутизация и правила",
+  "en": "Routing & rules"
+ },
+ "bypassLan": {
+  "ru": "Обход LAN",
+  "en": "Bypass LAN"
+ },
+ "bypassLanSubtitle": {
+  "ru": "Локальные/приватные адреса идут напрямую",
+  "en": "Local/private addresses go direct"
+ },
+ "showSystemApps": {
+  "ru": "Системные приложения",
+  "en": "System apps"
+ },
+ "bypassRussia": {
+  "ru": "Обход России",
+  "en": "Bypass Russia"
+ },
+ "bypassRussiaSubtitle": {
+  "ru": "RU-сайты и IP идут напрямую (geoip + geosite)",
+  "en": "RU sites & IPs go direct (geoip + geosite)"
+ },
+ "bypassChina": {
+  "ru": "Обход Китая",
+  "en": "Bypass China"
+ },
+ "bypassChinaSubtitle": {
+  "ru": "CN-сайты и IP идут напрямую (AliDNS + geoip + geosite)",
+  "en": "CN sites & IPs go direct (AliDNS + geoip + geosite)"
+ },
+ "blockAds": {
+  "ru": "Блокировка рекламы",
+  "en": "Block ads"
+ },
+ "blockAdsSubtitle": {
+  "ru": "Блокировать рекламные и трекинговые домены",
+  "en": "Reject ad / tracker domains"
+ },
+ "directDomains": {
+  "ru": "Прямые домены",
+  "en": "Direct domains"
+ },
+ "blockedDomains": {
+  "ru": "Заблокированные домены",
+  "en": "Blocked domains"
+ },
+ "domainsPlaceholder": {
+  "ru": "example.com, по одному на строку",
+  "en": "example.com, one per line"
+ },
+ "presets": {
+  "ru": "Пресеты",
+  "en": "Presets"
+ },
+ "presetRuDirect": {
+  "ru": "Россия напрямую",
+  "en": "Russia direct"
+ },
+ "presetCnDirect": {
+  "ru": "Китай напрямую",
+  "en": "China direct"
+ },
+ "presetAdsBlock": {
+  "ru": "Блок рекламы",
+  "en": "Block ads"
+ },
+ "presetRuAds": {
+  "ru": "Россия + без рекламы",
+  "en": "Russia + no ads"
+ },
+ "presetAllVpn": {
+  "ru": "Всё через VPN",
+  "en": "All via VPN"
+ },
+ "presetReset": {
+  "ru": "Сбросить",
+  "en": "Reset"
+ },
+ "sbRoutingAdvanced": {
+  "ru": "Маршрутизация sing-box (продвинутое)",
+  "en": "Sing-box routing (advanced)"
+ },
+ "sbRoutingAdvancedDesc": {
+  "ru": "Дословный JSON sing-box. Выполняется до переключателей выше. ",
+  "en": "Verbatim sing-box JSON. These run before the toggles above. "
+ },
+ "sbRouteRulesLabel": {
+  "ru": "route.rules (JSON-массив)",
+  "en": "route.rules (JSON array)"
+ },
+ "sbRuleSetLabel": {
+  "ru": "rule_set (JSON-массив)",
+  "en": "rule_set (JSON array)"
+ },
+ "sbInvalidJsonArray": {
+  "ru": "Некорректный JSON-массив",
+  "en": "Invalid JSON array"
+ },
+ "routingTabSimple": {
+  "ru": "Простой",
+  "en": "Simple"
+ },
+ "routingTabRules": {
+  "ru": "Правила",
+  "en": "Rules"
+ },
+ "routingTabHapp": {
+  "ru": "Профили",
+  "en": "Profiles"
+ },
+ "routingShareAllButton": {
+  "ru": "Импорт / экспорт всех настроек",
+  "en": "Import / export all settings"
+ },
+ "routingShareAllTitle": {
+  "ru": "Настройки маршрутизации",
+  "en": "Routing settings"
+ },
+ "routingShareAllDesc": {
+  "ru": "Скопируйте все профили одной ссылкой yptun://routing или вставьте её, чтобы импортировать.",
+  "en": "Copy every profile as one yptun://routing link, or paste one to import."
+ },
+ "routingExportCopy": {
+  "ru": "Скопировать ссылку",
+  "en": "Copy link"
+ },
+ "routingImportPaste": {
+  "ru": "Вставьте yptun://routing",
+  "en": "Paste yptun://routing"
+ },
+ "routingImportApply": {
+  "ru": "Импортировать",
+  "en": "Import"
+ },
+ "routingImportInvalid": {
+  "ru": "Неверная ссылка",
+  "en": "Invalid link"
+ },
+ "routingRulesTitle": {
+  "ru": "Правила маршрутизации",
+  "en": "Routing rules"
+ },
+ "routingRulesDesc": {
+  "ru": "Свой список правил в стиле v2rayNG. Работает на движке sing-box; правила применяются по порядку сверху вниз.",
+  "en": "A custom v2rayNG-style rule list. Runs on the sing-box core; rules apply top to bottom."
+ },
+ "routingRulesEmpty": {
+  "ru": "Правил пока нет. Добавьте первое.",
+  "en": "No rules yet. Add the first one."
+ },
+ "routingRuleAdd": {
+  "ru": "Добавить правило",
+  "en": "Add rule"
+ },
+ "routingRuleEdit": {
+  "ru": "Правило",
+  "en": "Rule"
+ },
+ "routingRuleDelete": {
+  "ru": "Удалить правило",
+  "en": "Delete rule"
+ },
+ "routingRuleName": {
+  "ru": "Название маршрута",
+  "en": "Route name"
+ },
+ "routingRuleOutbound": {
+  "ru": "Исходящий",
+  "en": "Outbound"
+ },
+ "routingRuleDomains": {
+  "ru": "Домены",
+  "en": "Domains"
+ },
+ "routingRuleIps": {
+  "ru": "IP / geoip",
+  "en": "IP / geoip"
+ },
+ "routingRuleSource": {
+  "ru": "Источник (IP)",
+  "en": "Source (IP)"
+ },
+ "routingRulePort": {
+  "ru": "Порт",
+  "en": "Port"
+ },
+ "routingRuleSourcePort": {
+  "ru": "Порт источника",
+  "en": "Source port"
+ },
+ "routingRuleNetwork": {
+  "ru": "Сеть",
+  "en": "Network"
+ },
+ "routingRuleNetworkType": {
+  "ru": "Тип сети",
+  "en": "Network type"
+ },
+ "netTypeWifi": {
+  "ru": "Wi-Fi",
+  "en": "Wi-Fi"
+ },
+ "netTypeCellular": {
+  "ru": "Сотовая",
+  "en": "Cellular"
+ },
+ "netTypeEthernet": {
+  "ru": "Ethernet",
+  "en": "Ethernet"
+ },
+ "netTypeOther": {
+  "ru": "Другое",
+  "en": "Other"
+ },
+ "routingRuleProtocol": {
+  "ru": "Протокол",
+  "en": "Protocol"
+ },
+ "routingRuleClient": {
+  "ru": "Клиент (TLS)",
+  "en": "Client (TLS)"
+ },
+ "routingRuleMetered": {
+  "ru": "Платная сеть",
+  "en": "Metered network"
+ },
+ "routingRuleClashMode": {
+  "ru": "Режим Clash",
+  "en": "Clash mode"
+ },
+ "routingRuleApps": {
+  "ru": "Приложения (пакеты)",
+  "en": "Apps (packages)"
+ },
+ "routingRulePackageRegex": {
+  "ru": "Регулярное выражение пакетов",
+  "en": "Package name regex"
+ },
+ "routingRuleEnabled": {
+  "ru": "Включено",
+  "en": "Enabled"
+ },
+ "routingRuleNetworkAny": {
+  "ru": "Любая",
+  "en": "Any"
+ },
+ "routingOutProxy": {
+  "ru": "Через прокси",
+  "en": "Via proxy"
+ },
+ "routingOutDirect": {
+  "ru": "Напрямую",
+  "en": "Direct"
+ },
+ "routingOutBlock": {
+  "ru": "Блокировать",
+  "en": "Block"
+ },
+ "routingRuleAction": {
+  "ru": "Действие маршрутизации",
+  "en": "Routing action"
+ },
+ "routingActionRoute": {
+  "ru": "Маршрут",
+  "en": "Route"
+ },
+ "routingActionRouteOptions": {
+  "ru": "Опции маршрута",
+  "en": "Route options"
+ },
+ "routingActionSniff": {
+  "ru": "Сниффинг",
+  "en": "Sniff"
+ },
+ "routingActionResolve": {
+  "ru": "Резолвинг",
+  "en": "Resolve"
+ },
+ "routingActionHijackDns": {
+  "ru": "Перехват DNS",
+  "en": "Hijack DNS"
+ },
+ "routingActionReject": {
+  "ru": "Отклонить",
+  "en": "Reject"
+ },
+ "routingProfiles": {
+  "ru": "Профили маршрутизации",
+  "en": "Routing profiles"
+ },
+ "routingProfilesSubtitle": {
+  "ru": "Happ-совместимые правила — глобально или для отдельной локации",
+  "en": "Happ-compatible rules — globally or per location"
+ },
+ "routingProfileGlobal": {
+  "ru": "Глобальный профиль",
+  "en": "Global profile"
+ },
+ "routingProfileNone": {
+  "ru": "Без профиля",
+  "en": "No profile"
+ },
+ "routingProfileGlobalHint": {
+  "ru": "Применяется ко всем подключениям, если у локации не задан свой профиль",
+  "en": "Applied to every connection unless a location sets its own profile"
+ },
+ "routingProfileAdd": {
+  "ru": "Создать профиль",
+  "en": "Create profile"
+ },
+ "routingPresets": {
+  "ru": "Готовые пресеты",
+  "en": null
+ },
+ "routingPresetChina": {
+  "ru": "Китай напрямую",
+  "en": null
+ },
+ "routingPresetChinaDesc": {
+  "ru": "Сайты и IP Китая — напрямую, всё остальное через прокси",
+  "en": null
+ },
+ "routingProfileDnsHint": {
+  "ru": "DNS профиля (пусто — как в настройках трафика)",
+  "en": null
+ },
+ "routingProfileImportLink": {
+  "ru": "Импорт по ссылке happ://",
+  "en": "Import happ:// link"
+ },
+ "routingProfilePasteHint": {
+  "ru": "happ://routing/add/…",
+  "en": "happ://routing/add/…"
+ },
+ "routingProfileNewName": {
+  "ru": "Новый профиль",
+  "en": "New profile"
+ },
+ "routingProfileName": {
+  "ru": "Название",
+  "en": "Name"
+ },
+ "routingProfileDelete": {
+  "ru": "Удалить профиль",
+  "en": "Delete profile"
+ },
+ "routingProfileShare": {
+  "ru": "Поделиться ссылкой happ://",
+  "en": "Share happ:// link"
+ },
+ "routingProfileGlobalProxy": {
+  "ru": "Весь трафик через прокси",
+  "en": "All traffic via proxy"
+ },
+ "routingProfileGlobalProxyDesc": {
+  "ru": "Иначе — напрямую, кроме списков «через прокси»",
+  "en": "Otherwise direct, except the “via proxy” lists"
+ },
+ "routingProfileRouteOrder": {
+  "ru": "Порядок правил",
+  "en": "Rule order"
+ },
+ "routingProfileDomainStrategy": {
+  "ru": "Стратегия доменов",
+  "en": "Domain strategy"
+ },
+ "routingExpert": {
+  "ru": "Экспертные настройки",
+  "en": "Expert settings"
+ },
+ "routingExpertDesc": {
+  "ru": "Тонкая настройка маршрутизации отдельно для Xray и sing-box",
+  "en": "Fine-tune routing separately for Xray and sing-box"
+ },
+ "routingExpertInherit": {
+  "ru": "По умолчанию",
+  "en": "Default"
+ },
+ "routingExpertSniffing": {
+  "ru": "Анализ домена (sniffing)",
+  "en": "Domain sniffing"
+ },
+ "routingExpertSniffingDesc": {
+  "ru": "Нужен, чтобы правила domain:/geosite: срабатывали по SNI/Host. Без него .ru-правила не действуют.",
+  "en": "Required for domain:/geosite: rules to match by SNI/Host. Without it .ru rules do nothing."
+ },
+ "routingExpertRouteOnly": {
+  "ru": "Только для маршрутизации (routeOnly)",
+  "en": "Route only (routeOnly)"
+ },
+ "routingExpertRouteOnlyDesc": {
+  "ru": "Определять домен только для правил, но соединяться по исходному адресу.",
+  "en": "Detect the domain for routing only, but still dial the original address."
+ },
+ "routingExpertResolve": {
+  "ru": "Резолвить домен (resolve)",
+  "en": "Resolve domain (resolve)"
+ },
+ "routingExpertResolveDesc": {
+  "ru": "Преобразовывать домен в IP, чтобы срабатывали geoip:/ip-правила.",
+  "en": "Resolve the domain to an IP so geoip:/ip rules can match."
+ },
+ "routingProxySites": {
+  "ru": "Через прокси: сайты",
+  "en": "Via proxy: sites"
+ },
+ "routingProxyIp": {
+  "ru": "Через прокси: IP",
+  "en": "Via proxy: IPs"
+ },
+ "routingDirectSites": {
+  "ru": "Напрямую: сайты",
+  "en": "Direct: sites"
+ },
+ "routingDirectIp": {
+  "ru": "Напрямую: IP",
+  "en": "Direct: IPs"
+ },
+ "routingBlockSites": {
+  "ru": "Блокировать: сайты",
+  "en": "Block: sites"
+ },
+ "routingBlockIp": {
+  "ru": "Блокировать: IP",
+  "en": "Block: IPs"
+ },
+ "routingSelectorsHint": {
+  "ru": "geosite:ru, domain:vk.com — по одному на строку",
+  "en": "geosite:ru, domain:vk.com — one per line"
+ },
+ "routingIpSelectorsHint": {
+  "ru": "geoip:ru, asn:62041, 10.0.0.0/8 — по одному на строку",
+  "en": "geoip:ru, asn:62041, 10.0.0.0/8 — one per line"
+ },
+ "routingGeoDatabases": {
+  "ru": "Геобазы (geoip.dat / geosite.dat)",
+  "en": "Geo databases (geoip.dat / geosite.dat)"
+ },
+ "routingGeoDatabasesDesc": {
+  "ru": "Нужны для селекторов geoip:/geosite: на ядре Xray. Загружаются из указанных ниже источников.",
+  "en": "Needed for geoip:/geosite: selectors on the Xray core. Downloaded from the sources below."
+ },
+ "routingGeoUpdate": {
+  "ru": "Обновить геобазы",
+  "en": "Update geo databases"
+ },
+ "routingGeoUpdating": {
+  "ru": "Загрузка…",
+  "en": "Downloading…"
+ },
+ "routingGeoNever": {
+  "ru": "Не загружены",
+  "en": "Not downloaded"
+ },
+ "routingGeoipUrl": {
+  "ru": "URL geoip.dat",
+  "en": "geoip.dat URL"
+ },
+ "routingGeositeUrl": {
+  "ru": "URL geosite.dat",
+  "en": "geosite.dat URL"
+ },
+ "routingProfileSaved": {
+  "ru": "Профиль сохранён",
+  "en": "Profile saved"
+ },
+ "routingProfileImported": {
+  "ru": "Профиль маршрутизации импортирован",
+  "en": "Routing profile imported"
+ },
+ "routingProfileInvalidLink": {
+  "ru": "Неверная ссылка маршрутизации",
+  "en": "Invalid routing link"
+ },
+ "routingProfileEmpty": {
+  "ru": "Профилей пока нет",
+  "en": "No profiles yet"
+ },
+ "locationRoutingProfile": {
+  "ru": "Маршрутизация",
+  "en": "Routing"
+ },
+ "locationRoutingGlobalDefault": {
+  "ru": "Глобальный",
+  "en": "Global"
+ },
+ "urlSchemeAddConfig": {
+  "ru": "ДОБАВИТЬ КОНФИГ",
+  "en": "ADD CONFIG"
+ },
+ "urlSchemeAddSubscription": {
+  "ru": "ДОБАВИТЬ ПОДПИСКУ",
+  "en": "ADD SUBSCRIPTION"
+ },
+ "urlSchemeControl": {
+  "ru": "УПРАВЛЕНИЕ",
+  "en": "CONTROL"
+ },
+ "copy": {
+  "ru": "Копировать",
+  "en": "Copy"
+ },
+ "addConnection": {
+  "ru": "Добавить подключение",
+  "en": "Add connection"
+ },
+ "addConnectionSubtitle": {
+  "ru": "Подписка или своя локация",
+  "en": "Subscription or custom location"
+ },
+ "scanQr": {
+  "ru": "Сканировать QR-код",
+  "en": "Scan QR code"
+ },
+ "scanQrSubtitle": {
+  "ru": "Подписка или olcrtc URI",
+  "en": "Subscription or olcrtc URI"
+ },
+ "pasteLink": {
+  "ru": "Вставить ссылку или URI",
+  "en": "Paste link or URI"
+ },
+ "pasteLinkSubtitle": {
+  "ru": "Подписка, olcrtc или конфигурация sing-box",
+  "en": "Subscription, olcrtc or sing-box config"
+ },
+ "importFile": {
+  "ru": "Импорт из файла",
+  "en": "Import from file"
+ },
+ "importFileSubtitle": {
+  "ru": "Подписка, olcrtc или конфигурация sing-box",
+  "en": "Subscription, olcrtc or sing-box config"
+ },
+ "freeServers": {
+  "ru": "Бесплатные серверы",
+  "en": "Free servers"
+ },
+ "freeServersSubtitle": {
+  "ru": "Публичные списки серверов — скачать и отсеять нерабочие",
+  "en": "Public server lists — download & filter working"
+ },
+ "freeServersLoading": {
+  "ru": "Загрузка и проверка бесплатных серверов…",
+  "en": "Downloading and testing free servers…"
+ },
+ "freeServersWaitNotice": {
+  "ru": "Поиск и проверка серверов может занять некоторое время, пожалуйста, подождите…",
+  "en": "Searching and testing servers may take some time, please wait…"
+ },
+ "selectAll": {
+  "ru": "Выбрать все",
+  "en": "Select all"
+ },
+ "deselectAll": {
+  "ru": "Снять все",
+  "en": "Deselect all"
+ },
+ "freeServersDisclaimer": {
+  "ru": "Публичные серверы быстро устаревают. Рекомендуется периодически очищать старые и добавлять новые.",
+  "en": "Public servers expire quickly. It is recommended to periodically clean old ones and add fresh servers."
+ },
+ "freeServersSourceNotice": {
+  "ru": "Серверы берутся из открытых списков на GitHub и не имеют отношения к разработчикам IMBA — мы их не создаём и не контролируем. Используйте на свой риск.",
+  "en": "Servers come from public lists on GitHub and have nothing to do with the IMBA developers — we neither create nor control them. Use at your own risk."
+ },
+ "freeServersWarpAll": {
+  "ru": "WARP на сервере для всех",
+  "en": "Server-side WARP for all"
+ },
+ "freeServersWarpAllHint": {
+  "ru": "Рекомендуется для бесплатных серверов: трафик выходит в интернет через Cloudflare WARP, а не напрямую с чужого сервера (безопаснее). AmneziaWG для российских серверов, WireGuard для остальных. Облачком у сервера можно выключить.",
+  "en": "Recommended for free servers: traffic leaves through Cloudflare WARP instead of straight from a stranger's server (safer). AmneziaWG for Russian servers, WireGuard for the rest. Use a row's cloud to turn it off."
+ },
+ "freeServersStopKeep": {
+  "ru": "Стоп и показать",
+  "en": "Stop and show"
+ },
+ "freeServersToBackground": {
+  "ru": "Свернуть",
+  "en": "Minimize"
+ },
+ "pingPause": {
+  "ru": "Пауза",
+  "en": "Pause"
+ },
+ "pingResume": {
+  "ru": "Продолжить",
+  "en": "Resume"
+ },
+ "pingRestart": {
+  "ru": "Заново",
+  "en": "Restart"
+ },
+ "pingPausedLabel": {
+  "ru": "на паузе",
+  "en": "paused"
+ },
+ "freeServersContinue": {
+  "ru": "Продолжить поиск",
+  "en": "Continue search"
+ },
+ "freeServersNothingYet": {
+  "ru": "Пока не найдено ни одного работающего сервера",
+  "en": "No working server found yet"
+ },
+ "updateSubscriptionsAction": {
+  "ru": "Обновить подписки",
+  "en": "Update subscriptions"
+ },
+ "updateSubscriptionsSubtitle": {
+  "ru": "Обновить локации импортированных подписок",
+  "en": "Refresh imported subscription locations"
+ },
+ "createCustomLocation": {
+  "ru": "Создать собственную локацию",
+  "en": "Create custom location"
+ },
+ "createCustomLocationSubtitle": {
+  "ru": "Комната, ключ, провайдер и транспорт",
+  "en": "Enter room, key, provider, and transport"
+ },
+ "connectionMode": {
+  "ru": "Режим подключения",
+  "en": "Connection Mode"
+ },
+ "socks5Proxy": {
+  "ru": "SOCKS5-прокси",
+  "en": "SOCKS5 Proxy"
+ },
+ "securedSocksProxy": {
+  "ru": "Защищённый SOCKS-прокси",
+  "en": "Secured SOCKS proxy"
+ },
+ "securedSocksProxySubtitle": {
+  "ru": "Логин и пароль на своём порту",
+  "en": "Username and password on a port of your choosing"
+ },
+ "securedSocksProxyOff": {
+  "ru": "Выключен · 127.0.0.1:8080 без авторизации",
+  "en": "Off · 127.0.0.1:8080, no authentication"
+ },
+ "setSystemProxyTitle": {
+  "ru": "Системный прокси (режим Proxy)",
+  "en": "System proxy (Proxy mode)"
+ },
+ "setSystemProxyOn": {
+  "ru": "Прокси прописывается в систему — браузеры и приложения идут через него сами",
+  "en": "The proxy is set system-wide — browsers and apps use it automatically"
+ },
+ "setSystemProxyOff": {
+  "ru": "Система не затрагивается — укажите адрес прокси только в нужных приложениях",
+  "en": "System settings are left alone — point only the apps you want at the proxy address"
+ },
+ "splitTunneling": {
+  "ru": "Раздельное туннелирование",
+  "en": "Split Tunneling"
+ },
+ "routingBehavior": {
+  "ru": "Поведение маршрутизации",
+  "en": "Routing Behavior"
+ },
+ "appsUsingYptun": {
+  "ru": "Приложения через IMBA",
+  "en": "Apps Using IMBA"
+ },
+ "bypassedApps": {
+  "ru": "Приложения в обход",
+  "en": "Bypassed Apps"
+ },
+ "search": {
+  "ru": "Поиск",
+  "en": "Search"
+ },
+ "appListSection": {
+  "ru": "Список приложений",
+  "en": "App List"
+ },
+ "endpointSection": {
+  "ru": "Адрес",
+  "en": "Endpoint"
+ },
+ "credentialsSection": {
+  "ru": "Учётные данные",
+  "en": "Credentials"
+ },
+ "applicationLogsTitle": {
+  "ru": "Журнал",
+  "en": "Application Logs"
+ },
+ "updatesTitle": {
+  "ru": "Обновления",
+  "en": "Updates"
+ },
+ "checkInterval": {
+  "ru": "Интервал проверки",
+  "en": "Check Interval"
+ },
+ "copyFullConfig": {
+  "ru": "Скопировать конфигурацию",
+  "en": "Copy Full Config"
+ },
+ "currentConfig": {
+  "ru": "Текущая конфигурация",
+  "en": "Current Config"
+ },
+ "subscriptionsSection": {
+  "ru": "Подписки",
+  "en": "Subscriptions"
+ },
+ "noSubscriptions": {
+  "ru": "Нет подписок",
+  "en": "No subscriptions"
+ },
+ "noSubscriptionsSubtitle": {
+  "ru": "Импортированные HTTPS-подписки появятся здесь.",
+  "en": "Imported HTTPS subscriptions will appear here."
+ },
+ "listenAddress": {
+  "ru": "Адрес прослушивания",
+  "en": "Listen address"
+ },
+ "listenAddressRequired": {
+  "ru": "Укажите адрес",
+  "en": "Listen address is required"
+ },
+ "savingRestarts": {
+  "ru": "Сохранение перезапустит активное подключение",
+  "en": "Saving restarts the active connection"
+ },
+ "unsavedChange": {
+  "ru": "Есть несохранённые изменения",
+  "en": "Unsaved change"
+ },
+ "port": {
+  "ru": "Порт",
+  "en": "Port"
+ },
+ "portRequired": {
+  "ru": "Укажите порт",
+  "en": "Port is required"
+ },
+ "username": {
+  "ru": "Имя пользователя",
+  "en": "Username"
+ },
+ "password": {
+  "ru": "Пароль",
+  "en": "Password"
+ },
+ "generatedPassword": {
+  "ru": "Сгенерированный пароль",
+  "en": "Generated password"
+ },
+ "passwordRequired": {
+  "ru": "Укажите пароль",
+  "en": "Password is required"
+ },
+ "usernameRequired": {
+  "ru": "Укажите имя пользователя",
+  "en": "Username is required"
+ },
+ "regeneratePassword": {
+  "ru": "Сгенерировать пароль",
+  "en": "Regenerate password"
+ },
+ "save": {
+  "ru": "Сохранить",
+  "en": "Save"
+ },
+ "share": {
+  "ru": "Поделиться",
+  "en": "Share"
+ },
+ "searchApps": {
+  "ru": "Поиск приложений",
+  "en": "Search apps"
+ },
+ "noApps": {
+  "ru": "Приложений нет",
+  "en": "No apps found"
+ },
+ "noMatchingApps": {
+  "ru": "Ничего не найдено",
+  "en": "No matching apps"
+ },
+ "noAppsHint": {
+  "ru": "Установите приложения, чтобы настроить правила.",
+  "en": "Install launchable apps to configure routing rules."
+ },
+ "noMatchHint": {
+  "ru": "Попробуйте другое имя или пакет.",
+  "en": "Try another app name or package."
+ },
+ "noAppListNeeded": {
+  "ru": "Список приложений не нужен",
+  "en": "No app list needed"
+ },
+ "everyAppSameRoute": {
+  "ru": "Все приложения идут одним маршрутом TUN",
+  "en": "Every app follows the same TUN route"
+ },
+ "lastCheck": {
+  "ru": "Последняя проверка",
+  "en": "Last check"
+ },
+ "notCheckedYet": {
+  "ru": "Ещё не проверялось",
+  "en": "Not checked yet"
+ },
+ "checkNow": {
+  "ru": "Проверить сейчас",
+  "en": "Check now"
+ },
+ "fullTunnel": {
+  "ru": "Полный туннель",
+  "en": "Full tunnel"
+ },
+ "localSocksProxy": {
+  "ru": "Локальный SOCKS5-прокси",
+  "en": "Local SOCKS5 proxy"
+ },
+ "systemVpnInterface": {
+  "ru": "Системный VPN-интерфейс",
+  "en": "System VPN interface"
+ },
+ "localSocksEndpoint": {
+  "ru": "Локальный SOCKS-эндпоинт",
+  "en": "Local SOCKS endpoint"
+ },
+ "allApps": {
+  "ru": "Все приложения",
+  "en": "All apps"
+ },
+ "selectedAppsOnly": {
+  "ru": "Только выбранные",
+  "en": "Selected apps only"
+ },
+ "bypassSelected": {
+  "ru": "Обход выбранных",
+  "en": "Bypass selected"
+ },
+ "everyAppUsesYptun": {
+  "ru": "Все приложения через IMBA",
+  "en": "Every app uses IMBA"
+ },
+ "chooseAppsUseYptun": {
+  "ru": "Выберите приложения через IMBA",
+  "en": "Choose apps that use IMBA"
+ },
+ "chooseAppsBypass": {
+  "ru": "Выберите приложения в обход IMBA",
+  "en": "Choose apps that bypass IMBA"
+ },
+ "allAppsUseYptunStatus": {
+  "ru": "Все приложения через IMBA",
+  "en": "All apps use IMBA"
+ },
+ "noAppsSelectedStatus": {
+  "ru": "Приложения не выбраны",
+  "en": "No apps selected"
+ },
+ "noAppsBypassStatus": {
+  "ru": "Нет приложений в обход IMBA",
+  "en": "No apps bypass IMBA"
+ },
+ "selectionRequired": {
+  "ru": "Требуется",
+  "en": "Required"
+ },
+ "noBypassedAppsValue": {
+  "ru": "Нет приложений в обход",
+  "en": "No bypassed apps"
+ },
+ "savedForTunMode": {
+  "ru": "Сохранено для режима TUN",
+  "en": "Saved for TUN mode"
+ },
+ "appliesWhenSettingsClose": {
+  "ru": "Применится при закрытии настроек",
+  "en": "Applies when settings closes"
+ },
+ "tunModeRoutingRule": {
+  "ru": "Правило маршрутизации режима TUN",
+  "en": "TUN mode routing rule"
+ },
+ "bypassRuApps": {
+  "ru": "Обход RU-приложений",
+  "en": "Bypass RU apps"
+ },
+ "bypassRuOn": {
+  "ru": "Обход RU включён",
+  "en": "RU bypass on"
+ },
+ "ruBypassAccuracy": {
+  "ru": "Автоопределение может быть неточным.",
+  "en": "Auto-detection may be inaccurate."
+ },
+ "ruBypassNoMatches": {
+  "ru": "Нет подходящих установленных приложений",
+  "en": "No matching installed apps"
+ },
+ "ruBypassNoneSelected": {
+  "ru": "RU-приложения не выбраны",
+  "en": "No RU apps selected"
+ },
+ "releaseChannelLabel": {
+  "ru": "Релиз",
+  "en": "Release"
+ },
+ "updateStageDownloadPatch": {
+  "ru": "Загрузка патча",
+  "en": "Downloading the patch"
+ },
+ "updateStageDownloadInstaller": {
+  "ru": "Загрузка установщика",
+  "en": "Downloading the installer"
+ },
+ "updateStageApplyPatch": {
+  "ru": "Применение патча",
+  "en": "Applying the patch"
+ },
+ "updateStageInstall": {
+  "ru": "Установка и перезапуск",
+  "en": "Installing and restarting"
+ },
+ "updateStageRestart": {
+  "ru": "Перезапуск",
+  "en": "Restarting"
+ },
+ "themeColor": {
+  "ru": "Цвет темы",
+  "en": "Theme color"
+ },
+ "elementColor": {
+  "ru": "Цвет элементов",
+  "en": "Element color"
+ },
+ "textColor": {
+  "ru": "Цвет текста",
+  "en": "Text color"
+ },
+ "customColorRgb": {
+  "ru": "Произвольный цвет (RGB)",
+  "en": "Custom color (RGB)"
+ },
+ "qrShare": {
+  "ru": "QR / поделиться",
+  "en": "QR / share"
+ },
+ "refresh": {
+  "ru": "Обновить",
+  "en": "Refresh"
+ },
+ "subscriptionWebPage": {
+  "ru": "Страница",
+  "en": "Web page"
+ },
+ "subscriptionSupport": {
+  "ru": "Поддержка",
+  "en": "Support"
+ },
+ "experimental": {
+  "ru": "Экспериментальные",
+  "en": "Experimental"
+ },
+ "experimentalSubtitle": {
+  "ru": "Cookies Telemost и прочее",
+  "en": "Telemost cookies and more"
+ },
+ "privacy": {
+  "ru": "Конфиденциальность",
+  "en": "Privacy"
+ },
+ "privacySubtitle": {
+  "ru": "Что приложение отправляет наружу",
+  "en": "What the app sends out"
+ },
+ "providerReportTitle": {
+  "ru": "Отчёт провайдеру подписки (ProviderID)",
+  "en": "Report to the subscription provider (ProviderID)"
+ },
+ "providerReportSubtitle": {
+  "ru": "Раз в сутки сообщать провайдеру, что подписка используется",
+  "en": "Tell the provider once a day that the subscription is in use"
+ },
+ "providerReportDetails": {
+  "ru": "Если провайдер добавил к подписке заголовок providerid (так делают панели Remnawave и Happ), приложение раз в сутки отправляет запрос на check.happ-proxy.com/provider. В нём уходят: ID провайдера, идентификатор устройства (HWID), ID приложения, ОС и её версия, модель устройства и версия приложения. Подписки работают и без этого отчёта. Выключено — этот запрос не отправляется вообще. Обновляя подписку, приложение по-прежнему передаёт панели данные об устройстве: они нужны ей для лимита устройств.",
+  "en": "If a provider adds a providerid header to a subscription (Remnawave and Happ panels do), the app sends a request to check.happ-proxy.com/provider once a day. It carries: the provider ID, the device identifier (HWID), the app ID, the OS and its version, the device model and the app version. Subscriptions work without this report. When off, that request is never sent. Refreshing a subscription still passes device details to the panel: it needs them for its device limit."
+ },
+ "experimentalUnlocked": {
+  "ru": "Экспериментальные настройки разблокированы",
+  "en": "Experimental settings unlocked"
+ },
+ "legacyUi": {
+  "ru": "Старый интерфейс",
+  "en": "Old interface"
+ },
+ "legacyUiSubtitle": {
+  "ru": "Прежний вид настроек, главного экрана и экрана сервера",
+  "en": "The previous look of settings, the home screen and the server screen"
+ },
+ "hideSshInstall": {
+  "ru": "Скрыть автоустановку по SSH",
+  "en": "Hide SSH auto-install"
+ },
+ "hideSshInstallSubtitle": {
+  "ru": "Убрать кнопки установки на VPS с экрана сервера",
+  "en": "Remove the install-on-VPS buttons from the server screen"
+ },
+ "hideSessionButton": {
+  "ru": "Скрыть кнопку «Сессия»",
+  "en": "Hide the Session button"
+ },
+ "hideSessionButtonSubtitle": {
+  "ru": "Убрать кнопку «Сессия» с главного экрана",
+  "en": "Remove the Session button from the home screen"
+ },
+ "sessionTitle": {
+  "ru": "Сессия",
+  "en": "Session"
+ },
+ "sessionProvider": {
+  "ru": "Провайдер",
+  "en": "Provider"
+ },
+ "sessionCountry": {
+  "ru": "Страна",
+  "en": "Country"
+ },
+ "sessionCity": {
+  "ru": "Город",
+  "en": "City"
+ },
+ "sessionRegion": {
+  "ru": "Регион",
+  "en": "Region"
+ },
+ "sessionLatitude": {
+  "ru": "Широта",
+  "en": "Latitude"
+ },
+ "sessionLongitude": {
+  "ru": "Долгота",
+  "en": "Longitude"
+ },
+ "sessionNote": {
+  "ru": "Ваш IP-адрес — это уникальный идентификатор вашего подключения в Интернете, аналогичный обратному адресу в письме. Данные запрашиваются только при открытии этого окна.",
+  "en": "Your IP address is a unique identifier of your connection to the Internet, like a return address on a letter. The data is requested only when this window is opened."
+ },
+ "sessionFailed": {
+  "ru": "Не удалось получить данные. Проверьте подключение",
+  "en": "Could not load the data. Check your connection"
+ },
+ "speedTestTitle": {
+  "ru": "Тест скорости",
+  "en": "Speed test"
+ },
+ "speedTestSubtitle": {
+  "ru": "Проверка вашего подключения к Интернету",
+  "en": "Check your Internet connection"
+ },
+ "speedTestAgain": {
+  "ru": "Повторить тест",
+  "en": "Run again"
+ },
+ "speedPing": {
+  "ru": "Пинг",
+  "en": "Ping"
+ },
+ "speedDownload": {
+  "ru": "Загрузка",
+  "en": "Download"
+ },
+ "speedUpload": {
+  "ru": "Отдача",
+  "en": "Upload"
+ },
+ "speedMbps": {
+  "ru": "Мбит/с",
+  "en": "Mbit/s"
+ },
+ "speedMs": {
+  "ru": "мс",
+  "en": "ms"
+ },
+ "speedTestFailed": {
+  "ru": "Тест не удался. Проверьте подключение",
+  "en": "The test failed. Check your connection"
+ },
+ "notifSpeed": {
+  "ru": "Скорость в уведомлении",
+  "en": "Speed in notification"
+ },
+ "notifSpeedSubtitle": {
+  "ru": "Показывать загрузку ↓ и отдачу ↑ в шторке",
+  "en": "Show download ↓ and upload ↑ in the shade"
+ },
+ "notifPingTitle": {
+  "ru": "Отображение пинга в уведомлении",
+  "en": "Ping in notification"
+ },
+ "notifPingSubtitle": {
+  "ru": "Включено: пинг отдельной строкой над скоростью. Выключено: после названия сервера",
+  "en": "On: ping on its own line above the speed. Off: after the server name"
+ },
+ "notifPingWord": {
+  "ru": "Пинг",
+  "en": "Ping"
+ },
+ "notifPingSourceTitle": {
+  "ru": "Откуда брать пинг",
+  "en": "Ping source"
+ },
+ "notifPingSourceLast": {
+  "ru": "Последний (замеренный вручную)",
+  "en": "Last one (measured by hand)"
+ },
+ "notifPingSourceAuto": {
+  "ru": "Автоматически в туннеле",
+  "en": "Automatic, through the tunnel"
+ },
+ "notifPingIntervalLabel": {
+  "ru": "Раз в сколько минут",
+  "en": "Every how many minutes"
+ },
+ "speedOnHomeTitle": {
+  "ru": "Скорость на главном экране",
+  "en": "Speed on home screen"
+ },
+ "speedOnHomeSubtitle": {
+  "ru": "Под выбранной конфигурацией показывать ↓ и ↑",
+  "en": "Show ↓ and ↑ under the selected configuration"
+ },
+ "roomsInNotifTitle": {
+  "ru": "Комнаты / серверы в уведомлении",
+  "en": "Rooms / servers in notification"
+ },
+ "roomsInNotifSubtitle": {
+  "ru": "Показывать «подключено/всего» комнат (olcRTC мультикомната) или серверов (VK-TURN мультисервер freeturn)",
+  "en": "Show «connected/total» rooms (olcRTC multi-room) or servers (VK-TURN freeturn multi-server)"
+ },
+ "notifySubExpiryTitle": {
+  "ru": "Уведомлять об окончании подписки",
+  "en": "Notify on subscription expiry"
+ },
+ "notifySubExpirySubtitle": {
+  "ru": "Локальное уведомление за несколько дней до конца подписки.",
+  "en": "Local notification a few days before the subscription ends."
+ },
+ "panelAnnouncementsTitle": {
+  "ru": "Уведомления от панели",
+  "en": "Panel announcements"
+ },
+ "panelAnnouncementsSubtitle": {
+  "ru": "Показывать системное уведомление, когда владелец панели присылает объявление.",
+  "en": "Show a system notification when the panel owner sends an announcement."
+ },
+ "vpsAutoInstallTitle": {
+  "ru": "Автоустановка на VPS",
+  "en": "Auto-install on VPS"
+ },
+ "vpsAutoInstallSubtitle": {
+  "ru": "Выполняет развёртывание движка на VPS.",
+  "en": "Deploys the engine onto a VPS."
+ },
+ "hideEndpointWhenDescriptionTitle": {
+  "ru": "Скрывать IP и протокол при описании",
+  "en": "Hide IP & protocol when described"
+ },
+ "hideEndpointWhenDescriptionSubtitle": {
+  "ru": "Если у локации есть описание — показывать его вместо протокола и IP в точке подключения.",
+  "en": "If a location has a description, show it instead of the protocol and IP at the connection point."
+ },
+ "twoColumnLayoutTitle": {
+  "ru": "Конфигурации в две колонки",
+  "en": "Two-column config layout"
+ },
+ "twoColumnLayoutSubtitle": {
+  "ru": "Показывать список конфигураций на главном экране в виде сетки из двух колонок.",
+  "en": "Show the configuration list on the home screen as a two-column grid."
+ },
+ "showSubscriptionExpiryTitle": {
+  "ru": "Показывать срок подписки",
+  "en": "Show subscription expiry"
+ },
+ "showSubscriptionExpirySubtitle": {
+  "ru": "Под датой обновления выводить «до дд.мм.гггг»",
+  "en": "Show \\\"until dd.mm.yyyy\\\" under the refresh date"
+ },
+ "showSubscriptionDescriptionTitle": {
+  "ru": "Показывать описание подписки",
+  "en": "Show subscription description"
+ },
+ "showSubscriptionDescriptionSubtitle": {
+  "ru": "Текст от панели (announce) под названием подписки",
+  "en": "Show the panel's text (announce) under the subscription name"
+ },
+ "subscriptionDescriptionLinesTitle": {
+  "ru": "Строк описания подписки",
+  "en": "Subscription description lines"
+ },
+ "subscriptionDescriptionLinesUnlimited": {
+  "ru": "Без ограничений",
+  "en": "Unlimited"
+ },
+ "showSubscriptionIconsTitle": {
+  "ru": "Показывать иконки подписок",
+  "en": "Show subscription icons"
+ },
+ "showSubscriptionIconsSubtitle": {
+  "ru": "Иконка от панели слева от названия подписки",
+  "en": "The panel's icon to the left of the subscription name"
+ },
+ "subscriptionUserAgentLabel": {
+  "ru": "User-Agent подписки",
+  "en": "Subscription User-Agent"
+ },
+ "subscriptionUserAgentSubtitle": {
+  "ru": "Что приложение называет себе в запросах к панели подписки. По умолчанию — два запроса: основной как IMBA (чистые имена и ссылки) и второй как Happ/1.0 (FakeDNS-конфиг сервера, а также запасной вариант, если панель отказала IMBA). «Happ» — один запрос как Happ/1.0. «IMBA» — один запрос как IMBA, под Happ приложение не представляется вовсе (FakeDNS от панели не придёт). «v2rayTun» — один запрос как v2raytun/<платформа>.",
+  "en": "What the app calls itself in requests to the subscription panel. By default there are two requests: the main one as IMBA (clean names and links) and a second as Happ/1.0 (the server's FakeDNS config, and the fallback when a panel refuses IMBA). “Happ” is one request as Happ/1.0. “IMBA” is one request as IMBA, the app never presents as Happ (no FakeDNS from the panel). “v2rayTun” is one request as v2raytun/<platform>."
+ },
+ "uaModeBoth": {
+  "ru": "Happ + IMBA (по умолчанию)",
+  "en": "Happ + IMBA (default)"
+ },
+ "uaModeHapp": {
+  "ru": "Happ",
+  "en": "Happ"
+ },
+ "uaModeYptun": {
+  "ru": "IMBA",
+  "en": "IMBA"
+ },
+ "uaModeV2raytun": {
+  "ru": "v2rayTun",
+  "en": "v2rayTun"
+ },
+ "sendDeviceInfoTitle": {
+  "ru": "Отправлять данные устройства подпискам",
+  "en": "Send device data to subscriptions"
+ },
+ "sendDeviceInfoSubtitle": {
+  "ru": "HWID, ID приложения, ОС и модель устройства. Выключено — ничего из этого не отправляется, но подписка с лимитом устройств может не выдаться",
+  "en": "HWID, app ID, OS and device model. Off: none of it is sent, but a subscription with a device limit may be refused"
+ },
+ "globalEngineLabel": {
+  "ru": "Движок для VLESS (глобально)",
+  "en": "VLESS engine (global)"
+ },
+ "globalEngineSubtitle": {
+  "ru": "Ядро для VLESS и похожих транспортов, когда в настройках сервера выбрано «Авто». Настройка сервера важнее этой. xhttp всегда использует Xray.",
+  "en": "Core for VLESS-like transports when a server's setting is \\\"Auto\\\". The per-server choice overrides this. xhttp always uses Xray."
+ },
+ "globalEngineAuto": {
+  "ru": "Авто",
+  "en": "Auto"
+ },
+ "telemostCookiesDescription": {
+  "ru": "Cookies авторизованного аккаунта Яндекса (заголовок Cookie, напр. ",
+  "en": "Cookies of a signed-in Yandex account (the Cookie header, e.g. "
+ },
+ "useTelemostCookies": {
+  "ru": "Использовать cookies Telemost",
+  "en": "Use Telemost cookies"
+ },
+ "useTelemostCookiesSubtitle": {
+  "ru": "Подставлять cookies при подключении к Telemost",
+  "en": "Attach cookies when connecting to Telemost"
+ },
+ "hideTunTitle": {
+  "ru": "Скрывать интерфейс tun0 (root)",
+  "en": "Hide tun0 interface (root)"
+ },
+ "hideTunSubtitle": {
+  "ru": "Устанавливает Zygisk-модуль, скрывающий VPN-интерфейс от других приложений. Нужен root (Magisk) и перезагрузка.",
+  "en": "Installs a Zygisk module that hides the VPN interface from other apps. Requires root (Magisk) and a reboot."
+ },
+ "hideTunDisclaimer": {
+  "ru": "Внимание: функция использует root-доступ (su). Автор ПО не несёт ответственности за любые повреждения, потерю данных или причинение вреда устройству вследствие использования root.",
+  "en": "Warning: this uses root access (su). The software author is NOT liable for any damage, data loss, or harm to your device resulting from root usage."
+ },
+ "hideModuleRebootTitle": {
+  "ru": "Требуется перезагрузка",
+  "en": "Reboot required"
+ },
+ "hideModuleRebootMessage": {
+  "ru": "Модуль скрытия установлен. Чтобы скрытие заработало, нужно перезагрузить устройство. Перезагрузить сейчас?",
+  "en": "The hide module is installed. A reboot is required for hiding to take effect. Reboot now?"
+ },
+ "rebootNow": {
+  "ru": "Перезагрузить",
+  "en": "Reboot"
+ },
+ "rebootLater": {
+  "ru": "Позже",
+  "en": "Later"
+ },
+ "hideModuleInstalled": {
+  "ru": "Модуль скрытия установлен",
+  "en": "Hide module installed"
+ },
+ "hideModuleActive": {
+  "ru": "Скрытие уже активно",
+  "en": "Hiding already active"
+ },
+ "hideModuleFailed": {
+  "ru": "Не удалось установить модуль (нужен root и Zygisk)",
+  "en": "Couldn't install the module (root + Zygisk required)"
+ },
+ "hideModuleDisabled": {
+  "ru": "Скрытие отключено (применится после перезагрузки)",
+  "en": "Hiding disabled (applies after reboot)"
+ },
+ "shareHotspotTitle": {
+  "ru": "Раздавать VPN на точку доступа (root)",
+  "en": "Share VPN over hotspot (root)"
+ },
+ "shareHotspotSubtitle": {
+  "ru": "Пропускает трафик устройств, подключённых к вашей точке доступа, через VPN. Включите точку доступа и подключитесь к VPN. Требуется root.",
+  "en": "Routes devices connected to your hotspot through the VPN. Turn on the hotspot and connect the VPN. Requires root."
+ },
+ "shareHotspotDisclaimer": {
+  "ru": "Внимание: функция использует root-доступ (su) и меняет правила маршрутизации/iptables. Автор ПО не несёт ответственности за любые повреждения.",
+  "en": "Warning: this uses root access (su) and changes routing/iptables rules. The software author is NOT liable for any damage."
+ },
+ "rootGranted": {
+  "ru": "Root-доступ получен",
+  "en": "Root access granted"
+ },
+ "rootDenied": {
+  "ru": "Root-доступ не предоставлен",
+  "en": "Root access denied"
+ },
+ "telemostCookieHeader": {
+  "ru": "Заголовок Cookie для Telemost",
+  "en": "Telemost Cookie header"
+ },
+ "cookiesLoaded": {
+  "ru": "Cookies загружены",
+  "en": "Cookies loaded"
+ },
+ "cookiesReadFailed": {
+  "ru": "Не удалось прочитать файл",
+  "en": "Couldn't read the file"
+ },
+ "loadFromFile": {
+  "ru": "Загрузить из файла (cookies.txt)",
+  "en": "Load from file (cookies.txt)"
+ },
+ "notifConnected": {
+  "ru": "Подключено",
+  "en": "Connected"
+ },
+ "notifWaitingNetwork": {
+  "ru": "Ожидание сети…",
+  "en": "Waiting for network..."
+ },
+ "notifReconnecting": {
+  "ru": "Переподключение…",
+  "en": "Reconnecting..."
+ },
+ "notifWaitingTransport": {
+  "ru": "Ожидание транспорта…",
+  "en": "Waiting for transport..."
+ },
+ "notifConnecting": {
+  "ru": "Подключение…",
+  "en": "Connecting..."
+ },
+ "notifAddLocation": {
+  "ru": "Сначала добавьте локацию",
+  "en": "Add a location first"
+ },
+ "notifAddProxy": {
+  "ru": "Сначала добавьте прокси",
+  "en": "Add a proxy first"
+ },
+ "notifAddVkLink": {
+  "ru": "Сначала добавьте ссылку на звонок VK",
+  "en": "Add a VK call link first"
+ },
+ "notifConnectionFailed": {
+  "ru": "Не удалось подключиться",
+  "en": "Connection failed"
+ },
+ "notifTunnelFailed": {
+  "ru": "Сбой туннеля",
+  "en": "Tunnel failed"
+ },
+ "notifVpnTunnelError": {
+  "ru": "Ошибка VPN-туннеля",
+  "en": "VPN tunnel error"
+ },
+ "notifSplitTunnelError": {
+  "ru": "Ошибка раздельного туннелирования",
+  "en": "Split tunneling error"
+ },
+ "notifStop": {
+  "ru": "Стоп",
+  "en": "Stop"
+ },
+ "notifVkCaptcha": {
+  "ru": "VK просит капчу — нажмите, чтобы решить",
+  "en": "VK asks for a captcha — tap to solve"
+ },
+ "widgetDisconnected": {
+  "ru": "Отключено",
+  "en": "Disconnected"
+ },
+ "widgetNoLocation": {
+  "ru": "Локация не выбрана",
+  "en": "No server selected"
+ },
+ "widgetSettingsTitle": {
+  "ru": "Оформление виджета",
+  "en": "Widget appearance"
+ },
+ "widgetTheme": {
+  "ru": "Тема",
+  "en": "Theme"
+ },
+ "widgetThemeDark": {
+  "ru": "Тёмная",
+  "en": "Dark"
+ },
+ "widgetThemeLight": {
+  "ru": "Светлая",
+  "en": "Light"
+ },
+ "widgetThemeTransparent": {
+  "ru": "Прозрачная",
+  "en": "Transparent"
+ },
+ "widgetOpacity": {
+  "ru": "Непрозрачность фона",
+  "en": "Background opacity"
+ },
+ "widgetCorners": {
+  "ru": "Скругление углов",
+  "en": "Corner radius"
+ },
+ "widgetCornersSmall": {
+  "ru": "Малое",
+  "en": "Small"
+ },
+ "widgetCornersMedium": {
+  "ru": "Среднее",
+  "en": "Medium"
+ },
+ "widgetCornersRound": {
+  "ru": "Круглое",
+  "en": "Round"
+ },
+ "widgetAccent": {
+  "ru": "Акцент",
+  "en": "Accent"
+ },
+ "widgetShowSpeed": {
+  "ru": "Показывать скорость",
+  "en": "Show speed"
+ },
+ "widgetShowControls": {
+  "ru": "Кнопки «Авто» и ‹ ›",
+  "en": "Auto and ‹ › buttons"
+ },
+ "widgetDone": {
+  "ru": "Готово",
+  "en": "Done"
+ },
+ "vkCaptchaTitle": {
+  "ru": "Капча VK",
+  "en": "VK captcha"
+ },
+ "noFileSelected": {
+  "ru": "Файл не выбран",
+  "en": "No file selected"
+ },
+ "qrImported": {
+  "ru": "QR-код импортирован",
+  "en": "QR imported"
+ },
+ "importedFromLink": {
+  "ru": "Импортировано по ссылке",
+  "en": "Imported from link"
+ },
+ "qrNotRecognized": {
+  "ru": "QR-код в файле не распознан",
+  "en": "No QR code found in that image"
+ },
+ "configCopied": {
+  "ru": "Конфигурация скопирована",
+  "en": "Config copied"
+ },
+ "copied": {
+  "ru": "Скопировано",
+  "en": "Copied"
+ },
+ "qrTooLarge": {
+  "ru": "Конфигурация слишком большая для QR-кода. Используйте «Копировать» или «Поделиться».",
+  "en": "Config is too large for a QR code. Use Copy or Share instead."
+ },
+ "shareScanOrCopy": {
+  "ru": "Отсканируйте QR-код или скопируйте ссылку",
+  "en": "Scan the QR code or copy the link"
+ },
+ "closeAction": {
+  "ru": "Закрыть",
+  "en": "Close"
+ },
+ "adminRightsTitle": {
+  "ru": "Права администратора",
+  "en": "Administrator rights"
+ },
+ "tunNeedsAdminBody": {
+  "ru": "Режим «Туннель» создаёт сетевой адаптер и меняет таблицу маршрутов — для этого нужны права администратора. IMBA перезапустится и запросит их. Режим «Прокси» работает без них.",
+  "en": "Tunnel mode creates a network adapter and rewrites the routing table, which needs administrator rights. IMBA will restart and ask for them. Proxy mode works without them."
+ },
+ "restartAsAdmin": {
+  "ru": "Перезапустить",
+  "en": "Restart"
+ },
+ "otherVpnDetectedTitle": {
+  "ru": "Запущен другой VPN",
+  "en": "Another VPN is running"
+ },
+ "closeOtherVpn": {
+  "ru": "Завершить и подключиться",
+  "en": "Close it and connect"
+ },
+ "connectAnyway": {
+  "ru": "Подключиться всё равно",
+  "en": "Connect anyway"
+ },
+ "vkCallLink": {
+  "ru": "Ссылка на звонок VK",
+  "en": "VK call link"
+ },
+ "next": {
+  "ru": "Далее",
+  "en": "Next"
+ },
+ "later": {
+  "ru": "Позже",
+  "en": "Later"
+ },
+ "download": {
+  "ru": "Скачать",
+  "en": "Download"
+ },
+ "updateAvailable": {
+  "ru": "Доступно обновление",
+  "en": "Update available"
+ },
+ "sizeUnknown": {
+  "ru": "Размер неизвестен",
+  "en": "Size unknown"
+ },
+ "noLogEntries": {
+  "ru": "Нет записей",
+  "en": "No entries"
+ },
+ "locationSettingsTitle": {
+  "ru": "Настройки локации",
+  "en": "Location settings"
+ },
+ "lockedLocationNotice": {
+  "ru": "Подключение из зашифрованной подписки: адреса, токены и ключи скрыты и не копируются. Удалить его можно в списке.",
+  "en": "This connection comes from an encrypted subscription: addresses, tokens and keys are hidden and cannot be copied. You can remove it from the list."
+ },
+ "settingsSearchHint": {
+  "ru": "Поиск по настройкам",
+  "en": "Search settings"
+ },
+ "settingsSearchEmpty": {
+  "ru": "Ничего не найдено",
+  "en": "Nothing found"
+ },
+ "proxyLinkOrConfig": {
+  "ru": "Ссылка прокси или конфигурация",
+  "en": "Proxy link or config"
+ },
+ "proxyLink": {
+  "ru": "Ссылка прокси",
+  "en": "Proxy link"
+ },
+ "fieldName": {
+  "ru": "Название",
+  "en": "Name"
+ },
+ "locationNamePlaceholder": {
+  "ru": "Название локации",
+  "en": "Location name"
+ },
+ "engineSection": {
+  "ru": "Движок",
+  "en": "Engine"
+ },
+ "proxySection": {
+  "ru": "Прокси",
+  "en": "Proxy"
+ },
+ "proxySectionSubtitle": {
+  "ru": "Вставьте ссылку vless/vmess/trojan/ss, конфигурацию AmneziaWG или JSON-исходящего sing-box",
+  "en": "Paste a vless/vmess/trojan/ss link, an AmneziaWG config, or a sing-box outbound JSON"
+ },
+ "mainProxySection": {
+  "ru": "Основной прокси",
+  "en": "Main proxy"
+ },
+ "additionalProxySection": {
+  "ru": "Второй прокси",
+  "en": "Second proxy"
+ },
+ "additionalProxySubtitle": {
+  "ru": "Поверх основного: трафик → основной прокси → этот",
+  "en": "On top of the main: traffic → main proxy → this"
+ },
+ "enableAdditionalProxy": {
+  "ru": "Дополнительный прокси (каскад)",
+  "en": "Additional proxy (cascade)"
+ },
+ "secondProxySameAsMain": {
+  "ru": "Это тот же сервер, что и основной прокси — каскад сам в себя не имеет смысла",
+  "en": "This is the same server as the main proxy — a cascade into itself makes no sense"
+ },
+ "enableWarp": {
+  "ru": "Включить WARP",
+  "en": "Enable WARP"
+ },
+ "warpModeSection": {
+  "ru": "Сторона подключения WARP",
+  "en": "WARP connection side"
+ },
+ "warpModeClient": {
+  "ru": "На клиенте",
+  "en": "Client side"
+ },
+ "warpModeServer": {
+  "ru": "На сервере",
+  "en": "Server side"
+ },
+ "warpModeClientSubtitle": {
+  "ru": "Сначала WARP → затем VLESS",
+  "en": "First WARP → then VLESS"
+ },
+ "warpModeServerSubtitle": {
+  "ru": "Сначала VLESS → на выходе WARP",
+  "en": "First VLESS → egress via WARP"
+ },
+ "warpProtocolSection": {
+  "ru": "Протокол WARP",
+  "en": "WARP protocol"
+ },
+ "warpProtocolWg": {
+  "ru": "WireGuard",
+  "en": "WireGuard"
+ },
+ "warpProtocolAwg": {
+  "ru": "AmneziaWG",
+  "en": "AmneziaWG"
+ },
+ "warpProtocolWgSubtitle": {
+  "ru": "Обычный WireGuard (официальная регистрация Cloudflare). Режется DPI у части провайдеров",
+  "en": "Plain WireGuard (official Cloudflare registration). Some ISPs' DPI blocks it"
+ },
+ "warpProtocolAwgSubtitle": {
+  "ru": "AmneziaWG с обфускацией — проходит там, где WireGuard блокируют",
+  "en": "AmneziaWG with obfuscation — works where WireGuard is blocked"
+ },
+ "freeturnTransportSection": {
+  "ru": "Транспорт Freeturn",
+  "en": "Freeturn transport"
+ },
+ "freeturnTransportSubtitle": {
+  "ru": "Адрес ретранслятора VK TURN и обфускация",
+  "en": "VK TURN relay endpoint and obfuscation"
+ },
+ "wireguardSubtitle": {
+  "ru": "Туннель sing-box подключается через локальный слушатель freeturn",
+  "en": "The tunnel sing-box dials through the local freeturn listener"
+ },
+ "proxyOverVkturn": {
+  "ru": "Прокси поверх VK-TURN (необязательно)",
+  "en": "Proxy over VK-TURN (optional)"
+ },
+ "proxyOverVkturnSubtitle": {
+  "ru": "Добавить прокси vless/vmess/trojan/ss поверх туннеля WireGuard",
+  "en": "Chain a vless/vmess/trojan/ss proxy on top of the WireGuard tunnel"
+ },
+ "enableProxy": {
+  "ru": "Включить прокси",
+  "en": "Enable proxy"
+ },
+ "vkCallLinksSection": {
+  "ru": "Ссылки на звонки VK",
+  "en": "VK call link(s)"
+ },
+ "vkCallLinksSubtitle": {
+  "ru": "Личная ссылка-приглашение VK Звонков (обязательно). Можно добавить до 5 — каждый ",
+  "en": "Personal VK Calls join link (required). Add up to 5 — each extra call "
+ },
+ "additionalCalls": {
+  "ru": "Дополнительные звонки",
+  "en": "Additional calls"
+ },
+ "coreSection": {
+  "ru": "Ядро",
+  "en": "Core"
+ },
+ "coreSubtitle": {
+  "ru": "«Авто» выбирает Xray для xhttp, иначе sing-box",
+  "en": "Auto picks Xray for xhttp, otherwise sing-box"
+ },
+ "coreSubtitleXrayOnly": {
+  "ru": "xhttp — только Xray, sing-box недоступен",
+  "en": "xhttp — Xray only, sing-box unavailable"
+ },
+ "connectionType": {
+  "ru": "Тип подключения",
+  "en": "Connection type"
+ },
+ "vp8Options": {
+  "ru": "Параметры VP8",
+  "en": "VP8 options"
+ },
+ "vp8OptionsSubtitle": {
+  "ru": "Тонкая настройка производительности потока",
+  "en": "Fine-tune stream performance"
+ },
+ "subscriptionsUpdated": {
+  "ru": "Подписки обновлены",
+  "en": "Subscriptions updated"
+ },
+ "subscriptionsUpdateFailed": {
+  "ru": "Не удалось обновить подписки — проверьте интернет",
+  "en": "Couldn't update subscriptions — check your connection"
+ },
+ "subscriptionDeleted": {
+  "ru": "Подписка удалена",
+  "en": "Subscription deleted"
+ },
+ "subscriptionsDeleted": {
+  "ru": "Подписки удалены",
+  "en": "Subscriptions deleted"
+ },
+ "configsDeleted": {
+  "ru": "Конфигурации удалены",
+  "en": "Configurations deleted"
+ },
+ "customLocations": {
+  "ru": "Свои локации",
+  "en": "Custom locations"
+ },
+ "addRelaySetup": {
+  "ru": "Настройка подключения",
+  "en": "Add relay setup"
+ },
+ "importHint": {
+  "ru": "Сканируйте QR, вставьте URI или импортируйте файл",
+  "en": "Scan QR, paste URI, or import file"
+ },
+ "importedFromClipboard": {
+  "ru": "Импортировано из буфера обмена",
+  "en": "Imported from clipboard"
+ },
+ "pingOffline": {
+  "ru": "Не в сети",
+  "en": "Offline"
+ },
+ "pingOnline": {
+  "ru": "В сети",
+  "en": "Online"
+ },
+ "pingChecking": {
+  "ru": "Проверка…",
+  "en": "Checking..."
+ },
+ "pingVerify": {
+  "ru": "Нажмите для проверки доступности",
+  "en": "Click to verify reachability"
+ },
+ "connectivityCheck": {
+  "ru": "Проверка соединения",
+  "en": "Connectivity check"
+ },
+ "pingSettings": {
+  "ru": "Пинг",
+  "en": "Ping"
+ },
+ "pingSettingsSubtitle": {
+  "ru": "Способ, потоки, таймаут, точность",
+  "en": "Method, threads, timeout, accuracy"
+ },
+ "pingMethod": {
+  "ru": "Способ пинга",
+  "en": "Ping method"
+ },
+ "pingTarget": {
+  "ru": "Сайт для пинга",
+  "en": "Ping target site"
+ },
+ "pingTargetHint": {
+  "ru": "Например: https://google.com",
+  "en": "e.g. https://google.com"
+ },
+ "savePingResultsTitle": {
+  "ru": "Сохранять результаты пингов",
+  "en": "Save ping results"
+ },
+ "savePingResultsSubtitle": {
+  "ru": "Показывать последние результаты при повторном открытии приложения",
+  "en": "Show the last results again when the app is reopened"
+ },
+ "showAliveCountTitle": {
+  "ru": "Счётчик доступных серверов",
+  "en": "Reachable server counter"
+ },
+ "showAliveCountSubtitle": {
+  "ru": "В шапке подписки показывать «живые/всего» по последнему пингу",
+  "en": "Show \\\"live/total\\\" in the subscription header from the last ping pass"
+ },
+ "showPingControlsTitle": {
+  "ru": "Пауза пинга и его процесс",
+  "en": "Ping pause and progress"
+ },
+ "showPingControlsSubtitle": {
+  "ru": "Кнопки паузы/остановки при пинге и строка «Проверено N из M» под подпиской",
+  "en": "Show pause/stop buttons while pinging and the \\\"Tested N of M\\\" line under the subscription"
+ },
+ "pingThreadsTitle": {
+  "ru": "Потоки пинга",
+  "en": "Ping threads"
+ },
+ "pingThreadsSubtitle": {
+  "ru": "Сколько локаций проверять одновременно (1–30) — и для пинга, и для кнопки Авто",
+  "en": "How many locations to probe at once (1–30) — for ping and the Auto button"
+ },
+ "appearanceTitle": {
+  "ru": "Оформление",
+  "en": "Appearance"
+ },
+ "appearanceSubtitle": {
+  "ru": "Иконка приложения",
+  "en": "App icon"
+ },
+ "appIconHint": {
+  "ru": "Иконка на рабочем столе сменится через пару секунд. Если лаунчер оставил старую или убрал значок — добавьте приложение на экран заново.",
+  "en": "The home-screen icon changes in a couple of seconds. If your launcher keeps the old one or drops it, add the app to the home screen again."
+ },
+ "appIconWithCat": {
+  "ru": "С котом",
+  "en": "With the cat"
+ },
+ "appIconNoCat": {
+  "ru": "Без кота",
+  "en": "Without the cat"
+ },
+ "pingTimeoutTitle": {
+  "ru": "Таймаут пинга",
+  "en": "Ping timeout"
+ },
+ "pingTimeoutSubtitle": {
+  "ru": "Сколько ждать ответа сервера (2–15 с)",
+  "en": "How long to wait for a server's answer (2–15 s)"
+ },
+ "pingPrecisionTitle": {
+  "ru": "Точность пинга",
+  "en": "Ping precision"
+ },
+ "pingPrecisionSubtitle": {
+  "ru": "Сколько раз измерять: показывается лучшее время. Если сервер не ответил с первого раза, он не перепроверяется.",
+  "en": "How many times to measure: the best time is shown. A server that does not answer the first time is not re-measured."
+ },
+ "pingPrecisionSingle": {
+  "ru": "Одинарный",
+  "en": "Single"
+ },
+ "pingPrecisionDouble": {
+  "ru": "Двойной",
+  "en": "Double"
+ },
+ "pingPrecisionTriple": {
+  "ru": "Тройной",
+  "en": "Triple"
+ },
+ "freeServersLimitTitle": {
+  "ru": "Лимит бесплатных серверов",
+  "en": "Free servers limit"
+ },
+ "freeServersLimitSubtitle": {
+  "ru": "Сколько серверов брать в «Бесплатных серверах»: первые N по приоритету источников. Больше — дольше проверка.",
+  "en": "How many servers «Free servers» may take: the first N by source priority. More means a longer check."
+ },
+ "freeServersPagesTitle": {
+  "ru": "Источник: GitHub Page",
+  "en": "Source: GitHub Page"
+ },
+ "freeServersPagesSubtitle": {
+  "ru": "Бесплатные серверы брать из единого списка (до 20 000 vless-ссылок со всего GitHub, обновляется раз в час). Выкл — прежние источники",
+  "en": "Take free servers from one combined list (up to 20,000 vless links harvested from GitHub, refreshed hourly). Off — the built-in sources"
+ },
+ "freeServersLimitUnlimited": {
+  "ru": "Без лимита",
+  "en": "Unlimited"
+ },
+ "pingModeAuto": {
+  "ru": "Авто",
+  "en": "Auto"
+ },
+ "pingModeTcp": {
+  "ru": "TCP",
+  "en": "TCP"
+ },
+ "pingModeIcmp": {
+  "ru": "ICMP",
+  "en": "ICMP"
+ },
+ "pingModeProxyGet": {
+  "ru": "Через прокси GET",
+  "en": "Via proxy GET"
+ },
+ "pingModeProxyHead": {
+  "ru": "Через прокси HEAD",
+  "en": "Via proxy HEAD"
+ },
+ "pingResultLabel": {
+  "ru": "Результат пинга",
+  "en": "Ping result"
+ },
+ "pingResultTime": {
+  "ru": "Время",
+  "en": "Time"
+ },
+ "pingResultIcon": {
+  "ru": "Значок",
+  "en": "Icon"
+ },
+ "pingResultBoth": {
+  "ru": "Значок и значение",
+  "en": "Icon + value"
+ },
+ "scanQrTitle": {
+  "ru": "Сканирование QR",
+  "en": "Scan QR"
+ },
+ "readyToScan": {
+  "ru": "Готово к сканированию",
+  "en": "Ready to scan"
+ },
+ "subscriptionOrLocationUri": {
+  "ru": "Подписка или URI локации",
+  "en": "Subscription or location URI"
+ },
+ "cameraPermissionDenied": {
+  "ru": "Доступ к камере запрещён",
+  "en": "Camera permission denied"
+ },
+ "cameraUnavailable": {
+  "ru": "Камера недоступна",
+  "en": "Camera unavailable"
+ },
+ "upToDate": {
+  "ru": "Установлена последняя версия",
+  "en": "IMBA is up to date"
+ },
+ "updateServiceUnavailable": {
+  "ru": "Служба обновлений недоступна",
+  "en": "Update service unavailable"
+ },
+ "updateCheckFailed": {
+  "ru": "Не удалось проверить обновления",
+  "en": "Update check failed"
+ },
+ "allowInstallUpdates": {
+  "ru": "Разрешите IMBA устанавливать обновления и нажмите «Скачать» снова",
+  "en": "Allow IMBA to install updates, then tap Download again"
+ },
+ "locationQr": {
+  "ru": "QR локации",
+  "en": "Location QR"
+ },
+ "subscriptionQr": {
+  "ru": "QR подписки",
+  "en": "Subscription QR"
+ },
+ "subscriptionUpdated": {
+  "ru": "Подписка обновлена",
+  "en": "Subscription updated"
+ },
+ "subscriptionNotUpdated": {
+  "ru": "Подписка не обновлена",
+  "en": "Subscription not updated"
+ },
+ "subscriptionExpiringSoon": {
+  "ru": "Подписка скоро закончится",
+  "en": "Subscription expiring soon"
+ },
+ "updateBannerTitle": {
+  "ru": "Обновите приложение",
+  "en": "Update available"
+ },
+ "updateBannerAction": {
+  "ru": "Обновить",
+  "en": "Update"
+ },
+ "updateManual": {
+  "ru": "Скачать с GitHub",
+  "en": "Download from GitHub"
+ },
+ "addLocationFirst": {
+  "ru": "Сначала добавьте локацию",
+  "en": "Add a location first"
+ },
+ "completeActiveLocationFirst": {
+  "ru": "Сначала завершите настройку активной локации",
+  "en": "Complete active location first"
+ },
+ "addValidLocationFirst": {
+  "ru": "Сначала добавьте корректную локацию",
+  "en": "Add a valid location first"
+ },
+ "encryptionKey": {
+  "ru": "Ключ шифрования",
+  "en": "Encryption key"
+ },
+ "serverHost": {
+  "ru": "Хост сервера",
+  "en": "Server host"
+ },
+ "transportToRelay": {
+  "ru": "Транспорт (до TURN-ретранслятора)",
+  "en": "Transport (to TURN relay)"
+ },
+ "modeTunnelPayload": {
+  "ru": "Режим (нагрузка туннеля)",
+  "en": "Mode (tunnel payload)"
+ },
+ "obfuscationProfile": {
+  "ru": "Профиль обфускации",
+  "en": "Obfuscation profile"
+ },
+ "obfuscationKey": {
+  "ru": "Ключ обфускации",
+  "en": "Obfuscation key"
+ },
+ "streamsParallel": {
+  "ru": "Потоки (параллельные ретрансляторы)",
+  "en": "Streams (parallel relays)"
+ },
+ "privateKey": {
+  "ru": "Приватный ключ",
+  "en": "Private key"
+ },
+ "peerPublicKey": {
+  "ru": "Публичный ключ пира",
+  "en": "Peer public key"
+ },
+ "addressField": {
+  "ru": "Адрес",
+  "en": "Address"
+ },
+ "listenPort": {
+  "ru": "Порт прослушивания",
+  "en": "Listen port"
+ },
+ "allowedIps": {
+  "ru": "Разрешённые IP",
+  "en": "Allowed IPs"
+ },
+ "muxMultiplex": {
+  "ru": "Mux (мультиплексирование)",
+  "en": "Mux (multiplex)"
+ },
+ "muxProtocol": {
+  "ru": "Протокол Mux",
+  "en": "Mux protocol"
+ },
+ "maxStreamsField": {
+  "ru": "Макс. потоков",
+  "en": "Max streams"
+ },
+ "sniffDestination": {
+  "ru": "Определение назначения (sniff)",
+  "en": "Sniff destination"
+ },
+ "tlsFragmentXray": {
+  "ru": "Фрагментация TLS (анти-DPI, Xray)",
+  "en": "TLS fragment (anti-DPI, Xray)"
+ },
+ "coreAuto": {
+  "ru": "Авто",
+  "en": "Auto"
+ },
+ "settingsSectionConnection": {
+  "ru": "ПОДКЛЮЧЕНИЕ",
+  "en": "CONNECTION"
+ },
+ "notificationsSettingsTitle": {
+  "ru": "Уведомления",
+  "en": "Notifications"
+ },
+ "notificationsSettingsSubtitle": {
+  "ru": "Скорость и пинг в шторке, окончание подписки",
+  "en": "Speed and ping in the shade, subscription expiry"
+ },
+ "advancedSettingsTitle": {
+  "ru": "Дополнительно",
+  "en": "Advanced"
+ },
+ "advancedSettingsSubtitle": {
+  "ru": "Движок VLESS, схемы URL, редактор конфигураций",
+  "en": "VLESS engine, URL schemes, config editing"
+ },
+ "aboutTitle": {
+  "ru": "О приложении",
+  "en": "About"
+ },
+ "aboutSubtitle": {
+  "ru": "обновления, журнал, помощь",
+  "en": "updates, log, help"
+ },
+ "coreVersionsLabel": {
+  "ru": "Версии ядер",
+  "en": "Core versions"
+ },
+ "themeSection": {
+  "ru": "Тема",
+  "en": "Theme"
+ },
+ "startupSection": {
+  "ru": "Поведение",
+  "en": "Behavior"
+ },
+ "homeButtonsSection": {
+  "ru": "Кнопки",
+  "en": "Buttons"
+ },
+ "homeListSection": {
+  "ru": "Список конфигураций",
+  "en": "Configuration list"
+ },
+ "homeSubscriptionsSection": {
+  "ru": "Подписки",
+  "en": "Subscriptions"
+ },
+ "listViewTitle": {
+  "ru": "Вид списка",
+  "en": "List view"
+ },
+ "listViewSubtitle": {
+  "ru": "Как выглядят главный экран и список серверов",
+  "en": "How the home screen and the server list look"
+ },
+ "deletionSection": {
+  "ru": "Удаление",
+  "en": "Deleting"
+ },
+ "pingSettingsTitle": {
+  "ru": "Настройки пинга",
+  "en": "Ping settings"
+ },
+ "pingSpeedSection": {
+  "ru": "Скорость проверки",
+  "en": "Check speed"
+ },
+ "menuCleanupSection": {
+  "ru": "Очистка",
+  "en": "Clean up"
+ },
+ "settingsSectionApp": {
+  "ru": "Приложение",
+  "en": "App"
+ },
+ "settingsSectionMore": {
+  "ru": "Ещё",
+  "en": "More"
+ },
+ "notificationVpnSection": {
+  "ru": "Уведомление VPN",
+  "en": "VPN notification"
+ },
+ "advancedConfigsSection": {
+  "ru": "Конфигурации и ссылки",
+  "en": "Configs and links"
+ },
+ "helpSection": {
+  "ru": "Помощь",
+  "en": "Help"
+ },
+ "deviceSection": {
+  "ru": "Устройство",
+  "en": "Device"
+ },
+ "addTitle": {
+  "ru": "Добавить",
+  "en": "Add"
+ },
+ "addLinkLabel": {
+  "ru": "Ссылка, ключ или конфигурация",
+  "en": "Link, key, or config"
+ },
+ "addPaste": {
+  "ru": "Вставить",
+  "en": "Paste"
+ },
+ "addLinkHint": {
+  "ru": "JSON Xray/sing-box, AmneziaWG, OpenVPN .ovpn или ссылки — по одной в строке",
+  "en": "Xray/sing-box JSON, AmneziaWG, OpenVPN .ovpn, or links — one per line"
+ },
+ "addButton": {
+  "ru": "Добавить",
+  "en": "Add"
+ },
+ "addFromQr": {
+  "ru": "QR-код",
+  "en": "QR code"
+ },
+ "addFromFile": {
+  "ru": "Из файла",
+  "en": "From file"
+ },
+ "addNoSubscriptionSection": {
+  "ru": "Нет подписки?",
+  "en": "No subscription?"
+ },
+ "addFreeServersSubtitle": {
+  "ru": "Найдём рабочие в открытых списках",
+  "en": "We'll find working ones in public lists"
+ },
+ "addManualTitle": {
+  "ru": "Создать вручную",
+  "en": "Create manually"
+ },
+ "addManualSubtitle": {
+  "ru": "olcRTC, VK-TURN, Turnable, WireGuard и другие",
+  "en": "olcRTC, VK-TURN, Turnable, WireGuard and more"
+ },
+ "addDetectedJson": {
+  "ru": "Конфигурация JSON",
+  "en": "JSON config"
+ },
+ "freeServersHowMany": {
+  "ru": "Сколько проверить",
+  "en": "How many to check"
+ },
+ "freeServersSourceSection": {
+  "ru": "Источник",
+  "en": "Source"
+ },
+ "freeServersFind": {
+  "ru": "Найти серверы",
+  "en": "Find servers"
+ },
+ "manualIntro": {
+  "ru": "Выберите, через что пойдёт трафик. Поля для выбранного типа — на следующем шаге.",
+  "en": "Pick what the traffic goes through. The fields for it come next."
+ },
+ "manualViaServices": {
+  "ru": "Через звонки и сервисы",
+  "en": "Through calls and services"
+ },
+ "manualOwnServer": {
+  "ru": "Свой сервер",
+  "en": "Your own server"
+ },
+ "manualLinkNote": {
+  "ru": "VLESS, VMess, Trojan, Shadowsocks и Hysteria2 добавляются ссылкой — вставьте её на прошлом экране.",
+  "en": "VLESS, VMess, Trojan, Shadowsocks and Hysteria2 are added by link — paste it on the previous screen."
+ },
+ "engineStealthName": {
+  "ru": "olcRTC",
+  "en": "olcRTC"
+ },
+ "engineStealthDesc": {
+  "ru": "Туннель через комнату видеозвонка: Телемост, Jazz, MTS Link, VK Calls, Jitsi",
+  "en": "A tunnel through a video call room: Telemost, Jazz, MTS Link, VK Calls, Jitsi"
+ },
+ "engineChainName": {
+  "ru": "olcRTC + прокси",
+  "en": "olcRTC + proxy"
+ },
+ "engineChainDesc": {
+  "ru": "Ваш прокси внутри туннеля olcRTC",
+  "en": "Your proxy inside the olcRTC tunnel"
+ },
+ "engineVkTurnDesc": {
+  "ru": "WireGuard через TURN-серверы звонков VK",
+  "en": "WireGuard over VK call TURN servers"
+ },
+ "engineOpenFluxDesc": {
+  "ru": "Через Яндекс Документы или звонок MAX до своей ноды",
+  "en": "Through Yandex Docs or a MAX call to your own node"
+ },
+ "engineWireguardDesc": {
+  "ru": "Файл .conf или ключи вручную",
+  "en": "A .conf file or keys by hand"
+ },
+ "engineSnolcDesc": {
+  "ru": "Зашифрованный туннель по TCP до своей ноды",
+  "en": "An encrypted TCP tunnel to your own node"
+ },
+ "engineMasterDnsDesc": {
+  "ru": "Туннель через DNS-запросы — когда открыт только DNS",
+  "en": "A tunnel over DNS queries — for when only DNS gets through"
+ },
+ "engineStandardName": {
+  "ru": "Прокси напрямую",
+  "en": "Direct proxy"
+ },
+ "engineStandardDesc": {
+  "ru": "VLESS, VMess, Trojan, Shadowsocks — из ссылки или подписки",
+  "en": "VLESS, VMess, Trojan, Shadowsocks — from a link or a subscription"
+ },
+ "engineGroupProxy": {
+  "ru": "Прокси",
+  "en": "Proxy"
+ },
+ "engineTypeTitle": {
+  "ru": "Тип подключения",
+  "en": "Connection type"
+ },
+ "howToConnectSection": {
+  "ru": "Как подключаться",
+  "en": "How to connect"
+ },
+ "extraProtectionSection": {
+  "ru": "Дополнительная защита",
+  "en": "Extra protection"
+ },
+ "warpSubtitle": {
+  "ru": "Выход в интернет через Cloudflare WARP",
+  "en": "Go out to the internet through Cloudflare WARP"
+ },
+ "autoInstallTitle": {
+  "ru": "Установить сервер на VPS",
+  "en": "Install the server on a VPS"
+ },
+ "autoInstallText": {
+  "ru": "Подключимся к вашему VPS по SSH, поставим сервер и сами заполним поля ниже. Нужны только IP и пароль.",
+  "en": "We'll connect to your VPS over SSH, install the server and fill in the fields below. All it takes is the IP and the password."
+ },
+ "autoInstallButton": {
+  "ru": "Установить на VPS",
+  "en": "Install on VPS"
+ },
+ "autoInstallOrManual": {
+  "ru": "Или заполните поля ниже вручную",
+  "en": "Or fill in the fields below by hand"
+ },
+ "deleteLocationButton": {
+  "ru": "Удалить сервер",
+  "en": "Delete server"
+ },
+ "subscriptionActionRefresh": {
+  "ru": "Обновить",
+  "en": "Refresh"
+ },
+ "subscriptionActionShare": {
+  "ru": "Поделиться",
+  "en": "Share"
+ },
+ "subscriptionActionPanel": {
+  "ru": "Панель",
+  "en": "Panel"
+ },
+ "subscriptionForAllServers": {
+  "ru": "Для всех серверов подписки",
+  "en": "For every server of the subscription"
+ }
+}
