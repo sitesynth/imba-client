@@ -286,12 +286,14 @@ object ImbaAuth {
     internal suspend fun callApi(
         path: String,
         method: String,
-        body: Map<String, String>,
+        rawBody: Map<String, String>,
         login: Boolean,
         successText: String?,
         errorText: String?,
     ): JsonObject? {
         if (!path.startsWith("/v1/") || ".." in path || "://" in path || ' ' in path) return null
+        // the site trims the email too: a space from paste or autofill must not turn a right password into «wrong password»
+        val body = rawBody.mapValues { (k, v) -> if (k == "email") v.trim() else v }
         var code = 0
         var answer: JsonObject? = null
         runCatching {

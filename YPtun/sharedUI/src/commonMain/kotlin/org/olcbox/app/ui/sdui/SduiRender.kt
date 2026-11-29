@@ -150,7 +150,7 @@ internal class SduiHost(
                 val ok = org.olcbox.app.ui.auth.ImbaAuth.callApi(
                     path = path,
                     method = a.method ?: "POST",
-                    body = a.body.orEmpty().mapValues { fill(it.value) },
+                    rawBody = a.body.orEmpty().mapValues { fill(it.value) },
                     login = a.login == true,
                     successText = a.successText,
                     errorText = a.errorText,
