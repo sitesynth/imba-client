@@ -125,7 +125,7 @@ internal object SduiSchema {
     private const val MAX_NODES = 500
     private const val MAX_DEPTH = 24
 
-    val containers = setOf("column", "row", "box", "card", "scroll", "grid", "list")
+    val containers = setOf("column", "row", "box", "card", "scroll", "grid", "list", "menu")
     val leaves = setOf("text", "button", "icon", "image", "divider", "spacer", "banner", "widget", "input", "icon_button")
     /** Widgets that emit several rows into a scrolling list; each may appear once per scroll list. */
     val lazyWidgets = setOf("server_list", "subscriptions_refresh", "selection_bar")

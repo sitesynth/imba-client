@@ -2019,6 +2019,8 @@ private fun LocationSelectorRow(
             selectionMode = selectionMode,
             isChecked = isChecked,
             onSettingsClick = onSettings,
+            // servers from a subscription are managed by the provider: no per-server settings for them
+            settingsEnabled = location.subscriptionUrl.isNullOrBlank(),
             onLongClick = onLongPress,
             onClick = onClick,
             isPinned = isPinned,
@@ -2035,6 +2037,8 @@ private fun LocationSelectorRow(
             selectionMode = selectionMode,
             isChecked = isChecked,
             onSettingsClick = onSettings,
+            // servers from a subscription are managed by the provider: no per-server settings for them
+            settingsEnabled = location.subscriptionUrl.isNullOrBlank(),
             onLongClick = onLongPress,
             onClick = onClick,
             isPinned = isPinned,

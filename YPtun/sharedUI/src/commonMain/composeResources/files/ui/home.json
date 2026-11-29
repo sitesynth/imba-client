@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 10,
+  "rev": 11,
   "screen": "home",
   "top": [
     {
@@ -52,8 +52,62 @@
           }
         },
         {
-          "type": "widget",
-          "widget": "overflow_menu"
+          "type": "menu",
+          "children": [
+            {
+              "type": "button",
+              "icon": "refresh",
+              "i18n": {
+                "ru": "Обновить подписки",
+                "en": "Refresh subscriptions"
+              },
+              "action": {
+                "name": "refresh_subscriptions"
+              }
+            },
+            {
+              "type": "button",
+              "icon": "bell",
+              "i18n": {
+                "ru": "Сообщения и поддержка",
+                "en": "Messages & support"
+              },
+              "action": {
+                "name": "open_screen",
+                "screen": "inbox"
+              }
+            },
+            {
+              "type": "button",
+              "icon": "info",
+              "i18n": {
+                "ru": "Логи подключения",
+                "en": "Connection logs"
+              },
+              "action": {
+                "name": "open_logs"
+              }
+            },
+            {
+              "type": "divider"
+            },
+            {
+              "type": "button",
+              "icon": "close",
+              "when": {
+                "platform": [
+                  "desktop"
+                ]
+              },
+              "i18n": {
+                "ru": "Выйти из приложения",
+                "en": "Quit"
+              },
+              "action": {
+                "name": "exit"
+              }
+            }
+          ]
         },
         {
           "type": "icon_button",

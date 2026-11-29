@@ -103,3 +103,5 @@ connect_toggle, auto_connect, open_add_sheet, open_settings, open_logs, paste_cl
 - `icon_button` — иконка-кнопка: `icon`, `action`, `text` (подсказка для экранных чтецов).
 - Виджеты частей шапки: `logo`, `bell` (бейдж + общий чат), `overflow_menu` (⋮). Старый `app_bar` целиком тоже работает.
 - `list` + `columns: 2` — строки сеткой (карточки тарифов в две колонки, одинаковой высоты).
+
+- `menu` — кнопка ⋮ с выпадающим списком: `children` — пункты (`button` с `text`/`i18n`, `icon`, `action`) и `divider`.

@@ -820,7 +820,7 @@ private fun AppSettingsHubContent(
             modifier = Modifier.padding(start = 2.dp, bottom = 4.dp)
         )
 
-        SettingsSearchBar(searchQuery, onSearchQueryChange)
+        if (IMBA_FULL_SETTINGS) SettingsSearchBar(searchQuery, onSearchQueryChange)
         if (searchQuery.isNotBlank()) {
             SettingsSearchResults(SettingsSearch.search(searchEntries, searchQuery), onSearchPick)
         } else {
@@ -833,6 +833,7 @@ private fun AppSettingsHubContent(
                 enabled = enabled,
                 onClick = { onOpen(AppSettingsRoute.ConnectionSettings) }
             )
+            if (IMBA_FULL_SETTINGS) {
             SettingsCardDivider()
             // The legacy standalone "Routing & rules" screen has been folded into routing profiles.
             SettingsCardRow(
@@ -848,6 +849,7 @@ private fun AppSettingsHubContent(
                 icon = Icons.Outlined.Dns,
                 onClick = { onOpen(AppSettingsRoute.Traffic) }
             )
+            }
         }
 
         SettingsCaption(s.settingsSectionApp)
@@ -865,6 +867,7 @@ private fun AppSettingsHubContent(
                 icon = Icons.Outlined.Palette,
                 onClick = { onOpen(AppSettingsRoute.Appearance) }
             )
+            if (IMBA_FULL_SETTINGS) {
             SettingsCardDivider()
             SettingsCardRow(
                 title = s.pingSettings,
@@ -879,10 +882,12 @@ private fun AppSettingsHubContent(
                 icon = Icons.Outlined.Lock,
                 onClick = { onOpen(AppSettingsRoute.Privacy) }
             )
+            }
         }
 
         SettingsCaption(s.settingsSectionMore)
         SettingsCard {
+            if (IMBA_FULL_SETTINGS) {
             SettingsCardRow(
                 title = s.advancedSettingsTitle,
                 subtitle = s.advancedSettingsSubtitle,
@@ -899,6 +904,7 @@ private fun AppSettingsHubContent(
                 )
             }
             SettingsCardDivider()
+            }
             SettingsCardRow(
                 title = s.aboutTitle,
                 subtitle = "${CurrentAppInfo.value.version} · ${s.aboutSubtitle}",
@@ -1030,6 +1036,7 @@ private fun ConnectionSettingsContent(
         Spacer(Modifier.height(20.dp))
 
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (IMBA_FULL_SETTINGS) {
             SettingsCard {
                 SettingsCardRow(
                     title = s.connectionMode,
@@ -1059,6 +1066,7 @@ private fun ConnectionSettingsContent(
                     )
                 }
             }
+            }
 
             RoutingToggleRow(
                 title = s.setSystemProxyTitle,
@@ -1066,6 +1074,7 @@ private fun ConnectionSettingsContent(
                 checked = appBehavior.setSystemProxy
             ) { onAppBehaviorChanged(appBehavior.copy(setSystemProxy = it)) }
 
+            if (IMBA_FULL_SETTINGS) {
             RoutingToggleRow(
                 title = s.telegramProxyTitle,
                 subtitle = s.telegramProxySubtitle,
@@ -1181,6 +1190,7 @@ private fun ConnectionSettingsContent(
                         }
                     }
                 }
+            }
 
             // What happens on launch sits with the connection it starts.
             SettingsCaption(s.startupSection)
@@ -3592,17 +3602,19 @@ private fun AboutContent(
 
         SettingsCaption(s.helpSection)
         SettingsCard {
+            if (IMBA_FULL_SETTINGS) {
             SettingsCardRow(
                 title = s.howToConnect,
                 icon = Icons.AutoMirrored.Outlined.HelpOutline,
                 onClick = { SettingsPlatform.openUri("https://t.me/IMBA") }
             )
             SettingsCardDivider()
+            }
             SettingsCardRow(
                 title = s.community,
-                value = "t.me/IMBA",
+                value = "t.me/imba_run",
                 icon = Icons.Rounded.Person,
-                onClick = { SettingsPlatform.openUri("https://t.me/IMBA") }
+                onClick = { SettingsPlatform.openUri("https://t.me/imba_run") }
             )
             SettingsCardDivider()
             SettingsCardRow(
@@ -3611,6 +3623,7 @@ private fun AboutContent(
                 icon = Icons.Outlined.History,
                 onClick = onLogsClick
             )
+            if (IMBA_FULL_SETTINGS) {
             SettingsCardDivider()
             SettingsCardRow(
                 title = s.copyFullConfig,
@@ -3618,8 +3631,10 @@ private fun AboutContent(
                 showChevron = false,
                 onClick = onCopyConfigClick
             )
+            }
         }
 
+        if (IMBA_FULL_SETTINGS) {
         SettingsCaption(s.coreVersionsLabel)
         // Every version comes from the running core (yptuncore), like libbox/xraybridge do on Android.
         fun ver(core: CoreName) = runCatching { SettingsPlatform.coreVersion(core) }.getOrNull()?.ifBlank { null } ?: "—"
@@ -3647,6 +3662,7 @@ private fun AboutContent(
                 SettingsCardRow(title = name, value = version, showChevron = false)
             }
         }
+        }
 
         SettingsCaption(s.deviceSection)
         SettingsCard {
@@ -3673,7 +3689,7 @@ private fun AboutContent(
             SettingsCardRow(
                 title = s.termsOfUse,
                 icon = Icons.Outlined.Shield,
-                onClick = { SettingsPlatform.openUri("https://yanisplugg.github.io/yptun/terms.html") }
+                onClick = { SettingsPlatform.openUri("https://imba.run/terms") }
             )
         }
     }
@@ -3899,6 +3915,9 @@ private fun UrlSchemeRow(scheme: String, clipboard: androidx.compose.ui.platform
         }
     }
 }
+
+/** IMBA shows only the settings its users need; the rest of the upstream YPtun settings stays in the code behind this flag. */
+private const val IMBA_FULL_SETTINGS = false
 
 private sealed class AppSettingsRoute(val depth: Int) {
     object Hub : AppSettingsRoute(0)

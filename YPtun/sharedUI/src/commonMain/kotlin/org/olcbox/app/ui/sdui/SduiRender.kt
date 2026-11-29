@@ -35,6 +35,7 @@ import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Public
@@ -243,6 +244,7 @@ internal fun SduiNodeView(n: SduiNode, host: SduiHost, extra: Modifier) {
         }
         "scroll" -> SduiScroll(n, host, extra)
         "list" -> SduiApiList(n, host, extra)
+        "menu" -> SduiMenu(n, host, extra)
         "grid" -> {
             val cols = (n.columns ?: 2).coerceIn(1, 6)
             val sp = (n.spacing ?: 8f).dp
@@ -339,6 +341,31 @@ private fun androidx.compose.foundation.layout.RowScope.SduiRowKids(n: SduiNode,
     n.children.forEach { c ->
         if (c.type in known && c.visible(host)) {
             SduiNodeView(c, host, if (c.weight != null) Modifier.weight(c.weight) else Modifier)
+        }
+    }
+}
+
+/** ⋮ button with a dropdown; `children` are its items (buttons: text/i18n, icon, action). */
+@Composable
+private fun SduiMenu(n: SduiNode, host: SduiHost, extra: Modifier) {
+    var open by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    Box(n.mod(extra)) {
+        androidx.compose.material3.IconButton(onClick = { open = true }) {
+            Icon(sduiIcon(n.icon) ?: androidx.compose.material.icons.Icons.Rounded.MoreVert, contentDescription = "Menu", tint = MaterialTheme.colorScheme.onSurface)
+        }
+        androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            n.children.filter { it.type in known && it.visible(host) }.forEach { item ->
+                if (item.type == "divider") {
+                    androidx.compose.material3.HorizontalDivider()
+                } else {
+                    val img = sduiIcon(item.icon)
+                    androidx.compose.material3.DropdownMenuItem(
+                        text = { Text(host.text(item)) },
+                        leadingIcon = if (img != null) { { Icon(img, contentDescription = null) } } else null,
+                        onClick = { open = false; host.dispatch(item.action) },
+                    )
+                }
+            }
         }
     }
 }
