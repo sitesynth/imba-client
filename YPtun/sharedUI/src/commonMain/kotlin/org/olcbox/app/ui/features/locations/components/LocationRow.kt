@@ -126,7 +126,7 @@ private val SpeedUpBlue = Color(0xFF3B82F6)
  * Formats a bytes/sec rate compactly (B/s, KB/s, MB/s) using integer math so it stays
  * multiplatform-safe (no String.format / locale).
  */
-private fun formatSpeedRate(bytesPerSec: Long): String {
+internal fun formatSpeedRate(bytesPerSec: Long): String {
     val b = bytesPerSec.coerceAtLeast(0L)
     return when {
         b >= 1024L * 1024L -> {

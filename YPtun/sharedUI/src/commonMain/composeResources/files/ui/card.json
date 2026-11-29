@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "rev": 1,
+  "rev": 2,
   "screen": "card",
   "top": [
     {
       "type": "row",
       "fill": "width",
-      "arrange": "around",
+      "arrange": "between",
       "padding_v": 4,
       "padding_h": 8,
       "when": {
@@ -208,8 +208,13 @@
           ],
           "bg": "#FFD731",
           "show_if": "{{me_cards_count}}!=0"
+        },
+        {
+          "type": "widget",
+          "widget": "traffic_status"
         }
-      ]
+      ],
+      "align": "center"
     }
   ],
   "body": [

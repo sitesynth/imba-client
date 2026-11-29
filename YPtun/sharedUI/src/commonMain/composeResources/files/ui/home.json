@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "rev": 14,
+  "rev": 15,
   "screen": "home",
   "top": [
     {
       "type": "row",
       "fill": "width",
-      "arrange": "around",
+      "arrange": "between",
       "padding_v": 4,
       "padding_h": 8,
       "when": {
@@ -208,8 +208,13 @@
             }
           ],
           "show_if": "{{me_cards_count}}!=0"
+        },
+        {
+          "type": "widget",
+          "widget": "traffic_status"
         }
-      ]
+      ],
+      "align": "center"
     },
     {
       "type": "row",

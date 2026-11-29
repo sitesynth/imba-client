@@ -891,6 +891,24 @@ fun HomeScreen(
                 )
             })
             put("connect_button", SduiWidget { startControls() })
+            // like a phone's status bar: live speed while connected, traffic used / available of the subscription
+            put("traffic_status", SduiWidget {
+                val speed = org.olcbox.app.ui.features.locations.components.LocalConnectedSpeed.current
+                val sub = locations.firstNotNullOfOrNull { it.metadata?.subscription }
+                val used = sub?.used?.takeIf { it.isNotBlank() }
+                val total = sub?.available?.takeIf { it.isNotBlank() }
+                Column(horizontalAlignment = Alignment.End) {
+                    if (speed != null) {
+                        Text(
+                            "↓ ${org.olcbox.app.ui.features.locations.components.formatSpeedRate(speed.downBytesPerSec)}  ↑ ${org.olcbox.app.ui.features.locations.components.formatSpeedRate(speed.upBytesPerSec)}",
+                            fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    if (used != null || total != null) {
+                        Text("${used ?: "0"} / ${total ?: "∞"}", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            })
             put("bypass_switch", SduiWidget { BypassSwitch(bypassMode) { BypassMode.set(it) } })
             put("session_chip", SduiWidget(visible = { state.isVpnConnected && appBehavior?.hideSessionButton != true }) {
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {

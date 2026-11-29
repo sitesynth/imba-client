@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 1,
+  "rev": 2,
   "screen": "esim",
   "on_open": {
     "name": "refresh_account"
@@ -9,7 +9,7 @@
     {
       "type": "row",
       "fill": "width",
-      "arrange": "around",
+      "arrange": "between",
       "padding_v": 4,
       "padding_h": 8,
       "when": {
@@ -211,8 +211,13 @@
             }
           ],
           "show_if": "{{me_cards_count}}!=0"
+        },
+        {
+          "type": "widget",
+          "widget": "traffic_status"
         }
-      ]
+      ],
+      "align": "center"
     }
   ],
   "body": [

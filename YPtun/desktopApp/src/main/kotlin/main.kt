@@ -1027,7 +1027,7 @@ private fun runApp(args: Array<String>) = application {
                 org.olcbox.app.ui.features.locations.components.LocalHideEndpointWhenDescription provides
                     appBehavior.hideEndpointWhenDescription,
                 org.olcbox.app.ui.features.locations.components.LocalConnectedSpeed provides
-                    (if (appBehavior.showSpeedOnHome && homeState.isVpnConnected) liveSpeed else null),
+                    (if (homeState.isVpnConnected) liveSpeed else null),
             ) {
             // Compose Desktop windows have no background of their own: the AWT frame is bare white
             // until Skia paints, and any frame where the content is not fully opaque — every screen

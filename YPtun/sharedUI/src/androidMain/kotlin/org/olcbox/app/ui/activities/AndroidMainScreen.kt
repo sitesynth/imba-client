@@ -470,7 +470,7 @@ fun AndroidMainScreen(
         org.olcbox.app.ui.features.locations.components.LocalShowSubscriptionIcons provides appBehavior.showSubscriptionIcons,
         org.olcbox.app.ui.features.locations.components.LocalHideEndpointWhenDescription provides appBehavior.hideEndpointWhenDescription,
         org.olcbox.app.ui.features.locations.components.LocalConnectedSpeed provides
-            (if (appBehavior.showSpeedOnHome && isVpnConnected) liveSpeed else null),
+            (if (isVpnConnected) liveSpeed else null),
         org.olcbox.app.ui.sdui.LocalSduiPlatform provides "android",
         org.olcbox.app.ui.sdui.LocalSduiOs provides "android",
         org.olcbox.app.ui.sdui.LocalSduiActions provides
