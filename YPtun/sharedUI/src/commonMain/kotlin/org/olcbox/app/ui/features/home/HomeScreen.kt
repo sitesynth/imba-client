@@ -722,14 +722,15 @@ fun HomeScreen(
 
         }
 
-        // The account's servers are measured once when the list is ready (there is no ping button in the IMBA list),
-        // so every row shows its latency.
-        var autoPinged by remember { mutableStateOf(false) }
-        LaunchedEffect(locationViewModel.hasLoadedLocations, locations.size) {
-            if (!autoPinged && locationViewModel.hasLoadedLocations && locations.isNotEmpty()) {
-                autoPinged = true
+        // The account's servers are measured as soon as the list is ready and then every minute (there is no ping
+        // button in the IMBA list), so every row always shows a fresh latency.
+        LaunchedEffect(locationViewModel.hasLoadedLocations, locations.isNotEmpty()) {
+            if (locationViewModel.hasLoadedLocations && locations.isNotEmpty()) {
                 kotlinx.coroutines.delay(1_500)
-                refreshHttpPings()
+                while (true) {
+                    refreshHttpPings()
+                    kotlinx.coroutines.delay(60_000)
+                }
             }
         }
 

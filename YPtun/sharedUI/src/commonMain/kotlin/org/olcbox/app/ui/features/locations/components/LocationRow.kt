@@ -287,23 +287,8 @@ fun LocationRow(
             }
 
             pingMs != null -> {
-                if (iconResult) {
-                    PingGlyph(
-                        imageVector = Icons.Rounded.CheckCircle,
-                        contentDescription = org.olcbox.app.ui.i18n.LocalStrings.current.pingOnline,
-                        tint = PingOkGreen,
-                        modifier = Modifier.size(20.dp),
-                        text = "$pingMs ms",
-                        fontSize = 14.sp,
-                    )
-                } else {
-                    Text(
-                        text = "$pingMs ms",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                // always the latency, with a green lamp
+                PingLamp(PingOkGreen, "$pingMs ms", MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             isVkTurn -> WhitelistBypassBadge()
@@ -318,23 +303,7 @@ fun LocationRow(
             }
 
             isError -> {
-                if (iconResult) {
-                    PingGlyph(
-                        imageVector = Icons.Rounded.Cancel,
-                        contentDescription = org.olcbox.app.ui.i18n.LocalStrings.current.pingOffline,
-                        tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(20.dp),
-                        text = org.olcbox.app.ui.i18n.LocalStrings.current.pingOffline,
-                        fontSize = 14.sp,
-                    )
-                } else {
-                    Text(
-                        text = org.olcbox.app.ui.i18n.LocalStrings.current.pingOffline,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
+                PingLamp(MaterialTheme.colorScheme.error, org.olcbox.app.ui.i18n.LocalStrings.current.pingOffline, MaterialTheme.colorScheme.error)
             }
         }
 
@@ -375,6 +344,16 @@ fun LocationRow(
         Spacer(modifier = Modifier.width(8.dp))
 
         LocationSelectionIndicator(isSelected = isSelected)
+    }
+}
+
+/** Coloured lamp followed by the latency text (green = answers, red = offline). */
+@Composable
+private fun PingLamp(lamp: Color, text: String, textColor: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(10.dp).clip(CircleShape).background(lamp))
+        Spacer(Modifier.width(6.dp))
+        Text(text = text, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = textColor, maxLines = 1)
     }
 }
 
