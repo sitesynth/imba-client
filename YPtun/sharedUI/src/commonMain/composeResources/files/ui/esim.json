@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 81,
+  "rev": 90,
   "screen": "esim",
   "on_open": {
     "name": "refresh_account"
@@ -333,12 +333,12 @@
         },
         {
           "type": "text",
-          "i18n": {
-            "ru": "Выберите страну, затем пакет трафика. Оплата с баланса.",
-            "en": "Pick a country, then a data plan. Paid from your balance."
-          },
           "size": 13,
-          "color": "onSurfaceVariant"
+          "color": "onSurfaceVariant",
+          "i18n": {
+            "ru": "Списание с баланса IMBA",
+            "en": "Paid from your IMBA balance"
+          }
         },
         {
           "type": "row",
@@ -347,9 +347,47 @@
           "spacing": 10,
           "bg": "#FFFFFF",
           "border": 2,
-          "radius": 23,
-          "padding_start": 16,
-          "padding_end": 8,
+          "radius": 26,
+          "padding_start": 18,
+          "padding_end": 10,
+          "padding_v": 6,
+          "show_if": "{{form.country}}==",
+          "children": [
+            {
+              "type": "icon",
+              "icon": "search",
+              "size": 20,
+              "color": "#8A8A8A"
+            },
+            {
+              "type": "input",
+              "id": "q",
+              "variant": "text",
+              "weight": 1,
+              "options": {
+                "plain": "1",
+                "font": "14",
+                "pad_v": "10",
+                "pad_h": "2",
+                "radius": "23"
+              },
+              "i18n": {
+                "ru": "Введи страну назначения…",
+                "en": "Enter a destination…"
+              }
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "fill": "width",
+          "align": "center",
+          "spacing": 10,
+          "bg": "#FFFFFF",
+          "border": 2,
+          "radius": 26,
+          "padding_start": 18,
+          "padding_end": 10,
           "padding_v": 8,
           "show_if": "{{form.country}}!=",
           "children": [
@@ -400,809 +438,8 @@
           "color": "onSurfaceVariant",
           "show_if": "{{form.country}}==",
           "i18n": {
-            "ru": "Популярные",
-            "en": "Popular"
-          }
-        },
-        {
-          "type": "grid",
-          "columns": 2,
-          "fill": "width",
-          "spacing": 8,
-          "show_if": "{{form.country}}==",
-          "children": [
-            {
-              "type": "card",
-              "fill": "width",
-              "padding_h": 12,
-              "padding_v": 10,
-              "radius": 23,
-              "bg": "#FFFFFF",
-              "action": {
-                "name": "set",
-                "key": "country",
-                "value": "TR",
-                "then": {
-                  "name": "set",
-                  "key": "country_name",
-                  "value": "Турция"
-                }
-              },
-              "children": [
-                {
-                  "type": "row",
-                  "fill": "width",
-                  "align": "center",
-                  "spacing": 10,
-                  "children": [
-                    {
-                      "type": "icon",
-                      "icon": "country:TR",
-                      "size": 28
-                    },
-                    {
-                      "type": "text",
-                      "bold": true,
-                      "size": 14,
-                      "text": "Турция"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "card",
-              "fill": "width",
-              "padding_h": 12,
-              "padding_v": 10,
-              "radius": 23,
-              "bg": "#FFFFFF",
-              "action": {
-                "name": "set",
-                "key": "country",
-                "value": "TH",
-                "then": {
-                  "name": "set",
-                  "key": "country_name",
-                  "value": "Таиланд"
-                }
-              },
-              "children": [
-                {
-                  "type": "row",
-                  "fill": "width",
-                  "align": "center",
-                  "spacing": 10,
-                  "children": [
-                    {
-                      "type": "icon",
-                      "icon": "country:TH",
-                      "size": 28
-                    },
-                    {
-                      "type": "text",
-                      "bold": true,
-                      "size": 14,
-                      "text": "Таиланд"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "card",
-              "fill": "width",
-              "padding_h": 12,
-              "padding_v": 10,
-              "radius": 23,
-              "bg": "#FFFFFF",
-              "action": {
-                "name": "set",
-                "key": "country",
-                "value": "AE",
-                "then": {
-                  "name": "set",
-                  "key": "country_name",
-                  "value": "ОАЭ"
-                }
-              },
-              "children": [
-                {
-                  "type": "row",
-                  "fill": "width",
-                  "align": "center",
-                  "spacing": 10,
-                  "children": [
-                    {
-                      "type": "icon",
-                      "icon": "country:AE",
-                      "size": 28
-                    },
-                    {
-                      "type": "text",
-                      "bold": true,
-                      "size": 14,
-                      "text": "ОАЭ"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "card",
-              "fill": "width",
-              "padding_h": 12,
-              "padding_v": 10,
-              "radius": 23,
-              "bg": "#FFFFFF",
-              "action": {
-                "name": "set",
-                "key": "country",
-                "value": "EG",
-                "then": {
-                  "name": "set",
-                  "key": "country_name",
-                  "value": "Египет"
-                }
-              },
-              "children": [
-                {
-                  "type": "row",
-                  "fill": "width",
-                  "align": "center",
-                  "spacing": 10,
-                  "children": [
-                    {
-                      "type": "icon",
-                      "icon": "country:EG",
-                      "size": 28
-                    },
-                    {
-                      "type": "text",
-                      "bold": true,
-                      "size": 14,
-                      "text": "Египет"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "card",
-              "fill": "width",
-              "padding_h": 12,
-              "padding_v": 10,
-              "radius": 23,
-              "bg": "#FFFFFF",
-              "action": {
-                "name": "set",
-                "key": "country",
-                "value": "DE",
-                "then": {
-                  "name": "set",
-                  "key": "country_name",
-                  "value": "Германия"
-                }
-              },
-              "children": [
-                {
-                  "type": "row",
-                  "fill": "width",
-                  "align": "center",
-                  "spacing": 10,
-                  "children": [
-                    {
-                      "type": "icon",
-                      "icon": "country:DE",
-                      "size": 28
-                    },
-                    {
-                      "type": "text",
-                      "bold": true,
-                      "size": 14,
-                      "text": "Германия"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "card",
-              "fill": "width",
-              "padding_h": 12,
-              "padding_v": 10,
-              "radius": 23,
-              "bg": "#FFFFFF",
-              "action": {
-                "name": "set",
-                "key": "country",
-                "value": "JP",
-                "then": {
-                  "name": "set",
-                  "key": "country_name",
-                  "value": "Япония"
-                }
-              },
-              "children": [
-                {
-                  "type": "row",
-                  "fill": "width",
-                  "align": "center",
-                  "spacing": 10,
-                  "children": [
-                    {
-                      "type": "icon",
-                      "icon": "country:JP",
-                      "size": 28
-                    },
-                    {
-                      "type": "text",
-                      "bold": true,
-                      "size": 14,
-                      "text": "Япония"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "card",
-              "fill": "width",
-              "padding_h": 12,
-              "padding_v": 10,
-              "radius": 23,
-              "bg": "#FFFFFF",
-              "action": {
-                "name": "set",
-                "key": "country",
-                "value": "CN",
-                "then": {
-                  "name": "set",
-                  "key": "country_name",
-                  "value": "Китай"
-                }
-              },
-              "children": [
-                {
-                  "type": "row",
-                  "fill": "width",
-                  "align": "center",
-                  "spacing": 10,
-                  "children": [
-                    {
-                      "type": "icon",
-                      "icon": "country:CN",
-                      "size": 28
-                    },
-                    {
-                      "type": "text",
-                      "bold": true,
-                      "size": 14,
-                      "text": "Китай"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "card",
-              "fill": "width",
-              "padding_h": 12,
-              "padding_v": 10,
-              "radius": 23,
-              "bg": "#FFFFFF",
-              "action": {
-                "name": "set",
-                "key": "country",
-                "value": "US",
-                "then": {
-                  "name": "set",
-                  "key": "country_name",
-                  "value": "США"
-                }
-              },
-              "children": [
-                {
-                  "type": "row",
-                  "fill": "width",
-                  "align": "center",
-                  "spacing": 10,
-                  "children": [
-                    {
-                      "type": "icon",
-                      "icon": "country:US",
-                      "size": 28
-                    },
-                    {
-                      "type": "text",
-                      "bold": true,
-                      "size": 14,
-                      "text": "США"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "card",
-              "fill": "width",
-              "padding_h": 12,
-              "padding_v": 10,
-              "radius": 23,
-              "bg": "#FFFFFF",
-              "action": {
-                "name": "set",
-                "key": "country",
-                "value": "SG",
-                "then": {
-                  "name": "set",
-                  "key": "country_name",
-                  "value": "Сингапур"
-                }
-              },
-              "children": [
-                {
-                  "type": "row",
-                  "fill": "width",
-                  "align": "center",
-                  "spacing": 10,
-                  "children": [
-                    {
-                      "type": "icon",
-                      "icon": "country:SG",
-                      "size": 28
-                    },
-                    {
-                      "type": "text",
-                      "bold": true,
-                      "size": 14,
-                      "text": "Сингапур"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "card",
-              "fill": "width",
-              "padding_h": 12,
-              "padding_v": 10,
-              "radius": 23,
-              "bg": "#FFFFFF",
-              "action": {
-                "name": "set",
-                "key": "country",
-                "value": "GE",
-                "then": {
-                  "name": "set",
-                  "key": "country_name",
-                  "value": "Грузия"
-                }
-              },
-              "children": [
-                {
-                  "type": "row",
-                  "fill": "width",
-                  "align": "center",
-                  "spacing": 10,
-                  "children": [
-                    {
-                      "type": "icon",
-                      "icon": "country:GE",
-                      "size": 28
-                    },
-                    {
-                      "type": "text",
-                      "bold": true,
-                      "size": 14,
-                      "text": "Грузия"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "card",
-              "fill": "width",
-              "padding_h": 12,
-              "padding_v": 10,
-              "radius": 23,
-              "bg": "#FFFFFF",
-              "action": {
-                "name": "set",
-                "key": "country",
-                "value": "AM",
-                "then": {
-                  "name": "set",
-                  "key": "country_name",
-                  "value": "Армения"
-                }
-              },
-              "children": [
-                {
-                  "type": "row",
-                  "fill": "width",
-                  "align": "center",
-                  "spacing": 10,
-                  "children": [
-                    {
-                      "type": "icon",
-                      "icon": "country:AM",
-                      "size": 28
-                    },
-                    {
-                      "type": "text",
-                      "bold": true,
-                      "size": 14,
-                      "text": "Армения"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "card",
-              "fill": "width",
-              "padding_h": 12,
-              "padding_v": 10,
-              "radius": 23,
-              "bg": "#FFFFFF",
-              "action": {
-                "name": "set",
-                "key": "country",
-                "value": "KZ",
-                "then": {
-                  "name": "set",
-                  "key": "country_name",
-                  "value": "Казахстан"
-                }
-              },
-              "children": [
-                {
-                  "type": "row",
-                  "fill": "width",
-                  "align": "center",
-                  "spacing": 10,
-                  "children": [
-                    {
-                      "type": "icon",
-                      "icon": "country:KZ",
-                      "size": 28
-                    },
-                    {
-                      "type": "text",
-                      "bold": true,
-                      "size": 14,
-                      "text": "Казахстан"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "card",
-              "fill": "width",
-              "padding_h": 12,
-              "padding_v": 10,
-              "radius": 23,
-              "bg": "#FFFFFF",
-              "action": {
-                "name": "set",
-                "key": "country",
-                "value": "IL",
-                "then": {
-                  "name": "set",
-                  "key": "country_name",
-                  "value": "Израиль"
-                }
-              },
-              "children": [
-                {
-                  "type": "row",
-                  "fill": "width",
-                  "align": "center",
-                  "spacing": 10,
-                  "children": [
-                    {
-                      "type": "icon",
-                      "icon": "country:IL",
-                      "size": 28
-                    },
-                    {
-                      "type": "text",
-                      "bold": true,
-                      "size": 14,
-                      "text": "Израиль"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "card",
-              "fill": "width",
-              "padding_h": 12,
-              "padding_v": 10,
-              "radius": 23,
-              "bg": "#FFFFFF",
-              "action": {
-                "name": "set",
-                "key": "country",
-                "value": "IN",
-                "then": {
-                  "name": "set",
-                  "key": "country_name",
-                  "value": "Индия"
-                }
-              },
-              "children": [
-                {
-                  "type": "row",
-                  "fill": "width",
-                  "align": "center",
-                  "spacing": 10,
-                  "children": [
-                    {
-                      "type": "icon",
-                      "icon": "country:IN",
-                      "size": 28
-                    },
-                    {
-                      "type": "text",
-                      "bold": true,
-                      "size": 14,
-                      "text": "Индия"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "card",
-              "fill": "width",
-              "padding_h": 12,
-              "padding_v": 10,
-              "radius": 23,
-              "bg": "#FFFFFF",
-              "action": {
-                "name": "set",
-                "key": "country",
-                "value": "ID",
-                "then": {
-                  "name": "set",
-                  "key": "country_name",
-                  "value": "Индонезия"
-                }
-              },
-              "children": [
-                {
-                  "type": "row",
-                  "fill": "width",
-                  "align": "center",
-                  "spacing": 10,
-                  "children": [
-                    {
-                      "type": "icon",
-                      "icon": "country:ID",
-                      "size": 28
-                    },
-                    {
-                      "type": "text",
-                      "bold": true,
-                      "size": 14,
-                      "text": "Индонезия"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "card",
-              "fill": "width",
-              "padding_h": 12,
-              "padding_v": 10,
-              "radius": 23,
-              "bg": "#FFFFFF",
-              "action": {
-                "name": "set",
-                "key": "country",
-                "value": "GB",
-                "then": {
-                  "name": "set",
-                  "key": "country_name",
-                  "value": "Великобритания"
-                }
-              },
-              "children": [
-                {
-                  "type": "row",
-                  "fill": "width",
-                  "align": "center",
-                  "spacing": 10,
-                  "children": [
-                    {
-                      "type": "icon",
-                      "icon": "country:GB",
-                      "size": 28
-                    },
-                    {
-                      "type": "text",
-                      "bold": true,
-                      "size": 14,
-                      "text": "Великобритания"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "card",
-              "fill": "width",
-              "padding_h": 12,
-              "padding_v": 10,
-              "radius": 23,
-              "bg": "#FFFFFF",
-              "action": {
-                "name": "set",
-                "key": "country",
-                "value": "FR",
-                "then": {
-                  "name": "set",
-                  "key": "country_name",
-                  "value": "Франция"
-                }
-              },
-              "children": [
-                {
-                  "type": "row",
-                  "fill": "width",
-                  "align": "center",
-                  "spacing": 10,
-                  "children": [
-                    {
-                      "type": "icon",
-                      "icon": "country:FR",
-                      "size": 28
-                    },
-                    {
-                      "type": "text",
-                      "bold": true,
-                      "size": 14,
-                      "text": "Франция"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "card",
-              "fill": "width",
-              "padding_h": 12,
-              "padding_v": 10,
-              "radius": 23,
-              "bg": "#FFFFFF",
-              "action": {
-                "name": "set",
-                "key": "country",
-                "value": "IT",
-                "then": {
-                  "name": "set",
-                  "key": "country_name",
-                  "value": "Италия"
-                }
-              },
-              "children": [
-                {
-                  "type": "row",
-                  "fill": "width",
-                  "align": "center",
-                  "spacing": 10,
-                  "children": [
-                    {
-                      "type": "icon",
-                      "icon": "country:IT",
-                      "size": 28
-                    },
-                    {
-                      "type": "text",
-                      "bold": true,
-                      "size": 14,
-                      "text": "Италия"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "card",
-              "fill": "width",
-              "padding_h": 12,
-              "padding_v": 10,
-              "radius": 23,
-              "bg": "#FFFFFF",
-              "action": {
-                "name": "set",
-                "key": "country",
-                "value": "ES",
-                "then": {
-                  "name": "set",
-                  "key": "country_name",
-                  "value": "Испания"
-                }
-              },
-              "children": [
-                {
-                  "type": "row",
-                  "fill": "width",
-                  "align": "center",
-                  "spacing": 10,
-                  "children": [
-                    {
-                      "type": "icon",
-                      "icon": "country:ES",
-                      "size": 28
-                    },
-                    {
-                      "type": "text",
-                      "bold": true,
-                      "size": 14,
-                      "text": "Испания"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "card",
-              "fill": "width",
-              "padding_h": 12,
-              "padding_v": 10,
-              "radius": 23,
-              "bg": "#FFFFFF",
-              "action": {
-                "name": "set",
-                "key": "country",
-                "value": "KR",
-                "then": {
-                  "name": "set",
-                  "key": "country_name",
-                  "value": "Южная Корея"
-                }
-              },
-              "children": [
-                {
-                  "type": "row",
-                  "fill": "width",
-                  "align": "center",
-                  "spacing": 10,
-                  "children": [
-                    {
-                      "type": "icon",
-                      "icon": "country:KR",
-                      "size": 28
-                    },
-                    {
-                      "type": "text",
-                      "bold": true,
-                      "size": 14,
-                      "text": "Южная Корея"
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "text",
-          "bold": true,
-          "size": 12,
-          "caps": true,
-          "color": "onSurfaceVariant",
-          "show_if": "{{form.country}}==",
-          "i18n": {
-            "ru": "Все страны",
-            "en": "All countries"
+            "ru": "Популярные направления — введи название выше, чтобы найти другую страну",
+            "en": "Popular destinations — type above to find another country"
           }
         },
         {
@@ -1211,6 +448,12 @@
           "fill": "width",
           "spacing": 8,
           "show_if": "{{form.country}}==",
+          "options": {
+            "filter": "{{form.q}}",
+            "only": "TR,TH,AE,EG,DE,JP,CN,US,SG,GE,AM,KZ,IL,IN,ID,GB,FR,IT,ES,KR",
+            "limit": "40",
+            "countries_only": "1"
+          },
           "i18n": {
             "ru": "Страна не найдена или каталог не загрузился.",
             "en": "No country found, or the catalog did not load."
@@ -1221,7 +464,7 @@
               "fill": "width",
               "padding_h": 16,
               "padding_v": 10,
-              "radius": 23,
+              "radius": 22,
               "bg": "#FFFFFF",
               "action": {
                 "name": "set",
@@ -1243,13 +486,27 @@
                     {
                       "type": "icon",
                       "icon": "country:{{item.key}}",
-                      "size": 32
+                      "size": 34
                     },
                     {
-                      "type": "text",
-                      "bold": true,
+                      "type": "column",
                       "weight": 1,
-                      "text": "{{item.country}}"
+                      "children": [
+                        {
+                          "type": "text",
+                          "bold": true,
+                          "text": "{{item.country}}"
+                        },
+                        {
+                          "type": "text",
+                          "size": 12,
+                          "color": "onSurfaceVariant",
+                          "i18n": {
+                            "ru": "от ${{item.from}}",
+                            "en": "from ${{item.from}}"
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -1262,7 +519,7 @@
           "fill": "width",
           "padding": 16,
           "radius": 24,
-          "bg": "#EFE6FF",
+          "bg": "#E9CCFF",
           "spacing": 8,
           "show_if": "{{form.country}}!=",
           "children": [
@@ -1273,8 +530,8 @@
               "caps": true,
               "color": "onSurfaceVariant",
               "i18n": {
-                "ru": "Пакеты — {{form.country_name}}",
-                "en": "Plans — {{form.country_name}}"
+                "ru": "Пакеты данных — {{form.country_name}}",
+                "en": "Data plans — {{form.country_name}}"
               }
             },
             {
@@ -1301,8 +558,18 @@
                           "type": "text",
                           "bold": true,
                           "i18n": {
-                            "ru": "{{item.key}} ГБ",
-                            "en": "{{item.key}} GB"
+                            "ru": "{{item.label_ru}}",
+                            "en": "{{item.label_en}}"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "size": 12,
+                          "color": "onSurfaceVariant",
+                          "show_if": "{{item.per_gb}}!=",
+                          "i18n": {
+                            "ru": "${{item.per_gb}}/ГБ",
+                            "en": "${{item.per_gb}}/GB"
                           }
                         }
                       ]
@@ -1310,7 +577,7 @@
                     {
                       "type": "text",
                       "bold": true,
-                      "text": "$ {{item.value}}"
+                      "text": "${{item.value}}"
                     },
                     {
                       "type": "button",
@@ -1318,6 +585,8 @@
                       "radius": 19,
                       "bg": "#111111",
                       "color": "#FFFFFF",
+                      "shadow": 2,
+                      "shadow_color": "#CFCFCF",
                       "i18n": {
                         "ru": "Купить",
                         "en": "Buy"

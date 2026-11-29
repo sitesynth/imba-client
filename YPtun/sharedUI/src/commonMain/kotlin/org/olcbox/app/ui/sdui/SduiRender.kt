@@ -441,7 +441,8 @@ private fun SduiApiList(n: SduiNode, host: SduiHost, extra: Modifier) {
     androidx.compose.runtime.LaunchedEffect(path, host.env.loggedIn, tick) {
         items = org.olcbox.app.ui.auth.ImbaAuth.getList(path)
     }
-    val list = items ?: return
+    val all = items ?: return
+    val list = remember(all, n.options, host.fill(n.options?.get("filter").orEmpty())) { listView(all, n.options, host.fill(n.options?.get("filter").orEmpty())) }
     // pick the first row by default (e.g. the first server) until the user chooses
     val selKey = n.options?.get("select_key")
     val selField = n.options?.get("select_field")
@@ -717,3 +718,43 @@ internal val LocalSduiLoggedIn = androidx.compose.runtime.staticCompositionLocal
 /** Platform-specific actions (login, cabinet, ...) that the common code cannot perform itself. */
 /** Returns true when it handled the action. */
 internal val LocalSduiActions = androidx.compose.runtime.staticCompositionLocalOf<(SduiAction) -> Boolean> { { false } }
+
+
+/** "12.5" / "0.45": two decimals without String.format (not available in common code). */
+private fun money(x: Double): String {
+    val c = kotlin.math.round(x * 100).toLong()
+    return "${c / 100}.${(c % 100).toString().padStart(2, '0')}"
+}
+
+/**
+ * What a `list` shows: rows get derived fields for the catalog screens (`from` = the cheapest `prices.*`;
+ * `label_ru` / `label_en` / `per_gb` for the price rows), then the node options narrow them:
+ * countries_only=1 drops regional bundles, filter = search text (country name or code), only = comma separated
+ * keys shown while the search is empty (the popular ones), limit = max rows.
+ */
+private fun listView(rows: List<Map<String, String>>, options: Map<String, String>?, query: String): List<Map<String, String>> {
+    var l = rows.map { r ->
+        val m = LinkedHashMap(r)
+        val prices = r.filterKeys { it.startsWith("prices.") }.values.mapNotNull { it.toDoubleOrNull() }
+        if (prices.isNotEmpty()) m["from"] = money(prices.min())
+        val gb = r["key"]?.toDoubleOrNull(); val price = r["value"]?.toDoubleOrNull()
+        if (gb != null && price != null) {
+            val size = if (gb < 1) "${kotlin.math.round(gb * 1000).toLong()}" else (if (gb % 1.0 == 0.0) gb.toLong().toString() else gb.toString())
+            m["label_ru"] = if (gb < 1) "$size МБ" else "$size ГБ"
+            m["label_en"] = if (gb < 1) "$size MB" else "$size GB"
+            m["per_gb"] = if (gb >= 1) money(price / gb) else ""
+        }
+        m
+    }
+    if (options == null) return l
+    if (options["countries_only"] == "1") l = l.filter { it["flag"] != "🌐" && it["country"] != it["key"] }
+    if (options.containsKey("filter")) {
+        val q = query.trim().lowercase()
+        l = if (q.isEmpty()) {
+            val only = options["only"]?.split(',')?.map { it.trim().lowercase() }
+            if (only != null) only.mapNotNull { code -> l.firstOrNull { it["key"]?.lowercase() == code } } else l
+        } else l.filter { r -> r["country"]?.lowercase()?.contains(q) == true || r["key"]?.lowercase() == q }
+    }
+    options["limit"]?.toIntOrNull()?.let { l = l.take(it) }
+    return l
+}
