@@ -367,10 +367,10 @@ internal fun SduiNodeView(n0: SduiNode, host: SduiHost, extra0: Modifier) {
                 modifier = n.mod(extra).fillMaxWidth(),
                 password = password,
                 eye = n.options?.get("eye") == "1",
-                fontSize = n.size,
-                radius = n.radius,
-                padV = n.paddingV,
-                padH = n.paddingH,
+                fontSize = n.options?.get("font")?.toFloatOrNull(),
+                radius = n.options?.get("radius")?.toFloatOrNull(),
+                padV = n.options?.get("pad_v")?.toFloatOrNull(),
+                padH = n.options?.get("pad_h")?.toFloatOrNull(),
                 keyboardType = when (n.variant) {
                     "email" -> androidx.compose.ui.text.input.KeyboardType.Email
                     "password" -> androidx.compose.ui.text.input.KeyboardType.Password

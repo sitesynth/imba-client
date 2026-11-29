@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 5,
+  "rev": 6,
   "screen": "register",
   "top": [
     {
@@ -233,10 +233,12 @@
                 "ru": "Как к вам обращаться",
                 "en": "Your name"
               },
-              "size": 14,
-              "padding_v": 7,
-              "padding_h": 14,
-              "radius": 18
+              "options": {
+                "font": "14",
+                "pad_v": "7",
+                "pad_h": "14",
+                "radius": "18"
+              }
             },
             {
               "type": "text",
@@ -255,10 +257,12 @@
                 "ru": "you@example.com",
                 "en": "you@example.com"
               },
-              "size": 14,
-              "padding_v": 7,
-              "padding_h": 14,
-              "radius": 18
+              "options": {
+                "font": "14",
+                "pad_v": "7",
+                "pad_h": "14",
+                "radius": "18"
+              }
             },
             {
               "type": "text",
@@ -277,10 +281,12 @@
                 "ru": "••••••••",
                 "en": "••••••••"
               },
-              "size": 14,
-              "padding_v": 7,
-              "padding_h": 14,
-              "radius": 18
+              "options": {
+                "font": "14",
+                "pad_v": "7",
+                "pad_h": "14",
+                "radius": "18"
+              }
             },
             {
               "type": "button",

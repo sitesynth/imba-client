@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 13,
+  "rev": 14,
   "screen": "login",
   "top": [
     {
@@ -204,10 +204,12 @@
                     "ru": "Email — вход без пароля",
                     "en": "Email — sign in without password"
                   },
-                  "size": 14,
-                  "padding_v": 7,
-                  "padding_h": 14,
-                  "radius": 18
+                  "options": {
+                    "font": "14",
+                    "pad_v": "7",
+                    "pad_h": "14",
+                    "radius": "18"
+                  }
                 },
                 {
                   "type": "box",
@@ -280,10 +282,12 @@
                 "ru": "you@example.com",
                 "en": "you@example.com"
               },
-              "size": 14,
-              "padding_v": 7,
-              "padding_h": 14,
-              "radius": 18
+              "options": {
+                "font": "14",
+                "pad_v": "7",
+                "pad_h": "14",
+                "radius": "18"
+              }
             },
             {
               "type": "text",
@@ -302,12 +306,12 @@
                 "ru": "••••••••",
                 "en": "••••••••"
               },
-              "size": 14,
-              "padding_v": 7,
-              "padding_h": 14,
-              "radius": 18,
               "options": {
-                "eye": "1"
+                "eye": "1",
+                "font": "14",
+                "pad_v": "7",
+                "pad_h": "14",
+                "radius": "18"
               }
             },
             {
