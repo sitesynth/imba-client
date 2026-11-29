@@ -753,7 +753,8 @@ fun HomeScreen(
                 },
                 hasLoaded = locationViewModel.hasLoadedLocations,
                 twoColumns = twoColumns,
-                locations = locations,
+                // the WDTT channels belong to the bypass switch: they stay out of every group (no empty «Свои локации»)
+                locations = locations.filter { it.config?.engine != org.olcbox.app.data.model.EngineType.VkTurn },
                 selectedLocationId = locationViewModel.selectedLocationId,
                 pingsState = pingsState,
                 onLocationSelected = { id ->
