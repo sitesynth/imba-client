@@ -94,6 +94,18 @@ import org.olcbox.app.ui.features.home.components.locationSelectorContent
 import org.olcbox.app.ui.features.home.components.LogsSheet
 import org.olcbox.app.ui.features.home.components.RelayStatus
 import org.olcbox.app.ui.features.locations.LocationViewModel
+import androidx.compose.ui.graphics.luminance
+import org.olcbox.app.ui.i18n.LocalizationState
+import org.olcbox.app.ui.sdui.LocalSduiActions
+import org.olcbox.app.ui.sdui.LocalSduiLoggedIn
+import org.olcbox.app.ui.sdui.LocalSduiPlatform
+import org.olcbox.app.ui.sdui.SduiEnv
+import org.olcbox.app.ui.sdui.SduiHost
+import org.olcbox.app.ui.sdui.SduiNode
+import org.olcbox.app.ui.sdui.SduiNodes
+import org.olcbox.app.ui.sdui.SduiRemote
+import org.olcbox.app.ui.sdui.SduiScreen
+import org.olcbox.app.ui.sdui.SduiWidget
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -447,11 +459,7 @@ fun HomeScreen(
         if (confirmBeforeDelete) pendingDelete = request else executeDelete(request)
     }
 
-    Scaffold(
-        snackbarHost = {
-            SnackbarHost(snackbarHostState)
-        },
-        topBar = {
+    val appBarContent: @Composable () -> Unit = {
             HomeScreenAppBar(
                 onHistoryClick = { isLogsSheetOpen = true },
                 showAppSettingsButton = showAppSettingsButton,
@@ -478,14 +486,9 @@ fun HomeScreen(
                     }
                     .distinctBy { it.second }
             )
-        },
-        bottomBar = {
-            Column {
-                if (updateAvailable) {
-                    UpdateAvailableBanner(onClick = onUpdateClick)
-                }
-                // Free servers auto-update: the search runs silently, this strip (where the update banner
-                // writes) shows its progress and lets it be held or dropped.
+    }
+    val updateBannerContent: @Composable () -> Unit = { UpdateAvailableBanner(onClick = onUpdateClick) }
+    val freeStripContent: @Composable () -> Unit = {
                 androidx.compose.animation.AnimatedVisibility(visible = state.freeServersBackground) {
                     FreeServersAutoStrip(
                         progress = state.freeServersProgress,
@@ -495,7 +498,8 @@ fun HomeScreen(
                         onCancel = { viewModel.cancelFreeServersLoad() }
                     )
                 }
-                if (showAppSettingsButton) {
+    }
+    val navBarContent: @Composable () -> Unit = {
                     NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                         NavigationBarItem(
                             selected = true,
@@ -510,26 +514,8 @@ fun HomeScreen(
                             label = { Text(s.navSettings) }
                         )
                     }
-                }
-            }
-        }
-    ) { innerPadding ->
-        // The connect controls (timer + start button + optional extras) and the locations list are
-        // built as LazyListScope blocks so the narrow (single-column, Android-like) and wide
-        // (two-pane desktop) layouts share the exact same content.
-        fun androidx.compose.foundation.lazy.LazyListScope.connectItems() {
-            item(key = "connection-timer") {
-                ConnectionTimer(
-                    isConnected = state.isVpnConnected,
-                    connectedSinceEpochMs = state.connectedSinceEpochMs,
-                    onSecretTap = onUnlockExperimental,
-                )
-            }
-
-            item(key = "start-button") {
-                // The main connect button, with a small round "Авто" satellite to its right that
-                // proxy-pings every server and (re)connects to the fastest. Always available while there
-                // are usable servers — tapping it while connected re-rolls onto the new fastest node.
+    }
+    val startControls: @Composable () -> Unit = {
                 val canAutoConnect = showAutoButton && locations.any { it.config?.isComplete() == true }
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     StartButton(
@@ -577,6 +563,21 @@ fun HomeScreen(
                         }
                     }
                 }
+    }
+        // The connect controls (timer + start button + optional extras) and the locations list are
+        // built as LazyListScope blocks so the narrow (single-column, Android-like) and wide
+        // (two-pane desktop) layouts share the exact same content.
+        fun androidx.compose.foundation.lazy.LazyListScope.connectItems() {
+            item(key = "connection-timer") {
+                ConnectionTimer(
+                    isConnected = state.isVpnConnected,
+                    connectedSinceEpochMs = state.connectedSinceEpochMs,
+                    onSecretTap = onUnlockExperimental,
+                )
+            }
+
+            item(key = "start-button") {
+                startControls()
             }
 
             if (state.isVpnConnected && appBehavior?.hideSessionButton != true) {
@@ -596,13 +597,16 @@ fun HomeScreen(
             }
         }
 
-        fun androidx.compose.foundation.lazy.LazyListScope.locationItems() {
+        fun androidx.compose.foundation.lazy.LazyListScope.subscriptionsRefreshItem() {
             if (hasSubscriptions) {
                 item(key = "subscriptions-refresh") {
                     SubscriptionsRefreshRow(text = s.refreshSubscriptions, onClick = { refreshSubscriptions() })
                 }
             }
 
+        }
+
+        fun androidx.compose.foundation.lazy.LazyListScope.selectionBarItem() {
             if (selectionMode) {
                 item(key = "selection-bar") {
                     Surface(
@@ -654,6 +658,9 @@ fun HomeScreen(
                 }
             }
 
+        }
+
+        fun androidx.compose.foundation.lazy.LazyListScope.serverListItems() {
             locationSelectorContent(
                 onShareSubscription = onShareSubscriptionRequested,
                 selectionMode = selectionMode,
@@ -744,15 +751,133 @@ fun HomeScreen(
                 onRequestMoveToFolder = { keys -> chooseFolderForMembers = keys }
             )
 
+        }
+
+        fun androidx.compose.foundation.lazy.LazyListScope.locationItems() {
+            subscriptionsRefreshItem()
+            selectionBarItem()
+            serverListItems()
             item(key = "bottom-spacer") {
                 Spacer(modifier = Modifier.height(12.dp))
             }
         }
 
+    // ---- Server-driven UI: the layout comes from JSON (downloaded copy, else bundled); the logic stays here. ----
+    var sduiScreen by remember { mutableStateOf<SduiScreen?>(null) }
+    LaunchedEffect(Unit) {
+        sduiScreen = SduiRemote.current("home")
+        SduiRemote.refresh("home")
+        SduiRemote.current("home")?.let { if (it != sduiScreen) sduiScreen = it }
+    }
+    val sduiDensity = androidx.compose.ui.platform.LocalDensity.current
+    val sduiEnv = SduiEnv(
+        platform = LocalSduiPlatform.current.ifEmpty { if (wideLayout) "desktop" else "mobile" },
+        dark = MaterialTheme.colorScheme.background.luminance() < 0.5f,
+        loggedIn = LocalSduiLoggedIn.current,
+        hasSubscription = hasSubscriptions,
+        connected = state.isVpnConnected,
+        lang = LocalizationState.effective.id,
+        widthDp = with(sduiDensity) { windowInfo.containerSize.width.toDp().value.toInt() },
+        wide = wideLayout,
+    )
+    val sduiUriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+    val connectionStatusText = when {
+        state.isVpnConnected -> s.notifConnected
+        state.isVpnLoading -> s.notifConnecting
+        else -> s.widgetDisconnected
+    }
+    val sduiExtraActions = LocalSduiActions.current
+    val sduiHost = SduiHost(
+        env = sduiEnv,
+        widgets = buildMap<String, SduiWidget> {
+            put("app_bar", SduiWidget { appBarContent() })
+            put("update_banner", SduiWidget(visible = { updateAvailable }) { updateBannerContent() })
+            put("free_servers_strip", SduiWidget { freeStripContent() })
+            put("nav_bar", SduiWidget(visible = { showAppSettingsButton }) { navBarContent() })
+            put("connection_timer", SduiWidget {
+                ConnectionTimer(
+                    isConnected = state.isVpnConnected,
+                    connectedSinceEpochMs = state.connectedSinceEpochMs,
+                    onSecretTap = onUnlockExperimental,
+                )
+            })
+            put("connect_button", SduiWidget { startControls() })
+            put("session_chip", SduiWidget(visible = { state.isVpnConnected && appBehavior?.hideSessionButton != true }) {
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    androidx.compose.material3.FilledTonalButton(onClick = { isSessionSheetOpen = true }) {
+                        Icon(Icons.Rounded.Public, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(s.sessionTitle)
+                    }
+                }
+            })
+            put("mode_switch", SduiWidget(visible = { extraConnectContent != null }) { extraConnectContent?.invoke() })
+            put("connection_status", SduiWidget {
+                Text(
+                    text = connectionStatusText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (state.isVpnConnected) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            })
+        },
+        lazyWidgets = buildMap<String, androidx.compose.foundation.lazy.LazyListScope.(SduiNode) -> Unit> {
+            put("subscriptions_refresh") { subscriptionsRefreshItem() }
+            put("selection_bar") { selectionBarItem() }
+            put("server_list") { serverListItems() }
+        },
+        data = mapOf("connection_status" to connectionStatusText, "servers_count" to locations.size.toString()),
+        scrollState = scrollState,
+        uriHandler = sduiUriHandler,
+        onAction = { a ->
+            when (a.name) {
+                "connect_toggle" -> {
+                    if (needsVkLink) vkPromptOpen = true
+                    else if (requiresSetup) isAddSheetOpen = true
+                    else onToggleClick()
+                }
+                "auto_connect" -> autoConnectFastest()
+                "open_add_sheet" -> isAddSheetOpen = true
+                "open_settings" -> onAppSettingsClick()
+                "open_logs" -> isLogsSheetOpen = true
+                "refresh_subscriptions" -> refreshSubscriptions()
+                "copy_config" -> onCopyConfigRequested()
+                "exit" -> onExitClick?.invoke()
+                "paste_clipboard" -> onImportFromClipboardRequested(
+                    { scope.launch { snackbarHostState.showSnackbar(s.importedFromClipboard) } },
+                    { message -> scope.launch { snackbarHostState.showSnackbar(message) } }
+                )
+                else -> sduiExtraActions(a)
+            }
+        },
+    )
+    val sdui = sduiScreen
+
+    Scaffold(
+        snackbarHost = {
+            SnackbarHost(snackbarHostState)
+        },
+        topBar = {
+            if (sdui != null) SduiNodes(sdui.top, sduiHost) else appBarContent()
+        },
+        bottomBar = {
+            Column {
+                if (sdui != null) {
+                    SduiNodes(sdui.bottom, sduiHost)
+                } else {
+                    if (updateAvailable) updateBannerContent()
+                    freeStripContent()
+                    if (showAppSettingsButton) navBarContent()
+                }
+            }
+        }
+    ) { innerPadding ->
         androidx.compose.runtime.CompositionLocalProvider(
             org.olcbox.app.ui.features.locations.components.LocalPingControls provides pingControls
         ) {
-        if (wideLayout) {
+        if (sdui != null) {
+            Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) { SduiNodes(sdui.body, sduiHost) }
+        } else if (wideLayout) {
             // Desktop: the connect controls sit centred in a left pane with a status line under the
             // button, the server list fills the right pane (capped so rows don't stretch on 4K).
             Row(

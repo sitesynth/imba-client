@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "rev": 1,
+  "screen": "home",
+  "top": [
+    { "type": "widget", "widget": "app_bar" }
+  ],
+  "body": [
+    {
+      "type": "scroll", "id": "main", "when": { "layout": "narrow" },
+      "fill": "both", "padding_h": 16, "padding_v": 8, "align": "center", "spacing": 12,
+      "children": [
+        { "type": "widget", "widget": "connection_timer" },
+        { "type": "widget", "widget": "connect_button" },
+        { "type": "widget", "widget": "session_chip" },
+        { "type": "widget", "widget": "mode_switch" },
+        { "type": "widget", "widget": "subscriptions_refresh" },
+        { "type": "widget", "widget": "selection_bar" },
+        { "type": "widget", "widget": "server_list" },
+        { "type": "spacer", "height": 12 }
+      ]
+    },
+    {
+      "type": "row", "when": { "layout": "wide" }, "fill": "both",
+      "children": [
+        {
+          "type": "scroll", "id": "connect", "weight": 0.85, "fill": "height",
+          "padding_h": 16, "padding_v": 8, "align": "center", "arrange": "center", "spacing": 12,
+          "children": [
+            { "type": "widget", "widget": "connection_timer" },
+            { "type": "widget", "widget": "connect_button" },
+            { "type": "widget", "widget": "session_chip" },
+            { "type": "widget", "widget": "mode_switch" },
+            { "type": "widget", "widget": "connection_status" }
+          ]
+        },
+        {
+          "type": "box", "weight": 1.15, "fill": "height", "align": "top_center",
+          "children": [
+            {
+              "type": "scroll", "id": "main", "max_width": 760, "fill": "height",
+              "padding_start": 8, "padding_end": 24, "padding_top": 8, "padding_bottom": 8, "spacing": 10,
+              "children": [
+                { "type": "widget", "widget": "subscriptions_refresh" },
+                { "type": "widget", "widget": "selection_bar" },
+                { "type": "widget", "widget": "server_list" },
+                { "type": "spacer", "height": 12 }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "bottom": [
+    { "type": "widget", "widget": "update_banner" },
+    { "type": "widget", "widget": "free_servers_strip" },
+    { "type": "widget", "widget": "nav_bar" }
+  ]
+}

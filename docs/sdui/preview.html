@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IMBA SDUI preview</title>
+<style>
+:root{--primary:#6b4ce6;--onPrimary:#fff;--bg:#faf7ff;--surface:#fff;--high:#f0eafc;--on:#111;--var:#555;--outline:#ddd;--err:#c62828;--pc:#e2ccff}
+*{box-sizing:border-box}body{margin:0;font:14px system-ui;background:#eee;color:var(--on)}
+.wrap{display:grid;grid-template-columns:minmax(300px,1fr) auto;gap:16px;padding:16px;height:100vh}
+textarea{width:100%;height:calc(100vh - 80px);font:12px ui-monospace,monospace;padding:8px}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+#frame{background:var(--bg);border:2px solid #111;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;height:calc(100vh - 40px)}
+#err{color:var(--err);font-size:12px}
+.sdui-scroll{overflow:auto;display:flex;flex-direction:column}
+.w{border:1px dashed #9a86d6;background:#f3edff;border-radius:12px;padding:10px;font-size:12px;color:#5a47a8;text-align:center}
+button.b{border:0;border-radius:20px;padding:10px 18px;font:inherit;background:var(--primary);color:var(--onPrimary)}
+button.tonal{background:var(--pc);color:#222}button.outlined{background:none;border:1px solid var(--primary);color:var(--primary)}button.text{background:none;color:var(--primary)}
+</style></head><body>
+<div class="wrap">
+<div><div class="bar"><b>JSON экрана</b><select id="scr"><option>home</option></select>
+<label>ширина <select id="w"><option value="430">телефон 430</option><option value="1000">десктоп 1000</option></select></label>
+<label><input type="checkbox" id="conn"> подключено</label><span id="err"></span></div>
+<textarea id="src" spellcheck="false"></textarea></div>
+<div id="frame"></div></div>
+<script>
+const WIDGET_LABEL={app_bar:'⋮ Верхняя панель',update_banner:'Баннер обновления',free_servers_strip:'Полоса бесплатных серверов',nav_bar:'Нижнее меню',connection_timer:'00:00:00',connect_button:'● ПОДКЛЮЧИТЬ',session_chip:'Сессия',mode_switch:'Proxy | Tunnel',connection_status:'Отключено',subscriptions_refresh:'Обновить подписки',selection_bar:'Выбрано: 0',server_list:'Список серверов\n🇳🇱 Amsterdam  42 мс\n🇩🇪 Frankfurt  55 мс\n🇨🇿 Prague  61 мс'};
+const TOK={primary:'--primary',onPrimary:'--onPrimary',primaryContainer:'--pc',secondaryContainer:'--pc',surface:'--surface',surfaceHigh:'--high',surfaceLow:'--high',background:'--bg',onSurface:'--on',onSurfaceVariant:'--var',outline:'--outline',error:'--err'};
+const col=c=>!c?null:TOK[c]?`var(${TOK[c]})`:c;
+const ICON={bolt:'⚡',settings:'⚙',public:'🌐',refresh:'↻',close:'✕',add:'+',home:'⌂',person:'👤',account:'👤',lock:'🔒',info:'ℹ',bell:'🔔',link:'🔗',paste:'📋',star:'★',share:'⤴',search:'🔍',check:'✓'};
+let env;
+const ok=w=>{if(!w)return true;const e=env;
+ if(w.platform&&!w.platform.includes(e.platform))return false;if(w.theme&&w.theme!=='light')return false;
+ if(w.logged_in!=null&&w.logged_in!==false)return false;if(w.connected!=null&&w.connected!==e.connected)return false;
+ if(w.min_width!=null&&e.width<w.min_width)return false;if(w.max_width!=null&&e.width>w.max_width)return false;
+ if(w.layout&&(w.layout==='wide')!==e.wide)return false;return true};
+const px=v=>v==null?null:v+'px';
+function style(n,el,parentDir){const s=el.style;
+ const pa=n.padding??0;const pt=n.padding_top??n.padding_v??pa,pb=n.padding_bottom??n.padding_v??pa,ps=n.padding_start??n.padding_h??pa,pe=n.padding_end??n.padding_h??pa;
+ s.padding=`${pt}px ${pe}px ${pb}px ${ps}px`;
+ if(n.fill==='width'||n.fill==='both')s.width='100%';if(n.fill==='height'||n.fill==='both')s.height='100%';
+ if(n.width!=null)s.width=px(n.width);if(n.height!=null)s.height=px(n.height);if(n.max_width!=null)s.maxWidth=px(n.max_width);
+ if(n.bg)s.background=col(n.bg);if(n.radius!=null)s.borderRadius=px(n.radius);if(n.color)s.color=col(n.color);
+ if(n.weight!=null){s.flex=n.weight+' 1 0';s.minWidth=0;s.minHeight=0}
+ if(n.action)s.cursor='pointer'}
+const J={start:'flex-start',center:'center',end:'flex-end'};
+function render(n,parent){if(!n||!ok(n.when))return null;let el;const t=n.type;
+ const lbl=()=>(n.i18n&&(n.i18n.ru||n.i18n.en))||n.text||'';
+ if(['column','row','scroll','card','grid','box'].includes(t)){el=document.createElement('div');el.style.display='flex';
+  const row=t==='row';el.style.flexDirection=row?'row':'column';el.style.gap=px(n.spacing??0);
+  if(t==='scroll'){el.className='sdui-scroll';el.style.flexDirection='column'}
+  if(t==='card'){el.style.border='2px solid #111';el.style.boxShadow='3px 3px 0 #111';el.style.borderRadius=px(n.radius??24);el.style.background=col(n.bg)||'var(--high)'}
+  if(t==='grid'){el.style.display='grid';el.style.gridTemplateColumns=`repeat(${n.columns||2},1fr)`}
+  if(t==='box'){el.style.display='flex';el.style.flexDirection='column';el.style.alignItems=({top_center:'center',center:'center',top_end:'flex-end'})[n.align]||'flex-start';el.style.justifyContent=n.align==='center'?'center':'flex-start'}
+  else{const cross=J[n.align]||'flex-start';const main=n.arrange==='between'?'space-between':n.arrange==='around'?'space-around':(J[n.arrange]||'flex-start');
+   if(t==='grid'){}else if(row){el.style.alignItems=cross;el.style.justifyContent=main}else{el.style.alignItems=cross;el.style.justifyContent=main}}
+  style(n,el);(n.children||[]).forEach(c=>{const x=render(c,t);if(x)el.appendChild(x)})}
+ else if(t==='text'){el=document.createElement('div');el.textContent=lbl().replace(/\{\{(\w+)\}\}/g,(_,k)=>({connection_status:'Отключено',servers_count:'3'})[k]||'');
+  el.style.fontSize=n.size?px(n.size):n.style==='title'?'16px':n.style==='small'?'12px':'14px';if(n.bold||n.style==='title')el.style.fontWeight=700;if(n.align==='center')el.style.textAlign='center';style(n,el)}
+ else if(t==='button'){el=document.createElement('button');el.className='b '+(n.variant||'');el.textContent=(ICON[n.icon]?ICON[n.icon]+' ':'')+lbl();style(n,el);if(n.bg)el.style.background=col(n.bg)}
+ else if(t==='icon'){el=document.createElement('span');el.textContent=ICON[n.icon]||'?';el.style.fontSize=px(n.size??24);style(n,el)}
+ else if(t==='image'){el=document.createElement('img');el.src=n.url||'';style(n,el)}
+ else if(t==='divider'){el=document.createElement('div');el.style.height=px(n.size??1);el.style.background=col(n.color)||'var(--outline)';el.style.width='100%'}
+ else if(t==='spacer'){el=document.createElement('div');el.style.height=px(n.height??(n.width!=null?0:8));el.style.width=px(n.width??0);el.style.flex='none'}
+ else if(t==='banner'){el=document.createElement('div');el.style.cssText+='display:flex;gap:12px;align-items:center;border-radius:16px';el.style.background=col(n.bg)||'var(--pc)';
+  el.innerHTML=`<span style="font-size:20px">${ICON[n.icon]||''}</span><div><b>${lbl()}</b><div style="font-size:12px">${n.subtitle||''}</div></div>`;style(n,el);if(n.padding==null)el.style.padding='12px'}
+ else if(t==='widget'){const hide=(n.widget==='session_chip'&&!env.connected)||(['update_banner','free_servers_strip','nav_bar'].includes(n.widget)&&n.widget!=='nav_bar'&&n.widget!=='update_banner'&&true);
+  if(n.widget==='session_chip'&&!env.connected)return null;if(n.widget==='update_banner'||n.widget==='free_servers_strip')return null;
+  el=document.createElement('div');el.className='w';el.style.whiteSpace='pre-line';el.textContent=WIDGET_LABEL[n.widget]||('? '+n.widget);
+  if(n.widget==='connect_button'){el.className='';el.innerHTML='<button class="b" style="width:180px;height:180px;border-radius:50%;font-size:16px">'+WIDGET_LABEL.connect_button+'</button>'}}
+ else return null;
+ return el}
+function draw(){const e=document.getElementById('err');e.textContent='';let j;
+ try{j=JSON.parse(src.value)}catch(x){e.textContent='JSON: '+x.message;return}
+ const wide=+w.value>=700;env={platform:wide?'desktop':'android',connected:conn.checked,width:+w.value,wide};
+ const f=document.getElementById('frame');f.style.width=w.value+'px';f.style.maxWidth='100%';f.innerHTML='';
+ const mk=(arr,st)=>{const d=document.createElement('div');d.style.cssText=st;(arr||[]).forEach(n=>{const x=render(n);if(x)d.appendChild(x)});return d};
+ f.appendChild(mk(j.top,'flex:none;padding:8px 12px'));f.appendChild(mk(j.body,'flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden'));f.appendChild(mk(j.bottom,'flex:none'))}
+const src=document.getElementById('src'),w=document.getElementById('w'),conn=document.getElementById('conn');
+fetch('../../YPtun/sharedUI/src/commonMain/composeResources/files/ui/home.json').then(r=>r.text()).catch(()=>'{}').then(t=>{src.value=t;draw()});
+[src,w,conn].forEach(x=>x.addEventListener('input',draw));
+</script></body></html>

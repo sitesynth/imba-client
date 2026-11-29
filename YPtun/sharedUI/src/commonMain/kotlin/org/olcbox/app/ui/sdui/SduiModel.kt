@@ -1,0 +1,134 @@
+package org.olcbox.app.ui.sdui
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+/**
+ * A screen described as data (public/app/ui/<screen>.json). Only data: no code ever comes from the file.
+ * Unknown fields are ignored, unknown node types are skipped, so newer JSON never breaks an older app.
+ */
+@Serializable
+internal data class SduiScreen(
+    /** Format version. An app that only knows older schemas ignores the file. */
+    val schema: Int = 1,
+    /** Revision of the content: the downloaded copy wins over the bundled one only if its rev is higher. */
+    val rev: Int = 0,
+    val screen: String = "",
+    val top: List<SduiNode> = emptyList(),
+    val body: List<SduiNode> = emptyList(),
+    val bottom: List<SduiNode> = emptyList(),
+)
+
+@Serializable
+internal data class SduiNode(
+    val type: String = "",
+    val id: String? = null,
+    val children: List<SduiNode> = emptyList(),
+    @SerialName("when") val cond: SduiWhen? = null,
+    // content
+    val text: String? = null,
+    val subtitle: String? = null,
+    val i18n: Map<String, String>? = null,
+    val icon: String? = null,
+    val url: String? = null,
+    val widget: String? = null,
+    val action: SduiAction? = null,
+    // text / button look
+    val style: String? = null,          // title | body | small | label
+    val variant: String? = null,        // button: filled | tonal | outlined | text
+    val bold: Boolean? = null,
+    val size: Float? = null,            // font sp / icon dp / divider thickness
+    val color: String? = null,          // #RRGGBB, #AARRGGBB or a theme token
+    // box model
+    val bg: String? = null,
+    val radius: Float? = null,
+    val padding: Float? = null,
+    @SerialName("padding_h") val paddingH: Float? = null,
+    @SerialName("padding_v") val paddingV: Float? = null,
+    @SerialName("padding_start") val paddingStart: Float? = null,
+    @SerialName("padding_end") val paddingEnd: Float? = null,
+    @SerialName("padding_top") val paddingTop: Float? = null,
+    @SerialName("padding_bottom") val paddingBottom: Float? = null,
+    val width: Float? = null,
+    val height: Float? = null,
+    @SerialName("max_width") val maxWidth: Float? = null,
+    val fill: String? = null,           // width | height | both
+    val weight: Float? = null,
+    // layout
+    val spacing: Float? = null,
+    val align: String? = null,          // start | center | end (cross axis); for box: top_start ... center
+    val arrange: String? = null,        // start | center | end | between | around (main axis)
+    val columns: Int? = null,           // grid
+)
+
+@Serializable
+internal data class SduiAction(
+    val name: String = "",
+    val url: String? = null,
+    val screen: String? = null,
+    val text: String? = null,
+)
+
+/** Show the node only when every present condition holds. */
+@Serializable
+internal data class SduiWhen(
+    val platform: List<String>? = null,   // android | desktop | ios
+    val theme: String? = null,            // dark | light
+    @SerialName("logged_in") val loggedIn: Boolean? = null,
+    @SerialName("has_subscription") val hasSubscription: Boolean? = null,
+    val connected: Boolean? = null,
+    val lang: List<String>? = null,
+    @SerialName("min_width") val minWidth: Int? = null,
+    @SerialName("max_width") val maxWidth: Int? = null,
+    val layout: String? = null,           // wide | narrow
+)
+
+internal object SduiSchema {
+    const val SUPPORTED = 1
+    const val MAX_CHARS = 256_000
+    private const val MAX_NODES = 500
+    private const val MAX_DEPTH = 24
+
+    val containers = setOf("column", "row", "box", "card", "scroll", "grid")
+    val leaves = setOf("text", "button", "icon", "image", "divider", "spacer", "banner", "widget")
+    /** Widgets that emit several rows into a scrolling list; each may appear once per screen. */
+    val lazyWidgets = setOf("server_list", "subscriptions_refresh", "selection_bar")
+    /** A screen without these is rejected, so a bad file cannot leave the user unable to connect. */
+    val required = mapOf("home" to listOf("connect_button", "server_list"))
+
+    val actions = setOf(
+        "connect_toggle", "auto_connect", "open_add_sheet", "open_settings", "open_logs", "open_url",
+        "open_screen", "back", "paste_clipboard", "refresh_subscriptions", "copy_config", "exit",
+        "open_cabinet", "login", "login_code", "logout",
+    )
+
+    private val json = Json { ignoreUnknownKeys = true; isLenient = true; coerceInputValues = true }
+
+    /** Parses and validates [text]; null means "do not use this file". */
+    fun parse(text: String, expectedScreen: String): SduiScreen? {
+        if (text.length > MAX_CHARS) return null
+        val s = runCatching { json.decodeFromString<SduiScreen>(text) }.getOrNull() ?: return null
+        if (s.schema > SUPPORTED || s.schema < 1) return null
+        if (s.screen != expectedScreen) return null
+        var count = 0
+        var bad = false
+        val lazySeen = mutableSetOf<String>()
+        val widgets = mutableListOf<String>()
+        fun walk(n: SduiNode, depth: Int, inScroll: Boolean) {
+            count++
+            if (count > MAX_NODES || depth > MAX_DEPTH) { bad = true; return }
+            if (n.type == "scroll" && inScroll) bad = true         // a scroll in a scroll has no height to measure
+            if (n.type == "widget") {
+                val w = n.widget ?: ""
+                widgets += w
+                if (w in lazyWidgets && !lazySeen.add(w)) bad = true
+            }
+            n.children.forEach { walk(it, depth + 1, inScroll || n.type == "scroll") }
+        }
+        (s.top + s.body + s.bottom).forEach { walk(it, 0, false) }
+        if (bad) return null
+        if (required[expectedScreen]?.any { it !in widgets } == true) return null
+        return s
+    }
+}

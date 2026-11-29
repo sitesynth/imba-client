@@ -1,0 +1,480 @@
+package org.olcbox.app.ui.sdui
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CreateNewFolder
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.ktor.client.request.get
+import io.ktor.client.statement.bodyAsBytes
+import org.jetbrains.compose.resources.decodeToImageBitmap
+import org.olcbox.app.data.datasource.createProxyHttpClient
+import org.olcbox.app.ui.theme.imbaPanel
+
+/** Facts the `when` conditions are checked against. */
+internal class SduiEnv(
+    val platform: String,
+    val dark: Boolean,
+    val loggedIn: Boolean,
+    val hasSubscription: Boolean,
+    val connected: Boolean,
+    val lang: String,
+    val widthDp: Int,
+    val wide: Boolean,
+)
+
+internal fun SduiWhen?.matches(env: SduiEnv): Boolean {
+    if (this == null) return true
+    if (platform != null && env.platform !in platform) return false
+    if (theme != null && (theme == "dark") != env.dark) return false
+    if (loggedIn != null && loggedIn != env.loggedIn) return false
+    if (hasSubscription != null && hasSubscription != env.hasSubscription) return false
+    if (connected != null && connected != env.connected) return false
+    if (lang != null && env.lang !in lang) return false
+    if (minWidth != null && env.widthDp < minWidth) return false
+    if (maxWidth != null && env.widthDp > maxWidth) return false
+    if (layout != null && (layout == "wide") != env.wide) return false
+    return true
+}
+
+/** A native widget: its logic lives in the app, JSON only decides where it goes. */
+internal class SduiWidget(val visible: () -> Boolean = { true }, val content: @Composable (SduiNode) -> Unit)
+
+internal class SduiHost(
+    val env: SduiEnv,
+    val widgets: Map<String, SduiWidget>,
+    /** Widgets that add several rows straight into a scrolling list (they are only valid inside `scroll`). */
+    val lazyWidgets: Map<String, LazyListScope.(SduiNode) -> Unit>,
+    /** Values for {{name}} in texts. */
+    val data: Map<String, String>,
+    val scrollState: LazyListState?,
+    val uriHandler: UriHandler,
+    /** Runs a whitelisted action; the host decides how (unknown names are never passed in). */
+    val onAction: (SduiAction) -> Unit,
+) {
+    fun dispatch(a: SduiAction?) {
+        if (a == null || a.name !in SduiSchema.actions) return
+        if (a.name == "open_url") {
+            val u = a.url ?: return
+            if (sduiUrlAllowed(u)) runCatching { uriHandler.openUri(u) }
+            return
+        }
+        onAction(a)
+    }
+
+    fun text(n: SduiNode): String {
+        val base = n.i18n?.let { it[env.lang] ?: it["en"] ?: it["ru"] ?: it.values.firstOrNull() } ?: n.text ?: ""
+        return data.entries.fold(base) { acc, e -> acc.replace("{{" + e.key + "}}", e.value) }
+    }
+}
+
+private val allowedHosts = listOf("imba.run", "imba.live", "usdc.lu", "t.me", "vk.com", "vk.ru")
+
+/** Links from JSON open only over https to the project's own domains and its social pages. */
+internal fun sduiUrlAllowed(url: String): Boolean {
+    if (!url.startsWith("https://")) return false
+    val rest = url.removePrefix("https://")
+    val host = rest.takeWhile { it != '/' && it != '?' && it != '#' }.lowercase()
+    if (host.isEmpty() || '@' in host || ':' in host) return false
+    return allowedHosts.any { host == it || host.endsWith(".$it") }
+}
+
+private val known = SduiSchema.containers + SduiSchema.leaves
+
+/** Renders the nodes whose conditions hold, one after another (the slot of a Scaffold, a Column body). */
+@Composable
+internal fun SduiNodes(nodes: List<SduiNode>, host: SduiHost) {
+    nodes.forEach { if (it.type in known && it.cond.matches(host.env)) SduiNodeView(it, host, Modifier) }
+}
+
+@Composable
+internal fun SduiNodeView(n: SduiNode, host: SduiHost, extra: Modifier) {
+    when (n.type) {
+        "column" -> Column(
+            modifier = n.mod(extra),
+            verticalArrangement = n.vArrange(),
+            horizontalAlignment = n.hAlign(),
+        ) { SduiColumnKids(n, host) }
+        "row" -> Row(
+            modifier = n.mod(extra),
+            horizontalArrangement = n.hArrange(),
+            verticalAlignment = n.vAlign(),
+        ) { SduiRowKids(n, host) }
+        "box" -> Box(modifier = n.mod(extra), contentAlignment = n.boxAlign()) { SduiChildren(n, host) }
+        "card" -> {
+            val shape = RoundedCornerShape((n.radius ?: 24f).dp)
+            Surface(
+                modifier = n.mod(extra, withPadding = false).imbaPanel(shape, 3.dp),
+                shape = shape,
+                color = sduiColor(n.bg) ?: MaterialTheme.colorScheme.surfaceContainerHigh,
+            ) {
+                Column(
+                    modifier = Modifier.padding(n.pads()),
+                    verticalArrangement = n.vArrange(),
+                    horizontalAlignment = n.hAlign(),
+                ) { SduiColumnKids(n, host) }
+            }
+        }
+        "scroll" -> SduiScroll(n, host, extra)
+        "grid" -> {
+            val cols = (n.columns ?: 2).coerceIn(1, 6)
+            val sp = (n.spacing ?: 8f).dp
+            Column(modifier = n.mod(extra), verticalArrangement = Arrangement.spacedBy(sp)) {
+                n.children.filter { it.type in known && it.cond.matches(host.env) }.chunked(cols).forEach { rowKids ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp)) {
+                        rowKids.forEach { SduiNodeView(it, host, Modifier.weight(1f)) }
+                        repeat(cols - rowKids.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+            }
+        }
+        "text" -> Text(
+            text = host.text(n),
+            modifier = n.mod(extra),
+            color = sduiColor(n.color) ?: Color.Unspecified,
+            fontSize = n.size?.sp ?: TextUnit.Unspecified,
+            fontWeight = if (n.bold == true) FontWeight.Bold else null,
+            textAlign = when (n.align) { "center" -> TextAlign.Center; "end" -> TextAlign.End; else -> null },
+            style = when (n.style) {
+                "title" -> MaterialTheme.typography.titleMedium
+                "small" -> MaterialTheme.typography.bodySmall
+                "label" -> MaterialTheme.typography.labelLarge
+                else -> MaterialTheme.typography.bodyMedium
+            },
+        )
+        "button" -> SduiButton(n, host, extra)
+        "icon" -> sduiIcon(n.icon)?.let {
+            Icon(it, contentDescription = null, modifier = n.mod(extra).size((n.size ?: 24f).dp), tint = sduiColor(n.color) ?: MaterialTheme.colorScheme.onSurface)
+        }
+        "image" -> SduiImage(n, extra)
+        "divider" -> Box(
+            n.mod(extra).fillMaxWidth().height((n.size ?: 1f).dp)
+                .background(sduiColor(n.color) ?: MaterialTheme.colorScheme.outlineVariant)
+        )
+        "spacer" -> Spacer(extra.then(Modifier.height((n.height ?: if (n.width != null) 0f else 8f).dp).width((n.width ?: 0f).dp)))
+        "banner" -> {
+            val shape = RoundedCornerShape((n.radius ?: 16f).dp)
+            Surface(
+                modifier = n.mod(extra, withPadding = false).fillMaxWidth(),
+                shape = shape,
+                color = sduiColor(n.bg) ?: MaterialTheme.colorScheme.primaryContainer,
+            ) {
+                val pad = if (n.padding != null) n.pads() else PaddingValues(12.dp)
+                Row(Modifier.padding(pad), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    sduiIcon(n.icon)?.let { Icon(it, contentDescription = null, tint = sduiColor(n.color) ?: MaterialTheme.colorScheme.onPrimaryContainer) }
+                    Column(Modifier.weight(1f)) {
+                        Text(host.text(n), fontWeight = FontWeight.SemiBold, color = sduiColor(n.color) ?: MaterialTheme.colorScheme.onPrimaryContainer)
+                        n.subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = sduiColor(n.color) ?: MaterialTheme.colorScheme.onPrimaryContainer) }
+                    }
+                }
+            }
+        }
+        "widget" -> {
+            val w = host.widgets[n.widget ?: ""]
+            if (w != null && w.visible()) w.content(n)
+        }
+    }
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.ColumnScope.SduiColumnKids(n: SduiNode, host: SduiHost) {
+    n.children.forEach { c ->
+        if (c.type in known && c.cond.matches(host.env)) {
+            SduiNodeView(c, host, if (c.weight != null) Modifier.weight(c.weight) else Modifier)
+        }
+    }
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.SduiRowKids(n: SduiNode, host: SduiHost) {
+    n.children.forEach { c ->
+        if (c.type in known && c.cond.matches(host.env)) {
+            SduiNodeView(c, host, if (c.weight != null) Modifier.weight(c.weight) else Modifier)
+        }
+    }
+}
+
+@Composable
+private fun SduiChildren(n: SduiNode, host: SduiHost) {
+    n.children.forEach { c ->
+        if (c.type in known && c.cond.matches(host.env)) SduiNodeView(c, host, Modifier)
+    }
+}
+
+@Composable
+private fun SduiScroll(n: SduiNode, host: SduiHost, extra: Modifier) {
+    val own = rememberLazyListState()
+    val state = host.scrollState?.takeIf { n.id == "main" } ?: own
+    val kids = n.children.filter { it.type in known && it.cond.matches(host.env) }
+    LazyColumn(
+        state = state,
+        modifier = n.mod(extra, withPadding = false),
+        contentPadding = n.pads(),
+        horizontalAlignment = n.hAlign(),
+        verticalArrangement = n.vArrange(),
+    ) {
+        kids.forEachIndexed { i, c ->
+            val lazy = if (c.type == "widget") host.lazyWidgets[c.widget ?: ""] else null
+            if (lazy != null) {
+                lazy(this, c)
+            } else if (c.type == "widget" && host.widgets[c.widget ?: ""]?.visible?.invoke() != true) {
+                // hidden or unknown widget: no row, so no stray gap
+            } else {
+                item(key = "sdui-$i-${c.id ?: ""}") { SduiNodeView(c, host, Modifier) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SduiButton(n: SduiNode, host: SduiHost, extra: Modifier) {
+    val content: @Composable () -> Unit = {
+        sduiIcon(n.icon)?.let {
+            Icon(it, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(host.text(n))
+    }
+    val onClick = { host.dispatch(n.action) }
+    val mod = n.mod(extra)
+    val bg = sduiColor(n.bg)
+    val fg = sduiColor(n.color)
+    when (n.variant) {
+        "tonal" -> FilledTonalButton(onClick = onClick, modifier = mod, content = { content() })
+        "outlined" -> OutlinedButton(onClick = onClick, modifier = mod, content = { content() })
+        "text" -> TextButton(onClick = onClick, modifier = mod, content = { content() })
+        else -> Button(
+            onClick = onClick,
+            modifier = mod,
+            colors = if (bg != null || fg != null) ButtonDefaults.buttonColors(
+                containerColor = bg ?: MaterialTheme.colorScheme.primary,
+                contentColor = fg ?: MaterialTheme.colorScheme.onPrimary,
+            ) else ButtonDefaults.buttonColors(),
+            content = { content() },
+        )
+    }
+}
+
+private val imageCache = mutableMapOf<String, ImageBitmap>()
+
+@Composable
+private fun SduiImage(n: SduiNode, extra: Modifier) {
+    val url = n.url ?: return
+    val bmp by produceState<ImageBitmap?>(imageCache[url], url) {
+        if (value == null && sduiUrlAllowed(url)) {
+            value = runCatching {
+                val client = createProxyHttpClient(requestTimeoutMs = 15_000, socketTimeoutMs = 15_000)
+                try {
+                    val bytes = client.get(url).bodyAsBytes()
+                    if (bytes.size > 4_000_000) null else bytes.decodeToImageBitmap()
+                } finally {
+                    runCatching { client.close() }
+                }
+            }.getOrNull()?.also {
+                if (imageCache.size > 32) imageCache.clear()
+                imageCache[url] = it
+            }
+        }
+    }
+    bmp?.let { Image(it, contentDescription = null, modifier = n.mod(extra), contentScale = ContentScale.Fit) }
+}
+
+// ---- style helpers ----
+
+@Composable
+internal fun sduiColor(s: String?): Color? {
+    if (s == null) return null
+    val cs = MaterialTheme.colorScheme
+    return when (s) {
+        "primary" -> cs.primary
+        "onPrimary" -> cs.onPrimary
+        "primaryContainer" -> cs.primaryContainer
+        "secondaryContainer" -> cs.secondaryContainer
+        "surface" -> cs.surface
+        "surfaceHigh" -> cs.surfaceContainerHigh
+        "surfaceLow" -> cs.surfaceContainerLow
+        "background" -> cs.background
+        "onSurface" -> cs.onSurface
+        "onSurfaceVariant" -> cs.onSurfaceVariant
+        "outline" -> cs.outlineVariant
+        "error" -> cs.error
+        else -> {
+            val h = s.removePrefix("#")
+            val v = h.toLongOrNull(16)
+            when {
+                v == null -> null
+                h.length == 6 -> Color(0xFF000000 or v)
+                h.length == 8 -> Color(v)
+                else -> null
+            }
+        }
+    }
+}
+
+private fun sduiIcon(name: String?): ImageVector? = when (name) {
+    "bolt" -> Icons.Rounded.Bolt
+    "settings" -> Icons.Rounded.Settings
+    "public" -> Icons.Rounded.Public
+    "refresh" -> Icons.Rounded.Refresh
+    "close" -> Icons.Rounded.Close
+    "add" -> Icons.Rounded.Add
+    "home" -> Icons.Rounded.Home
+    "person" -> Icons.Rounded.Person
+    "account" -> Icons.Rounded.AccountCircle
+    "lock" -> Icons.Rounded.Lock
+    "info" -> Icons.Rounded.Info
+    "bell" -> Icons.Rounded.Notifications
+    "link" -> Icons.Rounded.Link
+    "paste" -> Icons.Rounded.ContentPaste
+    "star" -> Icons.Rounded.Star
+    "share" -> Icons.Rounded.Share
+    "search" -> Icons.Rounded.Search
+    "check" -> Icons.Rounded.Check
+    "folder_add" -> Icons.Outlined.CreateNewFolder
+    "delete" -> Icons.Outlined.Delete
+    else -> null
+}
+
+private fun SduiNode.pads(): PaddingValues {
+    val all = padding ?: 0f
+    return PaddingValues(
+        start = (paddingStart ?: paddingH ?: all).dp,
+        top = (paddingTop ?: paddingV ?: all).dp,
+        end = (paddingEnd ?: paddingH ?: all).dp,
+        bottom = (paddingBottom ?: paddingV ?: all).dp,
+    )
+}
+
+@Composable
+private fun SduiNode.mod(extra: Modifier, withPadding: Boolean = true): Modifier {
+    var m = extra
+    m = when (fill) {
+        "width" -> m.fillMaxWidth()
+        "height" -> m.fillMaxHeight()
+        "both" -> m.fillMaxSize()
+        else -> m
+    }
+    width?.let { m = m.width(it.dp) }
+    height?.let { m = m.height(it.dp) }
+    maxWidth?.let { m = m.widthIn(max = it.dp) }
+    val c = sduiColor(bg)
+    if (c != null) m = m.clip(RoundedCornerShape((radius ?: 0f).dp)).background(c)
+    if (withPadding && (padding != null || paddingH != null || paddingV != null || paddingStart != null ||
+            paddingEnd != null || paddingTop != null || paddingBottom != null)) m = m.padding(pads())
+    return m
+}
+
+private fun SduiNode.vArrange(): Arrangement.Vertical {
+    val sp = (spacing ?: 0f).dp
+    return when (arrange) {
+        "center" -> Arrangement.spacedBy(sp, Alignment.CenterVertically)
+        "end" -> Arrangement.spacedBy(sp, Alignment.Bottom)
+        "between" -> Arrangement.SpaceBetween
+        "around" -> Arrangement.SpaceAround
+        else -> Arrangement.spacedBy(sp)
+    }
+}
+
+private fun SduiNode.hArrange(): Arrangement.Horizontal {
+    val sp = (spacing ?: 0f).dp
+    return when (arrange) {
+        "center" -> Arrangement.spacedBy(sp, Alignment.CenterHorizontally)
+        "end" -> Arrangement.spacedBy(sp, Alignment.End)
+        "between" -> Arrangement.SpaceBetween
+        "around" -> Arrangement.SpaceAround
+        else -> Arrangement.spacedBy(sp)
+    }
+}
+
+private fun SduiNode.hAlign(): Alignment.Horizontal = when (align) {
+    "center" -> Alignment.CenterHorizontally
+    "end" -> Alignment.End
+    else -> Alignment.Start
+}
+
+private fun SduiNode.vAlign(): Alignment.Vertical = when (align) {
+    "center" -> Alignment.CenterVertically
+    "end" -> Alignment.Bottom
+    else -> Alignment.Top
+}
+
+private fun SduiNode.boxAlign(): Alignment = when (align) {
+    "center" -> Alignment.Center
+    "top_center" -> Alignment.TopCenter
+    "top_end" -> Alignment.TopEnd
+    "bottom_start" -> Alignment.BottomStart
+    "bottom_center" -> Alignment.BottomCenter
+    "bottom_end" -> Alignment.BottomEnd
+    "center_start" -> Alignment.CenterStart
+    "center_end" -> Alignment.CenterEnd
+    else -> Alignment.TopStart
+}
+
+/** "android" | "desktop" | "ios"; empty = derive from the window shape (desktop when wide, else mobile). */
+internal val LocalSduiPlatform = androidx.compose.runtime.staticCompositionLocalOf { "" }
+internal val LocalSduiLoggedIn = androidx.compose.runtime.staticCompositionLocalOf { false }
+/** Platform-specific actions (login, cabinet, ...) that the common code cannot perform itself. */
+internal val LocalSduiActions = androidx.compose.runtime.staticCompositionLocalOf<(SduiAction) -> Unit> { { } }
