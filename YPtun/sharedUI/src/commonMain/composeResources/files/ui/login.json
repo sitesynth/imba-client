@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 9,
+  "rev": 10,
   "screen": "login",
   "top": [
     {
@@ -206,14 +206,12 @@
                   }
                 },
                 {
-                  "type": "button",
+                  "type": "box",
                   "width": 46,
                   "height": 46,
-                  "bg": "#111111",
-                  "color": "#FFFFFF",
                   "radius": 23,
-                  "icon": "arrow",
-                  "text": "",
+                  "bg": "#111111",
+                  "align": "center",
                   "action": {
                     "name": "api",
                     "url": "/v1/auth/magic-link",
@@ -222,7 +220,15 @@
                       "frontend_url": "https://imba.run"
                     },
                     "success_text": "Если такой аккаунт есть, ссылка для входа уже в почте."
-                  }
+                  },
+                  "children": [
+                    {
+                      "type": "icon",
+                      "icon": "arrow",
+                      "size": 22,
+                      "color": "#FFFFFF"
+                    }
+                  ]
                 }
               ]
             },
