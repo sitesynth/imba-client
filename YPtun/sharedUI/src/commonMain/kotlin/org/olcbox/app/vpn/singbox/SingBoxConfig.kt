@@ -784,6 +784,14 @@ object SingBoxConfig {
                         }
                     }
                     if (routing.ruDirect) {
+                        // our own list of Russian services (built on the server), inline: it cannot break the start
+                        val ownRu = org.olcbox.app.remote.RuRules.domains()
+                        if (ownRu.isNotEmpty()) {
+                            addJsonObject {
+                                putJsonArray("domain_suffix") { ownRu.forEach { add(it) } }
+                                put("outbound", directTag)
+                            }
+                        }
                         addJsonObject {
                             putJsonArray("rule_set") { add("geoip-ru"); add("geosite-ru") }
                             put("outbound", directTag)
