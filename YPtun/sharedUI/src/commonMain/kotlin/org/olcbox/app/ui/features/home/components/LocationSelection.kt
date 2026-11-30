@@ -298,13 +298,6 @@ fun LazyListScope.locationSelectorContent(
                         val isGroupRefreshing = pingsState is PingsState.Loading &&
                                 pingsState.pendingLocationIds.any { it in groupIds }
 
-                        // reload the subscription from the provider (replaces the separate «Обновить подписки» row)
-                        group.firstOrNull()?.subscriptionUrl?.takeIf { it.isNotBlank() }?.let { url ->
-                            IconButton(onClick = { onRefreshSubscription(url) }) {
-                                Icon(org.olcbox.app.ui.sdui.svgIconOrBlank("refresh"), contentDescription = "Refresh subscription",
-                                    tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
-                            }
-                        }
                         // lightning = connect to the fastest server (uses the latest pings)
                         if (showGroupAutoPick) {
                             AutoPickButton(
@@ -1699,7 +1692,11 @@ private fun SubscriptionGroupHeader(
     modifier: Modifier = Modifier
 ) {
     val first = locations.firstOrNull()
-    val title = first?.subscriptionTitle().orEmpty().ifBlank { org.olcbox.app.ui.i18n.LocalStrings.current.subscriptionsSection }
+    val ru = org.olcbox.app.ui.i18n.LocalizationState.effective == org.olcbox.app.ui.i18n.AppLanguage.Russian
+    // the provider's name (IMBA.Live) is not shown: the block is simply «Подписка» (config flag show_subscription_name brings it back)
+    val title = if (org.olcbox.app.remote.AppConfig.flag("show_subscription_name", false))
+        first?.subscriptionTitle().orEmpty().ifBlank { org.olcbox.app.ui.i18n.LocalStrings.current.subscriptionsSection }
+    else org.olcbox.app.remote.AppConfig.tr(ru, "Подписка", "Subscription")
     val info = first?.subscriptionInfo()
 
     Column(modifier = modifier.padding(start = 4.dp, top = 2.dp)) {
@@ -1782,7 +1779,6 @@ private fun SubscriptionGroupHeader(
         }
 
         val sub = first?.metadata?.subscription
-        val ru = org.olcbox.app.ui.i18n.LocalizationState.effective == org.olcbox.app.ui.i18n.AppLanguage.Russian
         // two short lines so nothing is squeezed next to the buttons: refreshed / interval, then expiry / traffic
         Row(modifier = Modifier.padding(top = 3.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             sub?.lastRefreshAtEpochMs?.let { MetaChip("calendar", org.olcbox.app.util.IsoTime.formatLocalDateTime(it)) }
@@ -1807,8 +1803,8 @@ private fun MetaChip(icon: String, value: String) {
 }
 
 /**
- * Traffic as a pictogram: a ring filled by the used share. With no limit (∞) the ring stays empty;
- * the numbers show next to it.
+ * Traffic left until the end of the period as a pictogram. With a limit: a ring that holds the share still left,
+ * and the amount left next to it. Unlimited (∞): the infinity sign, and the amount used so far.
  */
 @Composable
 private fun TrafficGlyph(location: LocationItem?) {
@@ -1817,17 +1813,41 @@ private fun TrafficGlyph(location: LocationItem?) {
     val total = sub.available?.takeIf { it.isNotBlank() }
     if (used == null && total == null) return
     val u = parseTrafficBytes(used); val t = parseTrafficBytes(total)
-    val fraction = if (u != null && t != null && t > 0L) (u.toFloat() / t.toFloat()).coerceIn(0f, 1f) else 0f
     val ink = MaterialTheme.colorScheme.onSurfaceVariant
+    val limited = u != null && t != null && t > 0L
+    val left = if (limited) ((t!! - u!!).coerceAtLeast(0L)).toFloat() / t.toFloat() else 1f
     Row(verticalAlignment = Alignment.CenterVertically) {
-        androidx.compose.foundation.Canvas(Modifier.size(13.dp)) {
-            val stroke = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.6.dp.toPx())
-            drawCircle(ink, radius = size.minDimension / 2 - stroke.width / 2, style = stroke)
-            if (fraction > 0f) drawArc(ink, -90f, 360f * fraction, useCenter = true)
+        androidx.compose.foundation.Canvas(Modifier.size(width = if (limited) 14.dp else 20.dp, height = 14.dp)) {
+            val w = size.width; val h = size.height
+            val stroke = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.6.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            if (limited) {
+                val d = minOf(w, h)
+                drawCircle(ink.copy(alpha = 0.3f), radius = d / 2 - stroke.width / 2, style = stroke)
+                drawArc(ink, -90f, 360f * left, useCenter = false,
+                    topLeft = androidx.compose.ui.geometry.Offset(stroke.width / 2, stroke.width / 2),
+                    size = androidx.compose.ui.geometry.Size(d - stroke.width, d - stroke.width), style = stroke)
+            } else {
+                // infinity sign: two loops
+                val path = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(w / 2, h / 2)
+                    cubicTo(w * 0.35, h * 0.05, w * 0.02, h * 0.05, w * 0.02, h / 2)
+                    cubicTo(w * 0.02, h * 0.95, w * 0.35, h * 0.95, w / 2, h / 2)
+                    cubicTo(w * 0.65, h * 0.05, w * 0.98, h * 0.05, w * 0.98, h / 2)
+                    cubicTo(w * 0.98, h * 0.95, w * 0.65, h * 0.95, w / 2, h / 2)
+                }
+                drawPath(path, ink, style = stroke)
+            }
         }
-        Spacer(Modifier.width(3.dp))
-        Text(used ?: total!!, fontSize = 11.sp, color = ink, maxLines = 1)
+        Spacer(Modifier.width(4.dp))
+        val text = if (limited) formatBytesLeft(t!! - u!!) else (used ?: total!!)
+        Text(text, fontSize = 11.sp, color = ink, maxLines = 1)
     }
+}
+
+private fun formatBytesLeft(bytes: Long): String {
+    val b = bytes.coerceAtLeast(0L).toDouble()
+    val gb = b / (1024.0 * 1024.0 * 1024.0)
+    return if (gb >= 1.0) "${(gb * 10).toLong() / 10.0} GB" else "${(b / (1024.0 * 1024.0)).toLong()} MB"
 }
 
 /**
