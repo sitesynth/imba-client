@@ -103,9 +103,10 @@ class DesktopSettingsController {
         // raises a UAC prompt. Tunnel mode is one click away — picking «ТУННЕЛЬ» is what asks for
         // rights — and an already-elevated portable (i.e. the copy that came back through UAC for
         // exactly that reason) keeps whatever mode was saved.
-        // macOS has no tunnel mode (system proxy + PAC only), so it always starts, and stays, in proxy mode.
-        val forceProxy = DesktopPaths.os == DesktopOs.MacOS ||
-            (DesktopRuntimeMode.isPortable && !DesktopElevation.isElevated())
+        // macOS: tunnel mode is the system extension (MacTunnel). Until it is installed and approved the app
+        // starts, and stays, in proxy mode (system proxy + PAC); selecting «ТУННЕЛЬ» installs it.
+        val forceProxy = (DesktopPaths.os == DesktopOs.MacOS && !MacTunnel.isReady()) ||
+            (DesktopRuntimeMode.isPortable && !DesktopElevation.isElevated() && DesktopPaths.os != DesktopOs.MacOS)
         _connectionMode.value = if (forceProxy) {
             AndroidConnectionMode.Proxy
         } else {
@@ -317,6 +318,21 @@ class DesktopSettingsController {
     }
 
     fun selectConnectionMode(mode: AndroidConnectionMode) {
+        if (DesktopPaths.os == DesktopOs.MacOS && mode == AndroidConnectionMode.Tun && !MacTunnel.isReady()) {
+            // First use: ask macOS to install the system extension (it shows its own approval dialogs).
+            // The mode flips to tunnel only once that succeeded; until then the app stays in proxy mode.
+            org.olcbox.app.desktop.DesktopFileLog.append("macOS tunnel: installing the system extension…")
+            MacTunnel.install { ok, error ->
+                if (ok) {
+                    _connectionMode.value = AndroidConnectionMode.Tun
+                    saveUi { it.copy(connectionMode = AndroidConnectionMode.Tun.value) }
+                    org.olcbox.app.desktop.DesktopFileLog.append("macOS tunnel: extension installed, tunnel mode on")
+                } else {
+                    org.olcbox.app.desktop.DesktopFileLog.append("macOS tunnel: not installed — $error")
+                }
+            }
+            return
+        }
         _connectionMode.value = mode
         saveUi { it.copy(connectionMode = mode.value) }
     }

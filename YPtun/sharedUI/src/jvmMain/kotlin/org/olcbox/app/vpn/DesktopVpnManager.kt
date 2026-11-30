@@ -37,6 +37,7 @@ import org.olcbox.app.vpn.desktop.DesktopTrafficStats
 import org.olcbox.app.vpn.desktop.JvmAsnResolver
 import org.olcbox.app.vpn.desktop.LinuxPrivilege
 import org.olcbox.app.vpn.desktop.LinuxTunController
+import org.olcbox.app.vpn.desktop.MacTunnel
 import org.olcbox.app.vpn.desktop.OlcRtcCommand
 import org.olcbox.app.vpn.desktop.PacServer
 import org.olcbox.app.vpn.desktop.WindowsTunController
@@ -938,6 +939,14 @@ class DesktopVpnManager private constructor(
                         socksPassword = bridgeSettings.password
                     )
                 }
+                DesktopMode.MacTun -> startMacTun(
+                    socksPort = bridgeSettings.port,
+                    requestGeneration = requestGeneration,
+                    bypassServerIps = bypassServerIps,
+                    socksUsername = bridgeSettings.username,
+                    socksPassword = bridgeSettings.password,
+                    udpOverTcp = location.engine == EngineType.MasterDns || location.engine == EngineType.OpenFlux
+                )
                 DesktopMode.SystemProxy -> startSystemProxy(bridgeSettings, requestGeneration)
             }
 
@@ -949,6 +958,7 @@ class DesktopVpnManager private constructor(
                 when (desktopMode) {
                     DesktopMode.LinuxTun -> "Desktop Linux TUN connected"
                     DesktopMode.WindowsTun -> "Desktop Windows TUN connected"
+                    DesktopMode.MacTun -> "Desktop macOS system tunnel connected"
                     DesktopMode.SystemProxy -> "Desktop proxy connected"
                 }
             )
@@ -974,6 +984,7 @@ class DesktopVpnManager private constructor(
                     }
                     tunProcess = null
                 }
+                DesktopMode.MacTun -> runBounded("macOS tunnel stop") { MacTunnel.stop() }
                 DesktopMode.SystemProxy -> {
                     runBounded("Proxy restore") { proxyController.restore() }
                     httpProxyBridge?.stop()
@@ -1109,6 +1120,36 @@ class DesktopVpnManager private constructor(
         }
     }
 
+    /**
+     * macOS: the cores already run in this process (SOCKS on [socksPort]); the system extension owns the
+     * utun and feeds it into that SOCKS. Our own sockets stay out of the tunnel the same three ways as on
+     * Windows/Linux: sing-box auto_detect_interface, xray pinned to the physical interface (IP_BOUND_IF),
+     * and the servers' addresses ([bypassServerIps]) carved out of the tunnel's routes.
+     */
+    private suspend fun startMacTun(
+        socksPort: Int,
+        requestGeneration: Long,
+        bypassServerIps: List<String>,
+        socksUsername: String,
+        socksPassword: String,
+        udpOverTcp: Boolean
+    ) {
+        MacTunnel.start(
+            socksPort = socksPort,
+            socksUsername = socksUsername,
+            socksPassword = socksPassword,
+            excludedRoutes = bypassServerIps,
+            bypassLan = org.olcbox.app.vpn.desktop.JvmVpnSettings.loadRouting().bypassLan,
+            udpOverTcp = udpOverTcp,
+            // The cores' own sockets are pinned for IPv4 only, so IPv6 is captured by the tunnel and
+            // dropped (apps fall back to IPv4) rather than carried.
+            ipv6 = false,
+        )
+        if (requestGeneration != generation) {
+            throw CancellationException("Desktop start superseded")
+        }
+    }
+
     private suspend fun startWindowsTun(
         socksPort: Int,
         requestGeneration: Long,
@@ -1218,6 +1259,8 @@ class DesktopVpnManager private constructor(
     private enum class DesktopMode {
         LinuxTun,
         WindowsTun,
+        /** macOS: a Network Extension owns the utun; the cores stay in this process (see MacTunnel). */
+        MacTun,
         SystemProxy;
 
         companion object {
@@ -1225,7 +1268,8 @@ class DesktopVpnManager private constructor(
                 return when (DesktopPaths.os) {
                     DesktopOs.Linux -> LinuxTun
                     DesktopOs.Windows -> WindowsTun
-                    DesktopOs.MacOS,
+                    // Only once the extension is installed and approved; until then macOS stays in proxy mode.
+                    DesktopOs.MacOS -> if (MacTunnel.isReady()) MacTun else SystemProxy
                     DesktopOs.Other -> SystemProxy
                 }
             }
@@ -1304,6 +1348,7 @@ class DesktopVpnManager private constructor(
                 }
                 tunProcess = null
             }
+            DesktopMode.MacTun -> runBounded("macOS tunnel stop") { MacTunnel.stop() }
             DesktopMode.SystemProxy -> {
                 runBounded("Proxy restore") { proxyController.restore() }
                 httpProxyBridge?.stop()
@@ -1340,7 +1385,9 @@ class DesktopVpnManager private constructor(
                 when (DesktopPaths.os) {
                     DesktopOs.Linux -> "Desktop Linux TUN stopped"
                     DesktopOs.Windows -> "Desktop Windows TUN stopped"
-                    DesktopOs.MacOS,
+                    DesktopOs.MacOS ->
+                        if (stoppingDesktopMode == DesktopMode.MacTun) "Desktop macOS system tunnel stopped"
+                        else "Desktop proxy stopped"
                     DesktopOs.Other -> "Desktop proxy stopped"
                 }
             )
