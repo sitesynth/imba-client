@@ -64,6 +64,7 @@ import androidx.compose.material3.Text
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsBytes
