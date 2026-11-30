@@ -351,7 +351,7 @@ fun LazyListScope.locationSelectorContent(
                             subscriptionPageUrl = if (org.olcbox.app.remote.AppConfig.flag("subscription_tools", false)) (groupWebPageUrl) else null,
                             groupLocations = group,
                             pingsState = pingsState,
-                            onShare = if (org.olcbox.app.remote.AppConfig.flag("subscription_tools", false)) (groupSubUrl?.takeIf { !isFree }?.let { url -> onShareSubscription?.let { share -> { share(url) } } }) else null
+                            onShare = groupSubUrl?.takeIf { !isFree }?.let { url -> onShareSubscription?.let { share -> { share(url) } } }
                         )
                     }
 
@@ -534,8 +534,8 @@ fun LazyListScope.locationSelectorContent(
                                                 subscriptionPageUrl = if (org.olcbox.app.remote.AppConfig.flag("subscription_tools", false)) (mWebPageUrl) else null,
                                                 groupLocations = mGroup,
                                                 pingsState = pingsState,
-                                                onShare = if (org.olcbox.app.remote.AppConfig.flag("subscription_tools", false)) (mSubUrl?.takeIf { it.trim() != org.olcbox.app.ui.features.home.FREE_SERVERS_URL }
-                                                    ?.let { url -> onShareSubscription?.let { share -> { share(url) } } }) else null
+                                                onShare = mSubUrl?.takeIf { it.trim() != org.olcbox.app.ui.features.home.FREE_SERVERS_URL }
+                                                    ?.let { url -> onShareSubscription?.let { share -> { share(url) } } }
                                             )
                                         }
                                         if (!mCollapsed) {
