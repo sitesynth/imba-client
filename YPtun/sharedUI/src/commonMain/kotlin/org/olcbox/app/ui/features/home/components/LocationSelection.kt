@@ -1693,10 +1693,16 @@ private fun SubscriptionGroupHeader(
 ) {
     val first = locations.firstOrNull()
     val ru = org.olcbox.app.ui.i18n.LocalizationState.effective == org.olcbox.app.ui.i18n.AppLanguage.Russian
-    // the provider's name (IMBA.Live) is not shown: the block is simply «Подписка» (config flag show_subscription_name brings it back)
-    val title = if (org.olcbox.app.remote.AppConfig.flag("show_subscription_name", false))
-        first?.subscriptionTitle().orEmpty().ifBlank { org.olcbox.app.ui.i18n.LocalStrings.current.subscriptionsSection }
-    else org.olcbox.app.remote.AppConfig.tr(ru, "Подписка", "Subscription")
+    // The block carries the name of the account's plan («Имба-Старт»), not the provider's name (IMBA.Live); without a
+    // plan it is just «Подписка». Config flag show_subscription_name brings the provider's name back.
+    val profile by org.olcbox.app.ui.auth.ImbaAuth.profile.collectAsState()
+    val plan = profile["me_plan_name"]?.trim().orEmpty()
+    val title = when {
+        org.olcbox.app.remote.AppConfig.flag("show_subscription_name", false) ->
+            first?.subscriptionTitle().orEmpty().ifBlank { org.olcbox.app.ui.i18n.LocalStrings.current.subscriptionsSection }
+        plan.isNotEmpty() -> if (ru) "Имба-$plan" else "IMBA $plan"
+        else -> org.olcbox.app.remote.AppConfig.tr(ru, "Подписка", "Subscription")
+    }
     val info = first?.subscriptionInfo()
 
     Column(modifier = modifier.padding(start = 4.dp, top = 2.dp)) {
@@ -1829,11 +1835,11 @@ private fun TrafficGlyph(location: LocationItem?) {
             } else {
                 // infinity sign: two loops
                 val path = androidx.compose.ui.graphics.Path().apply {
-                    moveTo(w / 2, h / 2)
-                    cubicTo(w * 0.35, h * 0.05, w * 0.02, h * 0.05, w * 0.02, h / 2)
-                    cubicTo(w * 0.02, h * 0.95, w * 0.35, h * 0.95, w / 2, h / 2)
-                    cubicTo(w * 0.65, h * 0.05, w * 0.98, h * 0.05, w * 0.98, h / 2)
-                    cubicTo(w * 0.98, h * 0.95, w * 0.65, h * 0.95, w / 2, h / 2)
+                    moveTo(w / 2f, h / 2f)
+                    cubicTo(w * 0.35f, h * 0.05f, w * 0.02f, h * 0.05f, w * 0.02f, h / 2)
+                    cubicTo(w * 0.02f, h * 0.95f, w * 0.35f, h * 0.95f, w / 2, h / 2)
+                    cubicTo(w * 0.65f, h * 0.05f, w * 0.98f, h * 0.05f, w * 0.98f, h / 2)
+                    cubicTo(w * 0.98f, h * 0.95f, w * 0.65f, h * 0.95f, w / 2, h / 2)
                 }
                 drawPath(path, ink, style = stroke)
             }
