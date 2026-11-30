@@ -111,20 +111,19 @@ sign_jars() {
   # Apple's notarizer inspects JARs and rejects unsigned Mach-O inside them.
   local id="$1"; shift; local opts=("$@")
   local tmp="$OUT/jar-sign-tmp"
+  # Entries are extracted one by one with stdin closed: a full unzip on a case-insensitive disk hits
+  # name clashes, prompts, and swallows the jar list fed to this loop. Only signed entries go back in.
   while IFS= read -r -d '' jar; do
-    rm -rf "$tmp"; mkdir -p "$tmp"
-    unzip -q "$jar" -d "$tmp" 2>/dev/null || continue
-    local found=()
-    while IFS= read -r -d '' f; do
-      is_macho "$f" && found+=("$f")
-    done < <(find "$tmp" -type f -print0)
-    [ "${#found[@]}" -eq 0 ] && continue
-    log "signing ${#found[@]} native(s) in $(basename "$jar")"
-    for f in "${found[@]}"; do
-      codesign "${opts[@]}" --entitlements "$HERE/Resources/jvm.entitlements" -s "$id" "$f"
-    done
-    # Repack: replace the original jar with the re-signed contents
-    ( cd "$tmp" && zip -qr "${jar}.new" . && mv "${jar}.new" "$jar" )
+    local signed=()
+    while IFS= read -r entry; do
+      rm -rf "$tmp"; mkdir -p "$tmp"
+      unzip -qo "$jar" "$entry" -d "$tmp" </dev/null 2>/dev/null || continue
+      [ -f "$tmp/$entry" ] && is_macho "$tmp/$entry" || continue
+      codesign "${opts[@]}" --entitlements "$HERE/Resources/jvm.entitlements" -s "$id" "$tmp/$entry" </dev/null
+      ( cd "$tmp" && zip -q "$jar" "$entry" </dev/null )
+      signed+=("$entry")
+    done < <(zipinfo -1 "$jar" 2>/dev/null | grep -v -e '/$' -e '\.class$' -e '^META-INF/')
+    [ "${#signed[@]}" -gt 0 ] && log "signed ${#signed[@]} native(s) in $(basename "$jar"): ${signed[*]}"
   done < <(find "$APP/Contents/app" -name '*.jar' -type f -print0 2>/dev/null)
   rm -rf "$tmp"
 }
