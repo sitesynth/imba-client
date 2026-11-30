@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 61,
+  "rev": 62,
   "screen": "topup",
   "on_open": {
     "name": "refresh_account"
@@ -62,7 +62,7 @@
               "type": "text",
               "size": 22,
               "bold": true,
-              "text": "$ {{me_balance}}"
+              "text": "{{me_balance_text}}"
             }
           ],
           "bg": "#FFFFFF"

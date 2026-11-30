@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 84,
+  "rev": 85,
   "screen": "home",
   "top": [
     {
@@ -211,7 +211,7 @@
           "bg": "#FFD731",
           "color": "#111111",
           "icon": "add",
-          "text": "$ {{me_balance}}",
+          "text": "{{me_balance_text}}",
           "action": {
             "name": "open_screen",
             "screen": "cabinet"

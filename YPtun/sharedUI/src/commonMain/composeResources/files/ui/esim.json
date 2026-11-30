@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 91,
+  "rev": 92,
   "screen": "esim",
   "on_open": {
     "name": "refresh_account"
@@ -323,7 +323,7 @@
               "color": "#111111",
               "radius": 24,
               "icon": "add",
-              "text": "$ {{me_balance}}",
+              "text": "{{me_balance_text}}",
               "action": {
                 "name": "open_screen",
                 "screen": "cabinet"

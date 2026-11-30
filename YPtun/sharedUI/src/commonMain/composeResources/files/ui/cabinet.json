@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 100,
+  "rev": 101,
   "screen": "cabinet",
   "on_open": {
     "name": "refresh_account"
@@ -45,7 +45,7 @@
           "bg": "#FFD731",
           "color": "#111111",
           "icon": "add",
-          "text": "$ {{me_balance}}",
+          "text": "{{me_balance_text}}",
           "action": {
             "name": "refresh_account"
           }

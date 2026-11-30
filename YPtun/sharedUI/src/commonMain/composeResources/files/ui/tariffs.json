@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 67,
+  "rev": 68,
   "screen": "tariffs",
   "on_open": {
     "name": "refresh_account"
@@ -78,7 +78,7 @@
                       "type": "text",
                       "size": 26,
                       "bold": true,
-                      "text": "$ {{me_balance}}"
+                      "text": "{{me_balance_text}}"
                     }
                   ]
                 },
