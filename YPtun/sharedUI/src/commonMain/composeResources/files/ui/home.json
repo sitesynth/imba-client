@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 86,
+  "rev": 87,
   "screen": "home",
   "top": [
     {
@@ -42,18 +42,6 @@
         {
           "type": "widget",
           "widget": "bell"
-        },
-        {
-          "type": "icon_button",
-          "icon": "account",
-          "text": "Account",
-          "when": {
-            "logged_in": true
-          },
-          "action": {
-            "name": "open_screen",
-            "screen": "cabinet"
-          }
         },
         {
           "type": "icon_button",

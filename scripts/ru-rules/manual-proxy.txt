@@ -1,0 +1,1 @@
+# Domains that must NOT be direct even if a public list has them. One per line.
