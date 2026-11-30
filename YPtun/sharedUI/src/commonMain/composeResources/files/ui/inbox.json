@@ -1,41 +1,27 @@
 {
   "schema": 1,
-  "rev": 72,
+  "rev": 101,
   "screen": "inbox",
   "top": [
     {
       "type": "row",
       "fill": "width",
-      "bg": "#FFFFFF",
-      "padding_h": 8,
-      "padding_v": 10,
+      "padding_start": 20,
+      "padding_end": 8,
+      "padding_top": 4,
+      "padding_bottom": 8,
       "align": "center",
-      "spacing": 4,
+      "spacing": 8,
       "children": [
         {
-          "type": "column",
+          "type": "text",
           "weight": 1,
-          "children": [
-            {
-              "type": "text",
-              "size": 20,
-              "i18n": {
-                "ru": "Поддержка IMBA",
-                "en": "IMBA Support"
-              },
-              "style": "display",
-              "caps": true
-            },
-            {
-              "type": "text",
-              "size": 12,
-              "color": "onSurfaceVariant",
-              "i18n": {
-                "ru": "Обычно отвечаем быстро",
-                "en": "We usually reply fast"
-              }
-            }
-          ]
+          "style": "display",
+          "size": 30,
+          "i18n": {
+            "ru": "Поддержка",
+            "en": "Support"
+          }
         },
         {
           "type": "icon_button",

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 68,
+  "rev": 101,
   "screen": "tariffs",
   "on_open": {
     "name": "refresh_account"
@@ -9,33 +9,30 @@
     {
       "type": "row",
       "fill": "width",
-      "padding_h": 8,
-      "padding_v": 8,
+      "padding_start": 20,
+      "padding_end": 8,
+      "padding_top": 4,
+      "padding_bottom": 8,
       "align": "center",
-      "spacing": 4,
+      "spacing": 8,
       "children": [
         {
-          "type": "button",
-          "variant": "tonal",
-          "height": 40,
-          "radius": 20,
+          "type": "text",
+          "weight": 1,
+          "style": "display",
+          "size": 30,
           "i18n": {
-            "ru": "← Назад",
-            "en": "← Back"
-          },
-          "action": {
-            "name": "back"
+            "ru": "Тарифы",
+            "en": "Plans"
           }
         },
         {
-          "type": "text",
-          "i18n": {
-            "ru": "Тарифы VPN",
-            "en": "VPN plans"
-          },
-          "style": "title",
-          "bold": true,
-          "size": 20
+          "type": "icon_button",
+          "icon": "close",
+          "size": 24,
+          "action": {
+            "name": "back"
+          }
         }
       ]
     }
@@ -532,5 +529,6 @@
       ]
     }
   ],
-  "bottom": []
+  "bottom": [],
+  "present": "sheet"
 }

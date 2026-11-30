@@ -1,11 +1,42 @@
 {
   "schema": 1,
-  "rev": 92,
+  "rev": 101,
   "screen": "esim",
   "on_open": {
     "name": "refresh_account"
   },
-  "top": [],
+  "top": [
+    {
+      "type": "row",
+      "fill": "width",
+      "padding_start": 20,
+      "padding_end": 8,
+      "padding_top": 4,
+      "padding_bottom": 8,
+      "align": "center",
+      "spacing": 8,
+      "children": [
+        {
+          "type": "text",
+          "weight": 1,
+          "style": "display",
+          "size": 30,
+          "i18n": {
+            "ru": "eSIM",
+            "en": "eSIM"
+          }
+        },
+        {
+          "type": "icon_button",
+          "icon": "close",
+          "size": 24,
+          "action": {
+            "name": "back"
+          }
+        }
+      ]
+    }
+  ],
   "body": [
     {
       "type": "scroll",
@@ -614,5 +645,6 @@
       ]
     }
   ],
-  "bottom": []
+  "bottom": [],
+  "present": "sheet"
 }

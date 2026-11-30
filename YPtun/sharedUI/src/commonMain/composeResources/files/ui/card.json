@@ -1,8 +1,39 @@
 {
   "schema": 1,
-  "rev": 68,
+  "rev": 101,
   "screen": "card",
-  "top": [],
+  "top": [
+    {
+      "type": "row",
+      "fill": "width",
+      "padding_start": 20,
+      "padding_end": 8,
+      "padding_top": 4,
+      "padding_bottom": 8,
+      "align": "center",
+      "spacing": 8,
+      "children": [
+        {
+          "type": "text",
+          "weight": 1,
+          "style": "display",
+          "size": 30,
+          "i18n": {
+            "ru": "Карта",
+            "en": "Card"
+          }
+        },
+        {
+          "type": "icon_button",
+          "icon": "close",
+          "size": 24,
+          "action": {
+            "name": "back"
+          }
+        }
+      ]
+    }
+  ],
   "body": [
     {
       "type": "scroll",
@@ -54,5 +85,6 @@
       ]
     }
   ],
-  "bottom": []
+  "bottom": [],
+  "present": "sheet"
 }

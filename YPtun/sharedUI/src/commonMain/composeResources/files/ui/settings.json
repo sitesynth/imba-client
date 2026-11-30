@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 72,
+  "rev": 101,
   "screen": "settings",
   "on_open": {
     "name": "refresh_account"
@@ -9,10 +9,23 @@
     {
       "type": "row",
       "fill": "width",
-      "padding_h": 8,
-      "padding_v": 4,
-      "arrange": "end",
+      "padding_start": 20,
+      "padding_end": 8,
+      "padding_top": 4,
+      "padding_bottom": 8,
+      "align": "center",
+      "spacing": 8,
       "children": [
+        {
+          "type": "text",
+          "weight": 1,
+          "style": "display",
+          "size": 30,
+          "i18n": {
+            "ru": "Настройки",
+            "en": "Settings"
+          }
+        },
         {
           "type": "icon_button",
           "icon": "close",
@@ -32,16 +45,6 @@
       "padding_v": 8,
       "spacing": 14,
       "children": [
-        {
-          "type": "text",
-          "style": "display",
-          "caps": true,
-          "size": 30,
-          "i18n": {
-            "ru": "Настройки",
-            "en": "Settings"
-          }
-        },
         {
           "type": "text",
           "bold": true,
