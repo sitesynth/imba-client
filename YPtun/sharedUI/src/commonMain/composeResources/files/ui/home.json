@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 87,
+  "rev": 88,
   "screen": "home",
   "top": [
     {
@@ -58,6 +58,18 @@
         {
           "type": "menu",
           "children": [
+            {
+              "type": "button",
+              "icon": "settings",
+              "i18n": {
+                "ru": "Настройки",
+                "en": "Settings"
+              },
+              "action": {
+                "name": "open_screen",
+                "screen": "settings"
+              }
+            },
             {
               "type": "button",
               "icon": "refresh",
