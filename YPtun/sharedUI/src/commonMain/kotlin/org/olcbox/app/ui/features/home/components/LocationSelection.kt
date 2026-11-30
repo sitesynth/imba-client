@@ -340,18 +340,18 @@ fun LazyListScope.locationSelectorContent(
                             onContinueSearch = if (isFree && freeSearchRemaining > 0) onContinueFreeSearch else null,
                             continueSearchLabel = org.olcbox.app.ui.i18n.LocalStrings.current.freeServersContinueLeft(freeSearchRemaining),
                             currentName = group.firstOrNull()?.metadata?.subscription?.displayName().orEmpty(),
-                            onRename = groupSubUrl?.takeIf { !isFree }?.let { url -> { name -> onRenameSubscription(url, name) } },
+                            onRename = if (org.olcbox.app.remote.AppConfig.flag("subscription_tools", false)) (groupSubUrl?.takeIf { !isFree }?.let { url -> { name -> onRenameSubscription(url, name) } }) else null,
                             subscriptionUrl = groupSubUrl?.takeIf { !isFree },
-                            onChangeUrl = groupSubUrl?.takeIf { !isFree }?.let { url -> { newUrl -> onChangeSubscriptionUrl(url, newUrl, groupKey) } },
-                            cascadeLink = group.firstNotNullOfOrNull { it.metadata?.subscription?.cascadeLink },
-                            onSetCascade = groupSubUrl?.takeIf { !isFree }?.let { url -> { link -> onSetSubscriptionCascade(url, link) } },
-                            onCopyJson = { subscriptionJson(group) },
+                            onChangeUrl = if (org.olcbox.app.remote.AppConfig.flag("subscription_tools", false)) (groupSubUrl?.takeIf { !isFree }?.let { url -> { newUrl -> onChangeSubscriptionUrl(url, newUrl, groupKey) } }) else null,
+                            cascadeLink = if (org.olcbox.app.remote.AppConfig.flag("subscription_tools", false)) (group.firstNotNullOfOrNull { it.metadata?.subscription?.cascadeLink }) else null,
+                            onSetCascade = if (org.olcbox.app.remote.AppConfig.flag("subscription_tools", false)) (groupSubUrl?.takeIf { !isFree }?.let { url -> { link -> onSetSubscriptionCascade(url, link) } }) else null,
+                            onCopyJson = if (org.olcbox.app.remote.AppConfig.flag("subscription_tools", false)) ({ subscriptionJson(group) }) else null,
                             onMoveToFolder = { onRequestMoveToFolder(listOf(CustomGroup.subMember(groupKey))) },
                             onDelete = { onDeleteSubscription(groupIds) },
-                            subscriptionPageUrl = groupWebPageUrl,
+                            subscriptionPageUrl = if (org.olcbox.app.remote.AppConfig.flag("subscription_tools", false)) (groupWebPageUrl) else null,
                             groupLocations = group,
                             pingsState = pingsState,
-                            onShare = groupSubUrl?.takeIf { !isFree }?.let { url -> onShareSubscription?.let { share -> { share(url) } } }
+                            onShare = if (org.olcbox.app.remote.AppConfig.flag("subscription_tools", false)) (groupSubUrl?.takeIf { !isFree }?.let { url -> onShareSubscription?.let { share -> { share(url) } } }) else null
                         )
                     }
 
@@ -523,19 +523,19 @@ fun LazyListScope.locationSelectorContent(
                                                 },
                                                 onRefreshSubscription = mSubUrl?.let { url -> { onRefreshSubscription(url) } },
                                                 currentName = mGroup.firstOrNull()?.metadata?.subscription?.displayName().orEmpty(),
-                                                onRename = mSubUrl?.let { url -> { name -> onRenameSubscription(url, name) } },
+                                                onRename = if (org.olcbox.app.remote.AppConfig.flag("subscription_tools", false)) (mSubUrl?.let { url -> { name -> onRenameSubscription(url, name) } }) else null,
                                                 subscriptionUrl = mSubUrl?.takeIf { it.trim() != org.olcbox.app.ui.features.home.FREE_SERVERS_URL },
-                                                onChangeUrl = mSubUrl?.takeIf { it.trim() != org.olcbox.app.ui.features.home.FREE_SERVERS_URL }?.let { url -> { newUrl -> onChangeSubscriptionUrl(url, newUrl, mKey) } },
-                                                cascadeLink = mGroup.firstNotNullOfOrNull { it.metadata?.subscription?.cascadeLink },
-                                                onSetCascade = mSubUrl?.takeIf { it.trim() != org.olcbox.app.ui.features.home.FREE_SERVERS_URL }?.let { url -> { link -> onSetSubscriptionCascade(url, link) } },
-                                                onCopyJson = { subscriptionJson(mGroup) },
+                                                onChangeUrl = if (org.olcbox.app.remote.AppConfig.flag("subscription_tools", false)) (mSubUrl?.takeIf { it.trim() != org.olcbox.app.ui.features.home.FREE_SERVERS_URL }?.let { url -> { newUrl -> onChangeSubscriptionUrl(url, newUrl, mKey) } }) else null,
+                                                cascadeLink = if (org.olcbox.app.remote.AppConfig.flag("subscription_tools", false)) (mGroup.firstNotNullOfOrNull { it.metadata?.subscription?.cascadeLink }) else null,
+                                                onSetCascade = if (org.olcbox.app.remote.AppConfig.flag("subscription_tools", false)) (mSubUrl?.takeIf { it.trim() != org.olcbox.app.ui.features.home.FREE_SERVERS_URL }?.let { url -> { link -> onSetSubscriptionCascade(url, link) } }) else null,
+                                                onCopyJson = if (org.olcbox.app.remote.AppConfig.flag("subscription_tools", false)) ({ subscriptionJson(mGroup) }) else null,
                                                 onMoveToFolder = { onRequestMoveToFolder(listOf(CustomGroup.subMember(mKey))) },
                                                 onDelete = { onDeleteSubscription(mIds) },
-                                                subscriptionPageUrl = mWebPageUrl,
+                                                subscriptionPageUrl = if (org.olcbox.app.remote.AppConfig.flag("subscription_tools", false)) (mWebPageUrl) else null,
                                                 groupLocations = mGroup,
                                                 pingsState = pingsState,
-                                                onShare = mSubUrl?.takeIf { it.trim() != org.olcbox.app.ui.features.home.FREE_SERVERS_URL }
-                                                    ?.let { url -> onShareSubscription?.let { share -> { share(url) } } }
+                                                onShare = if (org.olcbox.app.remote.AppConfig.flag("subscription_tools", false)) (mSubUrl?.takeIf { it.trim() != org.olcbox.app.ui.features.home.FREE_SERVERS_URL }
+                                                    ?.let { url -> onShareSubscription?.let { share -> { share(url) } } }) else null
                                             )
                                         }
                                         if (!mCollapsed) {
