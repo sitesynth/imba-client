@@ -229,7 +229,8 @@ fun LazyListScope.locationSelectorContent(
     )
     val customLocations = allCustomLocations.filter { it.storageId !in folderLocIds }
 
-    item(key = "configurations-label") {
+    // the «КОНФИГУРАЦИИ» caption over the list is off for IMBA (config.json flag "configurations_title" turns it on)
+    if (org.olcbox.app.remote.AppConfig.flag("configurations_title", false)) item(key = "configurations-label") {
         Text(
             text = org.olcbox.app.ui.i18n.LocalStrings.current.configurations,
             style = MaterialTheme.typography.labelMedium,
