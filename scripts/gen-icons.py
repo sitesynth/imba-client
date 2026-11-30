@@ -15,7 +15,7 @@ NAMES = {   # name used in JSON / app  ->  Material Symbols name
     "add": "add", "done": "check_circle", "undo": "undo", "lock": "lock", "info": "info",
     "check": "check", "close": "close", "refresh": "refresh", "paste": "content_paste", "link": "link",
     "search": "search", "star": "star", "share": "share", "person": "person", "home": "home",
-    "public": "public", "bolt": "bolt", "vpn": "vpn_key", "logout": "logout", "arrow": "arrow_forward", "unlock": "lock_open", "calendar": "calendar_month", "timer": "timer", "expiry": "event_available",
+    "public": "public", "bolt": "bolt", "vpn": "vpn_key", "logout": "logout", "arrow": "arrow_forward", "unlock": "lock_open", "calendar": "calendar_month", "timer": "timer", "expiry": "event_available", "infinity": "all_inclusive",
 }
 src = sys.argv[1] if len(sys.argv) > 1 else sys.exit(__doc__)
 txt = open(src).read(); data = json.loads(txt[txt.index('=') + 1:txt.rindex(';')])

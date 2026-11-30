@@ -1824,26 +1824,19 @@ private fun TrafficGlyph(location: LocationItem?) {
     val limited = u != null && t != null && t > 0L
     val left = if (limited) ((t!! - u!!).coerceAtLeast(0L)).toFloat() / t.toFloat() else 1f
     Row(verticalAlignment = Alignment.CenterVertically) {
-        androidx.compose.foundation.Canvas(Modifier.size(width = if (limited) 14.dp else 20.dp, height = 14.dp)) {
-            val w = size.width; val h = size.height
-            val stroke = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.6.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
-            if (limited) {
-                val d = minOf(w, h)
+        if (limited) {
+            // ring with the share still left
+            androidx.compose.foundation.Canvas(Modifier.size(14.dp)) {
+                val stroke = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.6.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                val d = size.minDimension
                 drawCircle(ink.copy(alpha = 0.3f), radius = d / 2 - stroke.width / 2, style = stroke)
                 drawArc(ink, -90f, 360f * left, useCenter = false,
                     topLeft = androidx.compose.ui.geometry.Offset(stroke.width / 2, stroke.width / 2),
                     size = androidx.compose.ui.geometry.Size(d - stroke.width, d - stroke.width), style = stroke)
-            } else {
-                // infinity sign: two loops
-                val path = androidx.compose.ui.graphics.Path().apply {
-                    moveTo(w / 2f, h / 2f)
-                    cubicTo(w * 0.35f, h * 0.05f, w * 0.02f, h * 0.05f, w * 0.02f, h / 2)
-                    cubicTo(w * 0.02f, h * 0.95f, w * 0.35f, h * 0.95f, w / 2, h / 2)
-                    cubicTo(w * 0.65f, h * 0.05f, w * 0.98f, h * 0.05f, w * 0.98f, h / 2)
-                    cubicTo(w * 0.98f, h * 0.95f, w * 0.65f, h * 0.95f, w / 2, h / 2)
-                }
-                drawPath(path, ink, style = stroke)
             }
+        } else {
+            // unlimited: the «infinity» icon from the icon set (config.json), not drawn here
+            Icon(org.olcbox.app.ui.sdui.svgIconOrBlank("infinity"), contentDescription = null, tint = ink, modifier = Modifier.size(18.dp))
         }
         Spacer(Modifier.width(4.dp))
         val text = if (limited) formatBytesLeft(t!! - u!!) else (used ?: total!!)
