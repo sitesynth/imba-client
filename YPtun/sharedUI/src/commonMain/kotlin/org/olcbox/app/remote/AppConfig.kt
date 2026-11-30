@@ -101,7 +101,10 @@ object AppConfig {
                     if (!r.status.isSuccess()) return@runCatching false
                     val bytes = r.bodyAsBytes()
                     if (bytes.isEmpty() || bytes.size > MAX_BYTES) return@runCatching false
-                    if (parse(bytes.decodeToString()) == null) return@runCatching false
+                    val incoming = parse(bytes.decodeToString()) ?: return@runCatching false
+                    // never replace a newer saved copy with an older one (a server that is still deploying)
+                    val have = SplashDisk.read(DISK)?.decodeToString()?.let(::parse)?.rev ?: -1
+                    if (incoming.rev < have) return@runCatching true
                     SplashDisk.write(DISK, bytes)
                     r.headers[HttpHeaders.ETag]?.let { SplashDisk.write("$DISK.etag", it.encodeToByteArray()) }
                     true
