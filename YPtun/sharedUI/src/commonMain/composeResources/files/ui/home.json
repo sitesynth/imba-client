@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 88,
+  "rev": 89,
   "screen": "home",
   "top": [
     {
@@ -13,8 +13,16 @@
       "spacing": 2,
       "children": [
         {
-          "type": "widget",
-          "widget": "logo"
+          "type": "box",
+          "action": {
+            "name": "home"
+          },
+          "children": [
+            {
+              "type": "widget",
+              "widget": "logo"
+            }
+          ]
         },
         {
           "type": "spacer",
