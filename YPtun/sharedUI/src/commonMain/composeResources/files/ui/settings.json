@@ -1,11 +1,29 @@
 {
   "schema": 1,
-  "rev": 71,
+  "rev": 72,
   "screen": "settings",
   "on_open": {
     "name": "refresh_account"
   },
-  "top": [],
+  "top": [
+    {
+      "type": "row",
+      "fill": "width",
+      "padding_h": 8,
+      "padding_v": 4,
+      "arrange": "end",
+      "children": [
+        {
+          "type": "icon_button",
+          "icon": "close",
+          "size": 24,
+          "action": {
+            "name": "back"
+          }
+        }
+      ]
+    }
+  ],
   "body": [
     {
       "type": "scroll",

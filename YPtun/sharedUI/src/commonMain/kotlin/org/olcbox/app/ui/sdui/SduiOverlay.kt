@@ -68,17 +68,6 @@ private fun SduiSheet(s: SduiScreen, host: SduiHost) {
                 Box(Modifier.weight(1f)) { SduiNodes(s.body, host) }
                 SduiNodes(s.bottom, host)
             }
-            // the same close cross on every panel (dragging down or tapping outside closes it too)
-            val src = remember { MutableInteractionSource() }
-            androidx.compose.material3.IconButton(
-                onClick = { host.dispatch(SduiAction(name = "back")) },
-                interactionSource = src,
-                modifier = Modifier.align(androidx.compose.ui.Alignment.TopEnd)
-                    .padding(end = 8.dp)
-                    .imbaHover(src),
-            ) {
-                svgIcon("close")?.let { androidx.compose.material3.Icon(it, contentDescription = "Close", tint = MaterialTheme.colorScheme.onSurface) }
-            }
         }
     }
 }

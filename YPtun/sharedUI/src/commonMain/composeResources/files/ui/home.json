@@ -1,191 +1,8 @@
 {
   "schema": 1,
-  "rev": 85,
+  "rev": 86,
   "screen": "home",
   "top": [
-    {
-      "type": "row",
-      "fill": "width",
-      "arrange": "between",
-      "padding_v": 4,
-      "when": {
-        "logged_in": true
-      },
-      "children": [
-        {
-          "type": "column",
-          "align": "center",
-          "padding_h": 14,
-          "padding_v": 6,
-          "radius": 16,
-          "spacing": 0,
-          "when": {
-            "has_subscription": false
-          },
-          "children": [
-            {
-              "type": "icon_button",
-              "icon": "vpn_off",
-              "size": 26,
-              "color": "#9A9A9A",
-              "text": "VPN",
-              "action": {
-                "name": "home"
-              }
-            }
-          ],
-          "bg": "{{tab_bg_vpn}}"
-        },
-        {
-          "type": "column",
-          "align": "center",
-          "padding_h": 14,
-          "padding_v": 6,
-          "radius": 16,
-          "spacing": 0,
-          "when": {
-            "has_subscription": true,
-            "connected": false
-          },
-          "children": [
-            {
-              "type": "icon_button",
-              "icon": "vpn_ready",
-              "size": 26,
-              "color": "#111111",
-              "text": "VPN",
-              "action": {
-                "name": "home"
-              }
-            }
-          ],
-          "bg": "{{tab_bg_vpn}}"
-        },
-        {
-          "type": "column",
-          "align": "center",
-          "padding_h": 14,
-          "padding_v": 6,
-          "radius": 16,
-          "spacing": 0,
-          "when": {
-            "connected": true
-          },
-          "children": [
-            {
-              "type": "icon_button",
-              "icon": "vpn_on",
-              "size": 26,
-              "color": "#111111",
-              "text": "VPN",
-              "action": {
-                "name": "home"
-              }
-            }
-          ],
-          "bg": "{{tab_bg_vpn}}"
-        },
-        {
-          "type": "column",
-          "align": "center",
-          "padding_h": 14,
-          "padding_v": 6,
-          "radius": 16,
-          "spacing": 0,
-          "children": [
-            {
-              "type": "icon_button",
-              "icon": "sim_off",
-              "size": 26,
-              "color": "#9A9A9A",
-              "text": "eSIM",
-              "action": {
-                "name": "switch_screen",
-                "screen": "esim"
-              }
-            }
-          ],
-          "show_if": "{{me_esims_count}}==0",
-          "bg": "{{tab_bg_esim}}"
-        },
-        {
-          "type": "column",
-          "align": "center",
-          "padding_h": 14,
-          "padding_v": 6,
-          "radius": 16,
-          "spacing": 0,
-          "children": [
-            {
-              "type": "icon_button",
-              "icon": "sim",
-              "size": 26,
-              "color": "#111111",
-              "text": "eSIM",
-              "action": {
-                "name": "switch_screen",
-                "screen": "esim"
-              }
-            }
-          ],
-          "show_if": "{{me_esims_count}}!=0",
-          "bg": "{{tab_bg_esim}}"
-        },
-        {
-          "type": "column",
-          "align": "center",
-          "padding_h": 14,
-          "padding_v": 6,
-          "radius": 16,
-          "spacing": 0,
-          "children": [
-            {
-              "type": "icon_button",
-              "icon": "card_off",
-              "size": 26,
-              "color": "#9A9A9A",
-              "text": "Карта",
-              "action": {
-                "name": "switch_screen",
-                "screen": "card"
-              }
-            }
-          ],
-          "show_if": "{{me_cards_count}}==0",
-          "bg": "{{tab_bg_card}}"
-        },
-        {
-          "type": "column",
-          "align": "center",
-          "padding_h": 14,
-          "padding_v": 6,
-          "radius": 16,
-          "spacing": 0,
-          "children": [
-            {
-              "type": "icon_button",
-              "icon": "card",
-              "size": 26,
-              "color": "#111111",
-              "text": "Карта",
-              "action": {
-                "name": "switch_screen",
-                "screen": "card"
-              }
-            }
-          ],
-          "show_if": "{{me_cards_count}}!=0",
-          "bg": "{{tab_bg_card}}"
-        },
-        {
-          "type": "widget",
-          "widget": "traffic_status"
-        }
-      ],
-      "align": "center",
-      "padding_start": 8,
-      "padding_end": 18
-    },
     {
       "type": "row",
       "fill": "width",
@@ -225,15 +42,6 @@
         {
           "type": "widget",
           "widget": "bell"
-        },
-        {
-          "type": "icon_button",
-          "icon": "settings",
-          "text": "Settings",
-          "action": {
-            "name": "open_screen",
-            "screen": "settings"
-          }
         },
         {
           "type": "icon_button",
@@ -736,6 +544,207 @@
     {
       "type": "widget",
       "widget": "free_servers_strip"
+    },
+    {
+      "type": "row",
+      "fill": "width",
+      "arrange": "between",
+      "padding_v": 6,
+      "when": {
+        "logged_in": true
+      },
+      "children": [
+        {
+          "type": "column",
+          "align": "center",
+          "padding_h": 14,
+          "padding_v": 6,
+          "radius": 16,
+          "spacing": 0,
+          "when": {
+            "has_subscription": false
+          },
+          "children": [
+            {
+              "type": "icon_button",
+              "icon": "vpn_off",
+              "size": 26,
+              "color": "#9A9A9A",
+              "text": "VPN",
+              "action": {
+                "name": "home"
+              }
+            }
+          ],
+          "bg": "{{tab_bg_vpn}}"
+        },
+        {
+          "type": "column",
+          "align": "center",
+          "padding_h": 14,
+          "padding_v": 6,
+          "radius": 16,
+          "spacing": 0,
+          "when": {
+            "has_subscription": true,
+            "connected": false
+          },
+          "children": [
+            {
+              "type": "icon_button",
+              "icon": "vpn_ready",
+              "size": 26,
+              "color": "#111111",
+              "text": "VPN",
+              "action": {
+                "name": "home"
+              }
+            }
+          ],
+          "bg": "{{tab_bg_vpn}}"
+        },
+        {
+          "type": "column",
+          "align": "center",
+          "padding_h": 14,
+          "padding_v": 6,
+          "radius": 16,
+          "spacing": 0,
+          "when": {
+            "connected": true
+          },
+          "children": [
+            {
+              "type": "icon_button",
+              "icon": "vpn_on",
+              "size": 26,
+              "color": "#111111",
+              "text": "VPN",
+              "action": {
+                "name": "home"
+              }
+            }
+          ],
+          "bg": "{{tab_bg_vpn}}"
+        },
+        {
+          "type": "column",
+          "align": "center",
+          "padding_h": 14,
+          "padding_v": 6,
+          "radius": 16,
+          "spacing": 0,
+          "children": [
+            {
+              "type": "icon_button",
+              "icon": "sim_off",
+              "size": 26,
+              "color": "#9A9A9A",
+              "text": "eSIM",
+              "action": {
+                "name": "switch_screen",
+                "screen": "esim"
+              }
+            }
+          ],
+          "show_if": "{{me_esims_count}}==0",
+          "bg": "{{tab_bg_esim}}"
+        },
+        {
+          "type": "column",
+          "align": "center",
+          "padding_h": 14,
+          "padding_v": 6,
+          "radius": 16,
+          "spacing": 0,
+          "children": [
+            {
+              "type": "icon_button",
+              "icon": "sim",
+              "size": 26,
+              "color": "#111111",
+              "text": "eSIM",
+              "action": {
+                "name": "switch_screen",
+                "screen": "esim"
+              }
+            }
+          ],
+          "show_if": "{{me_esims_count}}!=0",
+          "bg": "{{tab_bg_esim}}"
+        },
+        {
+          "type": "column",
+          "align": "center",
+          "padding_h": 14,
+          "padding_v": 6,
+          "radius": 16,
+          "spacing": 0,
+          "children": [
+            {
+              "type": "icon_button",
+              "icon": "card_off",
+              "size": 26,
+              "color": "#9A9A9A",
+              "text": "Карта",
+              "action": {
+                "name": "switch_screen",
+                "screen": "card"
+              }
+            }
+          ],
+          "show_if": "{{me_cards_count}}==0",
+          "bg": "{{tab_bg_card}}"
+        },
+        {
+          "type": "column",
+          "align": "center",
+          "padding_h": 14,
+          "padding_v": 6,
+          "radius": 16,
+          "spacing": 0,
+          "children": [
+            {
+              "type": "icon_button",
+              "icon": "card",
+              "size": 26,
+              "color": "#111111",
+              "text": "Карта",
+              "action": {
+                "name": "switch_screen",
+                "screen": "card"
+              }
+            }
+          ],
+          "show_if": "{{me_cards_count}}!=0",
+          "bg": "{{tab_bg_card}}"
+        },
+        {
+          "type": "column",
+          "align": "center",
+          "padding_h": 14,
+          "padding_v": 6,
+          "radius": 16,
+          "spacing": 0,
+          "children": [
+            {
+              "type": "icon_button",
+              "icon": "settings",
+              "size": 26,
+              "action": {
+                "name": "open_screen",
+                "screen": "settings"
+              }
+            }
+          ]
+        }
+      ],
+      "align": "center",
+      "padding_start": 8,
+      "padding_end": 18,
+      "padding_h": 12,
+      "padding_bottom": 10,
+      "bg": "#F1EFE8"
     }
   ],
   "gate": {

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 71,
+  "rev": 72,
   "screen": "inbox",
   "top": [
     {
@@ -36,9 +36,16 @@
               }
             }
           ]
+        },
+        {
+          "type": "icon_button",
+          "icon": "close",
+          "size": 24,
+          "action": {
+            "name": "back"
+          }
         }
-      ],
-      "padding_end": 56
+      ]
     }
   ],
   "body": [

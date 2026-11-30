@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 111,
+  "rev": 112,
   "screen": "cabinet",
   "on_open": {
     "name": "refresh_account"
@@ -36,9 +36,16 @@
           "action": {
             "name": "refresh_account"
           }
+        },
+        {
+          "type": "icon_button",
+          "icon": "close",
+          "size": 24,
+          "action": {
+            "name": "back"
+          }
         }
-      ],
-      "padding_end": 56
+      ]
     }
   ],
   "body": [
