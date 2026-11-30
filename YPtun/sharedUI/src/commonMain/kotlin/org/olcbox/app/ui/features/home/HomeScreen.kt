@@ -1722,10 +1722,14 @@ private fun ConnectionTimer(
 
     var taps by remember { mutableStateOf(0) }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        // «Подключено» while the button is green, «Отключено» while it is yellow (instead of «Время подключения»)
+        val ru = org.olcbox.app.ui.i18n.LocalizationState.effective == org.olcbox.app.ui.i18n.AppLanguage.Russian
         Text(
-            text = LocalStrings.current.connectionTime,
+            text = if (isConnected) org.olcbox.app.remote.AppConfig.tr(ru, "Подключено", "Connected")
+                   else org.olcbox.app.remote.AppConfig.tr(ru, "Отключено", "Disconnected"),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center
         )
         Text(
