@@ -106,11 +106,52 @@ assemble() {
 
 is_macho() { file -b "$1" | grep -q 'Mach-O'; }
 
+sign_jars() {
+  # Sign native Mach-O binaries embedded inside JAR files in the app bundle.
+  # JARs are ZIPs; Apple's notarizer inspects them and rejects unsigned Mach-O inside.
+  local id="$1"; shift; local opts=("$@")
+  local tmp="$OUT/jar-sign-tmp"
+  while IFS= read -r -d '' jar; do
+    local natives
+    natives=$(unzip -l "$jar" 2>/dev/null | awk '{print $4}' | grep -E '\.(dylib|jnilib|so)$|darwin-[^/]+/[^/]+$' | grep -v '/$') || true
+    # Also match plain executables without extension in darwin- directories
+    local more
+    more=$(unzip -l "$jar" 2>/dev/null | awk '{print $4}' | grep -E 'darwin-[a-z0-9_-]+/[^/]+$' | grep -v '\.' | grep -v '/$') || true
+    local all_natives
+    all_natives=$(printf '%s\n%s\n' "$natives" "$more" | grep -v '^$' | sort -u) || true
+    [ -z "$all_natives" ] && continue
+    local need_sign=()
+    while IFS= read -r entry; do
+      rm -rf "$tmp"; mkdir -p "$tmp"
+      unzip -q "$jar" "$entry" -d "$tmp" 2>/dev/null || continue
+      local f="$tmp/$entry"
+      is_macho "$f" && need_sign+=("$entry")
+    done <<< "$all_natives"
+    [ "${#need_sign[@]}" -eq 0 ] && continue
+    log "re-signing JAR natives in $(basename "$jar") (${#need_sign[@]} files)"
+    rm -rf "$tmp"; mkdir -p "$tmp"
+    # Extract only the native files we need to sign
+    for entry in "${need_sign[@]}"; do
+      unzip -q "$jar" "$entry" -d "$tmp" 2>/dev/null || true
+    done
+    # Sign each one
+    for entry in "${need_sign[@]}"; do
+      local f="$tmp/$entry"
+      [ -f "$f" ] && codesign "${opts[@]}" --entitlements "$HERE/Resources/jvm.entitlements" -s "$id" "$f"
+    done
+    # Update the JAR in-place with the newly signed files
+    ( cd "$tmp" && zip -q "$jar" "${need_sign[@]}" )
+  done < <(find "$APP/Contents/app" -name '*.jar' -type f -print0 2>/dev/null)
+  rm -rf "$tmp"
+}
+
 sign() {
   local id="${SIGN_IDENTITY:--}" opts=(--force --timestamp --options runtime)
   [ "$id" = "-" ] && opts=(--force)
   fill "$HERE/Resources/app.entitlements" "$OUT/app.entitlements"
   fill "$HERE/Resources/ext.entitlements" "$OUT/ext.entitlements"
+  log "signing native binaries inside JARs"
+  [ "$id" != "-" ] && sign_jars "$id" "${opts[@]}"
   log "signing nested code"
   # Every Mach-O inside the app except the launcher and the extension: JVM, runtime libs, bundled natives.
   while IFS= read -r -d '' f; do
