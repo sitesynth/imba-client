@@ -849,6 +849,7 @@ fun HomeScreen(
     val accountVersion by ImbaAuth.version.collectAsState()
     // One account = one subscription. Whatever else is in the list (a subscription from another account, one added
     // earlier, one left after sign-out) is removed; the WDTT channels of the bypass switch are never touched.
+    val sduiPrefs = org.olcbox.app.ui.sdui.LocalSduiPrefs.current
     val accountSubs by ImbaAuth.accountSubs.collectAsState()
     LaunchedEffect(authToken, accountSubs, locations.size, locationViewModel.hasLoadedLocations) {
         if (!locationViewModel.hasLoadedLocations) return@LaunchedEffect
@@ -985,6 +986,9 @@ fun HomeScreen(
                 "auto_connect" -> autoConnectFastest()
                 "open_add_sheet" -> isAddSheetOpen = true
                 "open_settings" -> onAppSettingsClick()
+                // one flat settings screen in JSON: language (url = ru | en | system) and theme (url = light | dark)
+                "set_language" -> sduiPrefs.setLanguage(org.olcbox.app.ui.i18n.AppLanguage.fromId(a.url))
+                "set_theme" -> sduiPrefs.setLightTheme(a.url != "dark")
                 "open_logs" -> isLogsSheetOpen = true
                 "refresh_subscriptions" -> refreshSubscriptions()
                 "copy_config" -> onCopyConfigRequested()

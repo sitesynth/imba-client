@@ -1054,6 +1054,10 @@ private fun runApp(args: Array<String>) = application {
                 androidx.compose.runtime.CompositionLocalProvider(
                     org.olcbox.app.ui.sdui.LocalSduiPlatform provides "desktop",
                     org.olcbox.app.ui.sdui.LocalSduiOs provides desktopOsName(),
+                    org.olcbox.app.ui.sdui.LocalSduiPrefs provides org.olcbox.app.ui.sdui.SduiPrefs(
+                        setLanguage = dependencies.settings::setLanguage,
+                        setLightTheme = dependencies.settings::setLightTheme,
+                    ),
                 ) {
                 OlcboxAppContent(
                     homeViewModel = dependencies.homeViewModel,

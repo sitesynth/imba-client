@@ -473,6 +473,10 @@ fun AndroidMainScreen(
             (if (isVpnConnected) liveSpeed else null),
         org.olcbox.app.ui.sdui.LocalSduiPlatform provides "android",
         org.olcbox.app.ui.sdui.LocalSduiOs provides "android",
+        org.olcbox.app.ui.sdui.LocalSduiPrefs provides org.olcbox.app.ui.sdui.SduiPrefs(
+            setLanguage = vpnManager::setLanguage,
+            setLightTheme = vpnManager::setLightThemeEnabled,
+        ),
         org.olcbox.app.ui.sdui.LocalSduiActions provides
             org.olcbox.app.ui.sdui.androidCabinetAction(androidx.compose.ui.platform.LocalContext.current)
     ) {

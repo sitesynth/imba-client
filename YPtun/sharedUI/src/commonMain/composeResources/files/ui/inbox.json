@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 62,
+  "rev": 70,
   "screen": "inbox",
   "top": [
     {
@@ -13,30 +13,18 @@
       "spacing": 4,
       "children": [
         {
-          "type": "button",
-          "variant": "tonal",
-          "height": 40,
-          "radius": 20,
-          "i18n": {
-            "ru": "← Назад",
-            "en": "← Back"
-          },
-          "action": {
-            "name": "back"
-          }
-        },
-        {
           "type": "column",
           "weight": 1,
           "children": [
             {
               "type": "text",
-              "bold": true,
-              "size": 16,
+              "size": 20,
               "i18n": {
                 "ru": "Поддержка IMBA",
                 "en": "IMBA Support"
-              }
+              },
+              "style": "display",
+              "caps": true
             },
             {
               "type": "text",
@@ -64,5 +52,6 @@
       ]
     }
   ],
-  "bottom": []
+  "bottom": [],
+  "present": "sheet"
 }

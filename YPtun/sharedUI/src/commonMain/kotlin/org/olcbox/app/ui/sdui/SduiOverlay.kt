@@ -32,6 +32,10 @@ internal fun SduiOverlayScreen(name: String, host: SduiHost) {
     }
     val s = screen ?: return
     LaunchedEffect(s) { s.onOpen?.let { host.dispatch(it) } }
+    if (s.present == "sheet") {
+        SduiSheet(s, host)
+        return
+    }
     Column(
         Modifier
             .fillMaxSize()
@@ -43,5 +47,23 @@ internal fun SduiOverlayScreen(name: String, host: SduiHost) {
         SduiNodes(s.top, host)
         Box(Modifier.weight(1f)) { SduiNodes(s.body, host) }
         SduiNodes(s.bottom, host)
+    }
+}
+
+/** The same screen as a panel sliding up from the bottom: drag down, tap outside or Esc/back closes it. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun SduiSheet(s: SduiScreen, host: SduiHost) {
+    val state = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    androidx.compose.material3.ModalBottomSheet(
+        onDismissRequest = { host.dispatch(SduiAction(name = "back")) },
+        sheetState = state,
+        dragHandle = { androidx.compose.material3.BottomSheetDefaults.DragHandle() },
+    ) {
+        Column(Modifier.fillMaxSize()) {
+            SduiNodes(s.top, host)
+            Box(Modifier.weight(1f)) { SduiNodes(s.body, host) }
+            SduiNodes(s.bottom, host)
+        }
     }
 }

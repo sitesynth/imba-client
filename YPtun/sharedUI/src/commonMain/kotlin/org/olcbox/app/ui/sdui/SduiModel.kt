@@ -22,6 +22,8 @@ internal data class SduiScreen(
     val gate: SduiGate? = null,
     /** Runs when the screen is shown (e.g. refresh_account to show the current balance). */
     @SerialName("on_open") val onOpen: SduiAction? = null,
+    /** How the screen opens over the home screen: "sheet" = a panel sliding up from the bottom (like the settings), otherwise a full page. */
+    val present: String? = null,
 )
 
 @Serializable
@@ -146,7 +148,7 @@ internal object SduiSchema {
     val actions = setOf(
         "connect_toggle", "auto_connect", "open_add_sheet", "open_settings", "open_logs", "open_url",
         "open_screen", "back", "paste_clipboard", "refresh_subscriptions", "copy_config", "exit",
-        "open_cabinet", "login", "login_code", "logout", "api", "refresh_account", "set", "switch_screen", "home", "copy",
+        "open_cabinet", "login", "login_code", "logout", "api", "refresh_account", "set", "switch_screen", "home", "copy", "set_language", "set_theme",
     )
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true; coerceInputValues = true }

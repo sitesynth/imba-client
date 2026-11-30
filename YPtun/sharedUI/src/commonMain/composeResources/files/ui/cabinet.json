@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 101,
+  "rev": 110,
   "screen": "cabinet",
   "on_open": {
     "name": "refresh_account"
@@ -15,28 +15,15 @@
       "spacing": 8,
       "children": [
         {
-          "type": "button",
-          "variant": "tonal",
-          "height": 40,
-          "radius": 20,
-          "i18n": {
-            "ru": "← Назад",
-            "en": "← Back"
-          },
-          "action": {
-            "name": "back"
-          }
-        },
-        {
           "type": "text",
           "weight": 1,
-          "style": "title",
-          "bold": true,
-          "size": 20,
+          "style": "display",
+          "size": 24,
           "i18n": {
             "ru": "Аккаунт",
             "en": "Account"
-          }
+          },
+          "caps": true
         },
         {
           "type": "button",
@@ -299,5 +286,6 @@
       ]
     }
   ],
-  "bottom": []
+  "bottom": [],
+  "present": "sheet"
 }
