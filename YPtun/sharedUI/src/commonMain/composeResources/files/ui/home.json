@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 89,
+  "rev": 90,
   "screen": "home",
   "top": [
     {
@@ -310,10 +310,6 @@
         },
         {
           "type": "widget",
-          "widget": "subscriptions_refresh"
-        },
-        {
-          "type": "widget",
           "widget": "selection_bar"
         },
         {
@@ -518,10 +514,6 @@
               "padding_bottom": 8,
               "spacing": 10,
               "children": [
-                {
-                  "type": "widget",
-                  "widget": "subscriptions_refresh"
-                },
                 {
                   "type": "widget",
                   "widget": "selection_bar"

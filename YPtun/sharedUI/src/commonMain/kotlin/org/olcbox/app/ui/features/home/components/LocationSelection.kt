@@ -297,6 +297,14 @@ fun LazyListScope.locationSelectorContent(
                         val isGroupRefreshing = pingsState is PingsState.Loading &&
                                 pingsState.pendingLocationIds.any { it in groupIds }
 
+                        // reload the subscription from the provider (replaces the separate «Обновить подписки» row)
+                        group.firstOrNull()?.subscriptionUrl?.takeIf { it.isNotBlank() }?.let { url ->
+                            IconButton(onClick = { onRefreshSubscription(url) }) {
+                                Icon(org.olcbox.app.ui.sdui.svgIconOrBlank("refresh"), contentDescription = "Refresh subscription",
+                                    tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                            }
+                        }
+                        // lightning = connect to the fastest server (uses the latest pings)
                         if (showGroupAutoPick) {
                             AutoPickButton(
                                 isRunning = autoPickTarget == groupIds,
@@ -304,6 +312,7 @@ fun LazyListScope.locationSelectorContent(
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
+                        // speedometer = measure the ping of every server of this subscription
                         RefreshButton(
                             isRefreshing = isGroupRefreshing,
                             onClick = { onRefreshClick(groupIds) },
@@ -346,10 +355,7 @@ fun LazyListScope.locationSelectorContent(
                     }
 
                     GroupPingProgress(groupIds = groupIds, pingsState = pingsState)
-                    if (!isCollapsed) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        TrafficProgressBar(location = group.firstOrNull())
-                    }
+
                     if (isFree && !isCollapsed) {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             LocationCardsColumn(orderedGroup, twoColumns) { location, cellModifier ->
@@ -1774,48 +1780,52 @@ private fun SubscriptionGroupHeader(
             }
         }
 
-        if (info != null) {
-            // Stacked, small font so nothing gets squeezed: last-refresh time on top, auto-refresh
-            // interval beneath it.
-            info.updatedAt?.takeIf { it.isNotBlank() }?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontSize = 9.sp,
-                    lineHeight = 11.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 1.dp)
-                )
-            }
-            info.interval?.takeIf { it.isNotBlank() }?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontSize = 9.sp,
-                    lineHeight = 11.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            // Optional expiry date ("до дд.мм.гггг"), gated on the app-settings toggle, shown last
-            // (under the auto-refresh interval line).
-            if (org.olcbox.app.ui.features.locations.components.LocalShowSubscriptionExpiry.current) {
-                info.expiryUntil?.takeIf { it.isNotBlank() }?.let {
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontSize = 9.sp,
-                        lineHeight = 11.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
+        val sub = first?.metadata?.subscription
+        val ru = org.olcbox.app.ui.i18n.LocalizationState.effective == org.olcbox.app.ui.i18n.AppLanguage.Russian
+        // two short lines so nothing is squeezed next to the buttons: refreshed / interval, then expiry / traffic
+        Row(modifier = Modifier.padding(top = 3.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            sub?.lastRefreshAtEpochMs?.let { MetaChip("calendar", org.olcbox.app.util.IsoTime.formatLocalDateTime(it)) }
+            sub?.updateIntervalHours?.let { MetaChip("timer", if (ru) "$it ч" else "$it h") }
         }
+        Row(modifier = Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            sub?.expiresAtEpochMs?.let { MetaChip("expiry", org.olcbox.app.util.IsoTime.formatLocalDate(it)) }
+            TrafficGlyph(first)
+        }
+    }
+}
+
+/** A small icon with its value (date, interval, expiry) in the subscription header. */
+@Composable
+private fun MetaChip(icon: String, value: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(org.olcbox.app.ui.sdui.svgIconOrBlank(icon), contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(13.dp))
+        Spacer(Modifier.width(3.dp))
+        Text(value, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+    }
+}
+
+/**
+ * Traffic as a pictogram: a ring filled by the used share. With no limit (∞) the ring stays empty;
+ * the numbers show next to it.
+ */
+@Composable
+private fun TrafficGlyph(location: LocationItem?) {
+    val sub = location?.metadata?.subscription ?: return
+    val used = sub.used?.takeIf { it.isNotBlank() }
+    val total = sub.available?.takeIf { it.isNotBlank() }
+    if (used == null && total == null) return
+    val u = parseTrafficBytes(used); val t = parseTrafficBytes(total)
+    val fraction = if (u != null && t != null && t > 0L) (u.toFloat() / t.toFloat()).coerceIn(0f, 1f) else 0f
+    val ink = MaterialTheme.colorScheme.onSurfaceVariant
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.foundation.Canvas(Modifier.size(13.dp)) {
+            val stroke = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.6.dp.toPx())
+            drawCircle(ink, radius = size.minDimension / 2 - stroke.width / 2, style = stroke)
+            if (fraction > 0f) drawArc(ink, -90f, 360f * fraction, useCenter = true)
+        }
+        Spacer(Modifier.width(3.dp))
+        Text(used ?: total!!, fontSize = 11.sp, color = ink, maxLines = 1)
     }
 }
 

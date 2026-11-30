@@ -392,6 +392,23 @@ fun HomeScreen(
         }
         autoRunning = true
         autoPickTarget = onlyIds?.toList()
+        // The lightning only connects: with fresh pings already on the rows it picks from them without a new
+        // ping pass (the speedometer is the button that measures). Only when nothing was measured yet does it ping.
+        val known = (locationViewModel.pingsState as? org.olcbox.app.ui.features.locations.PingsState.Success)?.pings.orEmpty()
+        val measured = candidates.mapNotNull { c -> known[c.storageId]?.let { c.storageId to it } }.sortedBy { it.second }
+        if (measured.isNotEmpty()) {
+            val order = measured.map { it.first } + candidates.map { it.storageId }.filter { id -> measured.none { it.first == id } }
+            viewModel.autoConnectInOrder(order) { connectedName ->
+                autoRunning = false
+                autoPickTarget = null
+                scope.launch {
+                    snackbarHostState.showSnackbar(
+                        if (connectedName != null) s.autoConnectConnected(connectedName) else s.autoConnectFailed
+                    )
+                }
+            }
+            return
+        }
         scope.launch { snackbarHostState.showSnackbar(s.autoConnectSearching) }
         locationViewModel.refreshPings(
             targetLocationIds = candidates.map { it.storageId },

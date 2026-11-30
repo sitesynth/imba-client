@@ -14,6 +14,7 @@ import org.olcbox.app.ui.theme.imbaHardShadow
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -303,7 +304,8 @@ fun LocationRow(
             }
 
             isError -> {
-                PingLamp(MaterialTheme.colorScheme.error, org.olcbox.app.ui.i18n.LocalStrings.current.pingOffline, MaterialTheme.colorScheme.error)
+                // not answering: a grey lamp (not alarming red), the word stays muted
+                PingLamp(Color(0xFFBDBDBD), org.olcbox.app.ui.i18n.LocalStrings.current.pingOffline, MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
@@ -351,7 +353,11 @@ fun LocationRow(
 @Composable
 private fun PingLamp(lamp: Color, text: String, textColor: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(10.dp).clip(CircleShape).background(lamp))
+        Box(Modifier.size(12.dp)) {
+            // the site's hard shadow under an ink-ringed lamp
+            Box(Modifier.size(10.dp).offset(x = 2.dp, y = 2.dp).clip(CircleShape).background(Color(0xFF111111)))
+            Box(Modifier.size(10.dp).clip(CircleShape).background(lamp).border(1.5.dp, Color(0xFF111111), CircleShape))
+        }
         Spacer(Modifier.width(6.dp))
         Text(text = text, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = textColor, maxLines = 1)
     }
