@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 110,
+  "rev": 111,
   "screen": "cabinet",
   "on_open": {
     "name": "refresh_account"
@@ -37,7 +37,8 @@
             "name": "refresh_account"
           }
         }
-      ]
+      ],
+      "padding_end": 56
     }
   ],
   "body": [
