@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 90,
+  "rev": 91,
   "screen": "home",
   "top": [
     {
@@ -25,27 +25,55 @@
           ]
         },
         {
-          "type": "spacer",
-          "width": 8
-        },
-        {
-          "type": "button",
+          "type": "row",
+          "weight": 1,
+          "align": "center",
+          "spacing": 10,
+          "bg": "#FFD731",
+          "radius": 26,
+          "padding_start": 18,
+          "padding_end": 6,
+          "padding_v": 6,
           "when": {
             "logged_in": true
           },
-          "bg": "#FFD731",
-          "color": "#111111",
-          "icon": "add",
-          "text": "{{me_balance_text}}",
           "action": {
             "name": "open_screen",
             "screen": "cabinet"
           },
-          "radius": 24
-        },
-        {
-          "type": "spacer",
-          "weight": 1
+          "children": [
+            {
+              "type": "icon",
+              "icon": "add",
+              "size": 18
+            },
+            {
+              "type": "text",
+              "bold": true,
+              "size": 15,
+              "text": "{{me_balance_text}}"
+            },
+            {
+              "type": "spacer",
+              "weight": 1
+            },
+            {
+              "type": "box",
+              "width": 34,
+              "height": 34,
+              "radius": 17,
+              "bg": "#111111",
+              "align": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "icon": "account",
+                  "size": 20,
+                  "color": "#FFD731"
+                }
+              ]
+            }
+          ]
         },
         {
           "type": "widget",
