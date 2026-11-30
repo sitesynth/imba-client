@@ -354,6 +354,12 @@ object ImbaAuth {
         return answer ?: JsonObject(emptyMap())
     }
 
+    /** The account's subscription is missing from the list: forget that it was imported and import it again. */
+    fun reimport() {
+        keep("keep_imported", "")
+        scope.launch { refresh() }
+    }
+
     fun refreshAccount() {
         scope.launch { refresh() }
     }

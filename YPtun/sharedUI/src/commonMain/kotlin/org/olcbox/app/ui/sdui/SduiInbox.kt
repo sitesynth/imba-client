@@ -131,7 +131,7 @@ internal fun InboxPanel(token: String?, notices: List<Pair<String, String>>, onL
                             Text(org.olcbox.app.remote.AppConfig.tr(ru(), "Не удалось загрузить переписку. Проверьте сеть.", "Could not load the chat. Check your connection."),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                         } else {
-                            androidx.compose.material3.Icon(svgIcon("support")!!, contentDescription = null, tint = ink, modifier = Modifier.size(40.dp))
+                            androidx.compose.material3.Icon(svgIconOrBlank("support"), contentDescription = null, tint = ink, modifier = Modifier.size(40.dp))
                             Text(org.olcbox.app.remote.AppConfig.tr(ru(), "Что-то сломалось?", "Something broken?"), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = ink.copy(alpha = 0.75f))
                             Text(org.olcbox.app.remote.AppConfig.tr(ru(), "Опиши проблему — и мы разберёмся.", "Describe the issue and we’ll sort it out."),
                                 style = MaterialTheme.typography.bodySmall, color = ink.copy(alpha = 0.45f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
@@ -247,7 +247,7 @@ private fun ChatAvatar(support: Boolean, ink: androidx.compose.ui.graphics.Color
         contentAlignment = Alignment.Center,
     ) {
         androidx.compose.material3.Icon(
-            if (support) svgIcon("support")!! else androidx.compose.material.icons.Icons.Rounded.Person,
+            if (support) svgIconOrBlank("support") else androidx.compose.material.icons.Icons.Rounded.Person,
             contentDescription = null,
             tint = if (support) ink else yellow,
             modifier = Modifier.size(18.dp),

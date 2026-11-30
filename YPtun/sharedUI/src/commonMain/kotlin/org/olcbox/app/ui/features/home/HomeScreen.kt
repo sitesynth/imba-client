@@ -491,9 +491,7 @@ fun HomeScreen(
         if (wdtt.isEmpty()) {
             scope.launch {
                 snackbarHostState.showSnackbar(
-                    if (org.olcbox.app.ui.i18n.LocalizationState.effective == org.olcbox.app.ui.i18n.AppLanguage.Russian)
-                        org.olcbox.app.remote.AppConfig.tr((org.olcbox.app.ui.i18n.LocalizationState.effective == org.olcbox.app.ui.i18n.AppLanguage.Russian), "Каналы обхода появятся после входа в аккаунт с действующей подпиской", "Bypass channels appear after you sign in with an active subscription")
-                    else "Bypass channels appear after you sign in with an active subscription"
+                    org.olcbox.app.remote.AppConfig.tr((org.olcbox.app.ui.i18n.LocalizationState.effective == org.olcbox.app.ui.i18n.AppLanguage.Russian), "Каналы обхода появятся после входа в аккаунт с действующей подпиской", "Bypass channels appear after you sign in with an active subscription")
                 )
             }
             if (bypassMode == BypassMode.ON) return
@@ -847,18 +845,30 @@ fun HomeScreen(
     val authToken by ImbaAuth.token.collectAsState()
     val authProfile by ImbaAuth.profile.collectAsState()
     val accountVersion by ImbaAuth.version.collectAsState()
-    // One account = one subscription. Whatever else is in the list (a subscription from another account, one added
-    // earlier, one left after sign-out) is removed; the WDTT channels of the bypass switch are never touched.
+    // One account = one subscription. With a signed-in account whose subscription links are known, any OTHER
+    // subscription (another account's, an old one) is removed. Nothing is removed while signed out (a lost token must
+    // not wipe the servers), the free-servers list is never touched, and the WDTT channels stay with the bypass switch.
+    // If the account's own subscription is missing (deleted, URL changed), it is imported again once.
     val sduiPrefs = org.olcbox.app.ui.sdui.LocalSduiPrefs.current
     val accountSubs by ImbaAuth.accountSubs.collectAsState()
+    var reimported by remember { mutableStateOf(false) }
     LaunchedEffect(authToken, accountSubs, locations.size, locationViewModel.hasLoadedLocations) {
-        if (!locationViewModel.hasLoadedLocations) return@LaunchedEffect
+        if (!locationViewModel.hasLoadedLocations || authToken == null || accountSubs.isEmpty()) return@LaunchedEffect
+        fun norm(u: String?) = u?.trim()?.trimEnd('/')?.lowercase()
         val stray = locations.filter { l ->
-            val url = l.subscriptionUrl?.trim()?.trimEnd('/')?.lowercase()
+            val url = norm(l.subscriptionUrl)
             l.config?.engine != org.olcbox.app.data.model.EngineType.VkTurn && !url.isNullOrBlank() &&
-                (authToken == null || (accountSubs.isNotEmpty() && url !in accountSubs))
+                url != norm(org.olcbox.app.ui.features.home.FREE_SERVERS_URL) && url !in accountSubs
         }.map { it.storageId }
         if (stray.isNotEmpty()) locationViewModel.deleteLocations(stray) { viewModel.loadCurrentConfig() }
+        val hasOwn = locations.any { norm(it.subscriptionUrl) in accountSubs }
+        if (!hasOwn && !reimported) { reimported = true; ImbaAuth.reimport() }
+    }
+    // signing out drops the account's personal WDTT channels (they carry its passwords)
+    LaunchedEffect(authToken, locationViewModel.hasLoadedLocations) {
+        if (authToken != null || !locationViewModel.hasLoadedLocations) return@LaunchedEffect
+        val wdtt = locations.filter { it.config?.engine == org.olcbox.app.data.model.EngineType.VkTurn }.map { it.storageId }
+        if (wdtt.isNotEmpty()) locationViewModel.deleteLocations(wdtt) { viewModel.loadCurrentConfig() }
     }
     LaunchedEffect(Unit) {
         ImbaAuth.start()

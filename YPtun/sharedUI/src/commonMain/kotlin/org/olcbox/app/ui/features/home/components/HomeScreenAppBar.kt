@@ -106,7 +106,7 @@ fun HomeScreenAppBar(
                     }
                 ) {
                     Icon(
-                        imageVector = org.olcbox.app.ui.sdui.svgIcon("bell")!!,
+                        imageVector = org.olcbox.app.ui.sdui.svgIconOrBlank("bell"),
                         contentDescription = "Сообщения",
                         tint = MaterialTheme.colorScheme.onSurface
                     )
@@ -119,7 +119,7 @@ fun HomeScreenAppBar(
                 val menuSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
                 IconButton(onClick = { overflowExpanded = true }, modifier = Modifier.imbaHover(menuSource), interactionSource = menuSource) {
                     Icon(
-                        imageVector = org.olcbox.app.ui.sdui.svgIcon("more")!!,
+                        imageVector = org.olcbox.app.ui.sdui.svgIconOrBlank("more"),
                         contentDescription = "More",
                         tint = MaterialTheme.colorScheme.onSurface
                     )

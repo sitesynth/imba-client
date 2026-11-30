@@ -677,7 +677,7 @@ object SingBoxConfig {
                     val manualRulesUseIp = routing.rules.any { it.enabled && it.ip.isNotEmpty() }
                     val userRulesPresent = routing.customRulesJson.isNotBlank() || routing.rules.any { it.enabled && it.hasMatcher() }
                     if (allowLocalResolve && !userRulesPresent &&
-                        (routingProfile?.usesIpRules() == true || routing.ruDirect || routing.bypassChina || forceFamily ||
+                        (routingProfile?.usesIpRules() == true || routing.bypassRussia || routing.bypassChina || forceFamily ||
                             manualRulesUseIp || embeddedUsesIpRules ||
                             (sbExpert && routingProfile?.singboxResolve == true))
                     ) {
@@ -735,7 +735,7 @@ object SingBoxConfig {
                     // Otherwise Bypass Russia's broad resolve action sends LAN-only names (for
                     // example myserver.lan) to public DNS before their Direct rule can fire.
                     if (allowLocalResolve && userRulesPresent &&
-                        (routingProfile?.usesIpRules() == true || routing.ruDirect || forceFamily ||
+                        (routingProfile?.usesIpRules() == true || routing.bypassRussia || forceFamily ||
                             manualRulesUseIp || embeddedUsesIpRules ||
                             (sbExpert && routingProfile?.singboxResolve == true))
                     ) {
@@ -792,7 +792,9 @@ object SingBoxConfig {
                                 put("outbound", directTag)
                             }
                         }
-                        addJsonObject {
+                        // the public geo sets come from GitHub: only when the user turned the toggle on (a failed first
+                        // download stops the whole core, and GitHub is often unreachable in Russia)
+                        if (routing.bypassRussia) addJsonObject {
                             putJsonArray("rule_set") { add("geoip-ru"); add("geosite-ru") }
                             put("outbound", directTag)
                         }
@@ -858,7 +860,7 @@ object SingBoxConfig {
                             put("download_detour", ruleSetDetour)
                         })
                     }
-                    if (routing.ruDirect) {
+                    if (routing.bypassRussia) {
                         add(buildJsonObject {
                             put("type", "remote")
                             put("tag", "geoip-ru")

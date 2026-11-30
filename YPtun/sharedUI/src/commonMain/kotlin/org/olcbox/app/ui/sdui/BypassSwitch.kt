@@ -91,7 +91,7 @@ internal fun BypassSwitch(mode: Int, onChange: (Int) -> Unit) {
 
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         androidx.compose.material3.Icon(
-            svgIcon("unlock")!!,
+            svgIconOrBlank("unlock"),
             contentDescription = null,
             tint = when (mode) { BypassMode.ON -> Color(0xFF1FA76B); BypassMode.AUTO -> ink; else -> Color(0xFF9A9A9A) },
             modifier = Modifier.size(24.dp),

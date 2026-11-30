@@ -52,8 +52,10 @@ internal object RuRules {
                     val bytes = r.bodyAsBytes()
                     val data = parse(bytes) ?: return@runCatching false
                     val have = SplashDisk.read(DISK)?.let(::parse)?.rev ?: 0L
-                    if (data.rev >= have) SplashDisk.write(DISK, bytes)
-                    r.headers[HttpHeaders.ETag]?.let { SplashDisk.write("$DISK.etag", it.encodeToByteArray()) }
+                    if (data.rev >= have) {
+                        SplashDisk.write(DISK, bytes)
+                        r.headers[HttpHeaders.ETag]?.let { SplashDisk.write("$DISK.etag", it.encodeToByteArray()) }
+                    }
                     true
                 }.getOrDefault(false)
                 if (ok) return

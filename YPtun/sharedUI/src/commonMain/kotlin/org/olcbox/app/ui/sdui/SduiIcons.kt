@@ -56,3 +56,6 @@ internal fun svgIcon(name: String?): ImageVector? {
     cache[cacheKey] = built
     return built
 }
+
+/** An icon that never fails: blank when the config does not have [name] (screens must not crash on a missing icon). */
+internal fun svgIconOrBlank(name: String): ImageVector = svgIcon(name) ?: ImageVector.Builder("blank", 24.dp, 24.dp, 24f, 24f).build()
