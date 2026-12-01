@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "rev": 101,
+  "rev": 100,
   "screen": "home",
   "top": [
     {
@@ -390,12 +390,20 @@
                       }
                     },
                     {
-                      "type": "icon_button",
-                      "icon": "refresh",
-                      "size": 24,
-                      "action": {
-                        "name": "refresh_subscriptions"
-                      }
+                      "type": "menu",
+                      "children": [
+                        {
+                          "type": "button",
+                          "icon": "refresh",
+                          "i18n": {
+                            "ru": "Обновить подписку",
+                            "en": "Refresh subscription"
+                          },
+                          "action": {
+                            "name": "refresh_subscriptions"
+                          }
+                        }
+                      ]
                     }
                   ]
                 },
@@ -771,12 +779,20 @@
                               }
                             },
                             {
-                              "type": "icon_button",
-                              "icon": "refresh",
-                              "size": 24,
-                              "action": {
-                                "name": "refresh_subscriptions"
-                              }
+                              "type": "menu",
+                              "children": [
+                                {
+                                  "type": "button",
+                                  "icon": "refresh",
+                                  "i18n": {
+                                    "ru": "Обновить подписку",
+                                    "en": "Refresh subscription"
+                                  },
+                                  "action": {
+                                    "name": "refresh_subscriptions"
+                                  }
+                                }
+                              ]
                             }
                           ]
                         },
