@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 91,
+  "rev": 92,
   "screen": "home",
   "top": [
     {
@@ -10,7 +10,7 @@
       "padding_start": 12,
       "padding_end": 4,
       "padding_v": 6,
-      "spacing": 2,
+      "spacing": 10,
       "children": [
         {
           "type": "box",
@@ -26,14 +26,13 @@
         },
         {
           "type": "row",
-          "weight": 1,
           "align": "center",
-          "spacing": 10,
+          "spacing": 8,
           "bg": "#FFD731",
           "radius": 26,
-          "padding_start": 18,
-          "padding_end": 6,
-          "padding_v": 6,
+          "padding_start": 14,
+          "padding_end": 10,
+          "padding_v": 8,
           "when": {
             "logged_in": true
           },
@@ -54,26 +53,16 @@
               "text": "{{me_balance_text}}"
             },
             {
-              "type": "spacer",
-              "weight": 1
-            },
-            {
-              "type": "box",
-              "width": 34,
-              "height": 34,
-              "radius": 17,
-              "bg": "#111111",
-              "align": "center",
-              "children": [
-                {
-                  "type": "icon",
-                  "icon": "account",
-                  "size": 20,
-                  "color": "#FFD731"
-                }
-              ]
+              "type": "icon",
+              "icon": "account",
+              "size": 22,
+              "color": "#111111"
             }
           ]
+        },
+        {
+          "type": "spacer",
+          "weight": 1
         },
         {
           "type": "widget",
