@@ -111,7 +111,7 @@ internal fun BypassSwitch(mode: Int, onChange: (Int) -> Unit) {
                 modifier = Modifier.size(24.dp),
             )
             Text(
-                if (org.olcbox.app.ui.i18n.LocalizationState.effective == org.olcbox.app.ui.i18n.AppLanguage.Russian) "АнтиБС" else "AntiWL",
+                org.olcbox.app.remote.AppConfig.tr(org.olcbox.app.ui.i18n.LocalizationState.effective == org.olcbox.app.ui.i18n.AppLanguage.Russian, "АнтиБС", "AntiWL"),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 color = titleTint,

@@ -6,19 +6,10 @@ import org.olcbox.app.ui.features.locations.LocationItem
 /**
  * Pairs each city of the list with its WDTT channel for «Обход блокировок».
  * Nothing in the data links them: the channels are named in Russian ("IMBA Лиссабон (WDTT)"), the cities
- * in English ("🇵🇹 Lisbon"), and every city shares one entry server. So the names are matched, through
- * [RU_TO_EN] — a new city with a WDTT channel needs a line there (unless the server names both the same).
+ * in English ("🇵🇹 Lisbon"), and every city shares one entry server. So the names are matched, through the
+ * server's table config.json -> maps.wdtt_cities (unless the server names both the same).
  */
 internal object WdttCities {
-    private val RU_TO_EN = mapOf(
-        "лиссабон" to "lisbon",
-        "берлин" to "berlin",
-        "прага" to "prague",
-        "патры" to "patras",
-        "джексонвилл" to "jacksonville",
-        "амстердам" to "amsterdam",
-    )
-
     private val TAG = Regex("\\(\\s*(WDTT|VK-TURN)\\s*\\)", RegexOption.IGNORE_CASE)
     private val BRAND = Regex("^\\s*IMBA\\s+", RegexOption.IGNORE_CASE)
 
@@ -27,7 +18,8 @@ internal object WdttCities {
         val n = name.replace(TAG, "").replace(BRAND, "")
             .filter { it.isLetter() || it == ' ' || it == '-' }
             .trim().lowercase()
-        return RU_TO_EN[n] ?: n
+        // config.json -> maps.wdtt_cities {"лиссабон": "lisbon"}: a new city is added there, without a build
+        return org.olcbox.app.remote.AppConfig.mapValue("wdtt_cities", n) ?: n
     }
 
     fun isWdtt(l: LocationItem) = l.config?.engine == EngineType.VkTurn && l.config?.vkturn?.usesWdtt() == true
