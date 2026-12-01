@@ -1,7 +1,7 @@
 package org.olcbox.app.ui.features.home
 
 import org.olcbox.app.data.model.EngineType
-import org.olcbox.app.data.model.LocationItem
+import org.olcbox.app.ui.features.locations.LocationItem
 import org.olcbox.app.remote.AppConfig
 import org.olcbox.app.ui.sdui.themeColor
 import org.olcbox.app.util.IsoTime

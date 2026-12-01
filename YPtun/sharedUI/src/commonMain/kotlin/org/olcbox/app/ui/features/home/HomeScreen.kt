@@ -739,8 +739,9 @@ fun HomeScreen(
 
         // Traffic "in real time": the subscription is re-read quietly (no VPN restart) every traffic_poll_s seconds from
         // config.json (default 60, at least 15), so the traffic strip of the subscription block grows as it is used.
-        LaunchedEffect(authToken, locationViewModel.hasLoadedLocations) {
-            if (authToken == null || !locationViewModel.hasLoadedLocations) return@LaunchedEffect
+        val pollToken by ImbaAuth.token.collectAsState()
+        LaunchedEffect(pollToken, locationViewModel.hasLoadedLocations) {
+            if (pollToken == null || !locationViewModel.hasLoadedLocations) return@LaunchedEffect
             while (true) {
                 val everyMs = org.olcbox.app.remote.AppConfig.number("traffic_poll_s", 60.0).coerceAtLeast(15.0).toLong() * 1000L
                 kotlinx.coroutines.delay(everyMs)
