@@ -489,8 +489,8 @@ fun HomeScreen(
     var userStopped by remember { mutableStateOf(false) }
     var lastFallbackAt by remember { mutableStateOf(0L) }
     // Connect honouring «Обход блокировок»: AUTO = usual servers first, then WDTT; ON = WDTT only. OFF = as always.
-    fun connectWithMode(preferWdtt: Boolean = false) {
-        if (state.isVpnConnected || state.isVpnLoading || bypassMode == BypassMode.OFF) {
+    fun connectWithMode(preferWdtt: Boolean = false, reconnect: Boolean = false) {
+        if (!reconnect && (state.isVpnConnected || state.isVpnLoading || bypassMode == BypassMode.OFF)) {
             userStopped = state.isVpnConnected || state.isVpnLoading
             onToggleClick()
             return
@@ -531,6 +531,18 @@ fun HomeScreen(
                 lastFallbackAt = t
                 connectWithMode(preferWdtt = true)
             }
+        }
+    }
+    // ON while already connected through a usual location: switch to the WDTT channel right away
+    // (autoConnectInOrder stops the current connection first). AUTO/OFF leave a working connection alone.
+    var prevBypassMode by remember { mutableStateOf(bypassMode) }
+    LaunchedEffect(bypassMode) {
+        val prev = prevBypassMode
+        prevBypassMode = bypassMode
+        if (bypassMode == BypassMode.ON && prev != BypassMode.ON && state.isVpnConnected && !state.isVpnLoading) {
+            val activeIsWdtt = locations.firstOrNull { it.storageId == locationViewModel.selectedLocationId }
+                ?.config?.vkturn?.usesWdtt() == true
+            if (!activeIsWdtt) connectWithMode(reconnect = true)
         }
     }
     val panelMessages: List<Pair<String, String>> = locations
