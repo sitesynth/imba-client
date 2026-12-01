@@ -788,6 +788,20 @@ class DesktopVpnManager private constructor(
         // looks exactly like a broken YPtun. Ask about it BEFORE anything is started.
         resolveConflictingVpnClients()
 
+        // macOS: the first tunnel connect installs the system extension; macOS shows its approval dialog.
+        if (DesktopPaths.os == DesktopOs.MacOS && connectionModeProvider() == AndroidConnectionMode.Tun &&
+            MacTunnel.isSupported && !MacTunnel.isReady()
+        ) {
+            addLog("macOS tunnel: installing the system extension — approve it in System Settings → Privacy & Security")
+            val error = MacTunnel.ensureInstalled()
+            if (error != null) {
+                setStatus(VpnStatus.Error(error))
+                addLog("macOS tunnel: not installed — $error")
+                return
+            }
+            addLog("macOS tunnel: extension installed")
+        }
+
         try {
             val ready = CompletableDeferred<Unit>()
             val startupFailure = CompletableDeferred<String>()

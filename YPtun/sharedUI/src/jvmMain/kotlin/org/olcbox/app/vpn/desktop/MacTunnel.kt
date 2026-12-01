@@ -115,6 +115,14 @@ internal object MacTunnel {
         }
     }
 
+    /** Suspending [install]: null once the extension is installed and approved, else the error text. */
+    suspend fun ensureInstalled(): String? {
+        if (isReady()) return null
+        return kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+            install { ok, error -> if (cont.isActive) cont.resumeWith(Result.success(if (ok) null else error)) }
+        }
+    }
+
     /**
      * Brings the tunnel up. [excludedRoutes]: IPv4 addresses/CIDRs that must stay out of the tunnel (the
      * VPN servers' addresses, LAN ranges) — what the Linux tunnel gets as its bypass prefixes.

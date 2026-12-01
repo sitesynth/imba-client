@@ -103,11 +103,14 @@ class DesktopSettingsController {
         // raises a UAC prompt. Tunnel mode is one click away — picking «ТУННЕЛЬ» is what asks for
         // rights — and an already-elevated portable (i.e. the copy that came back through UAC for
         // exactly that reason) keeps whatever mode was saved.
-        // macOS: tunnel mode is the system extension (MacTunnel). Until it is installed and approved the app
-        // starts, and stays, in proxy mode (system proxy + PAC); selecting «ТУННЕЛЬ» installs it.
-        val forceProxy = (DesktopPaths.os == DesktopOs.MacOS && !MacTunnel.isReady()) ||
+        // macOS: the IMBA UI has no mode switch, so a build with the system extension always runs as a tunnel;
+        // the first connect installs the extension (DesktopVpnManager). Without it (dev run) — proxy mode.
+        val macTun = DesktopPaths.os == DesktopOs.MacOS && MacTunnel.isSupported
+        val forceProxy = (DesktopPaths.os == DesktopOs.MacOS && !macTun) ||
             (DesktopRuntimeMode.isPortable && !DesktopElevation.isElevated() && DesktopPaths.os != DesktopOs.MacOS)
-        _connectionMode.value = if (forceProxy) {
+        _connectionMode.value = if (macTun) {
+            AndroidConnectionMode.Tun
+        } else if (forceProxy) {
             AndroidConnectionMode.Proxy
         } else {
             AndroidConnectionMode.fromValue(ui.connectionMode)
