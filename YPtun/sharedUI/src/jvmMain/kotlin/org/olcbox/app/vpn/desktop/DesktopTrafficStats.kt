@@ -32,6 +32,7 @@ internal object DesktopTrafficStats {
     private val TUNNEL_ADDRESSES = setOf(
         WindowsTunController.TUN_IPV4_ADDRESS, // == LinuxTunController.TUN_IPV4_ADDRESS
         "172.19.0.1",                          // SingBoxConfig's in-core tun inbound
+        "198.51.100.1",                        // the macOS system tunnel's utun (PacketTunnelProvider)
     )
 
     /** Counters of the active tunnel adapter, or null when there is no TUN (proxy mode) / on error. */
@@ -40,7 +41,7 @@ internal object DesktopTrafficStats {
         return when (DesktopPaths.os) {
             DesktopOs.Windows -> readWindows(iface.index)
             DesktopOs.Linux -> readLinux(iface.name)
-            // macOS has no packaged TUN path yet; nothing to read.
+            DesktopOs.MacOS -> readMac(iface.name)
             else -> null
         }
     }
@@ -70,5 +71,20 @@ internal object DesktopTrafficStats {
             rxBytes = Files.readString(base.resolve("rx_bytes")).trim().toLong(),
             txBytes = Files.readString(base.resolve("tx_bytes")).trim().toLong(),
         )
+    }.getOrNull()
+
+    /**
+     * macOS: `netstat -ibn -I utunN`, the interface's `<Link#..>` row. Its last columns are
+     * … Ibytes Opkts Oerrs Obytes Coll; Ibytes is what the utun delivered to the OS = the download.
+     * (A process per sample, but only every 2 s and only while the tunnel is up.)
+     */
+    private fun readMac(name: String): Counters? = runCatching {
+        val process = ProcessBuilder("/usr/sbin/netstat", "-ibn", "-I", name).redirectErrorStream(true).start()
+        val output = process.inputStream.bufferedReader().use { it.readText() }
+        process.waitFor()
+        val cols = output.lines().firstOrNull { it.startsWith(name) && "<Link#" in it }
+            ?.trim()?.split(Regex("\\s+")) ?: return null
+        if (cols.size < 7) return null
+        Counters(rxBytes = cols[cols.size - 5].toLong(), txBytes = cols[cols.size - 2].toLong())
     }.getOrNull()
 }
