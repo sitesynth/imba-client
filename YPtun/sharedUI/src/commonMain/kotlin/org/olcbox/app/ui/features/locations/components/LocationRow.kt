@@ -43,7 +43,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.draw.alpha
+import org.olcbox.app.ui.sdui.BypassCities
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -178,11 +181,15 @@ fun LocationRow(
     // The transport is shown as the "БС" badge, not as a "(WDTT)" tag in the name.
     val cleanName = parsedName.ifBlank { location.config?.displayName().orEmpty() }
         .replace(Regex("\\s*\\((WDTT|VK-TURN)\\)\\s*$", RegexOption.IGNORE_CASE), "")
+    // «Обход блокировок» ON: true = this city has a WDTT channel (badge), false = it has none (greyed out).
+    val bypassCities by BypassCities.ids.collectAsState()
+    val hasBypass = bypassCities?.contains(location.storageId)
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .alpha(if (hasBypass == false) 0.4f else 1f)
             .heightIn(min = 76.dp)
             .imbaHardShadow(RoundedCornerShape(24.dp), 3.dp)
             .clip(RoundedCornerShape(24.dp))
@@ -283,6 +290,10 @@ fun LocationRow(
         val iconResult = LocalPingResultDisplay.current != AppBehaviorSettings.PING_RESULT_TIME
 
         when {
+            hasBypass == true -> WhitelistBypassBadge()
+
+            hasBypass == false -> Unit
+
             isLoading -> {
                 ShimmeringPingSkeleton()
             }
@@ -513,9 +524,11 @@ fun LocationGridCell(
         ?: ""
     val (emoji, parsedName) = parseEmojiAndName(rawName, fallbackIcon)
     val cleanName = parsedName.ifBlank { location.config?.displayName().orEmpty() }
+    val bypassCities by BypassCities.ids.collectAsState()
 
     Column(
         modifier = modifier
+            .alpha(if (bypassCities?.contains(location.storageId) == false) 0.4f else 1f)
             .heightIn(min = 96.dp)
             .imbaHardShadow(RoundedCornerShape(24.dp), 3.dp)
             .clip(RoundedCornerShape(24.dp))
@@ -647,7 +660,13 @@ private fun CompactPingIndicator(
         location.config?.engine == EngineType.OpenFlux ||
         location.config?.engine == EngineType.Snolc
     val iconResult = LocalPingResultDisplay.current != AppBehaviorSettings.PING_RESULT_TIME
+    val bypassCities by BypassCities.ids.collectAsState()
+    val hasBypass = bypassCities?.contains(location.storageId)
     when {
+        hasBypass == true -> WhitelistBypassBadge()
+
+        hasBypass == false -> Unit
+
         isLoading -> ShimmeringPingSkeleton()
 
         pingMs != null -> if (iconResult) {

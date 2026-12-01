@@ -61,6 +61,14 @@ object BypassMode {
     }
 }
 
+/**
+ * While «Обход блокировок» is ON: the storage ids of the cities that have a WDTT channel (their rows show the
+ * crossed «БС» badge, the others are greyed out). null = the mode is off. Set by the home screen.
+ */
+object BypassCities {
+    val ids = MutableStateFlow<Set<String>?>(null)
+}
+
 private val BypassGreen = Color(0xFF55DB9C)
 private val BypassYellow = Color(0xFFFFD731)
 

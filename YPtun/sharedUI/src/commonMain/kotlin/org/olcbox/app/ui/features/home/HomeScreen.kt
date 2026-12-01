@@ -101,6 +101,7 @@ import org.olcbox.app.ui.sdui.SduiOverlayScreen
 import org.olcbox.app.ui.sdui.LocalSduiActions
 import org.olcbox.app.ui.sdui.LocalSduiOs
 import org.olcbox.app.ui.sdui.LocalSduiPlatform
+import org.olcbox.app.ui.sdui.BypassCities
 import org.olcbox.app.ui.sdui.BypassMode
 import org.olcbox.app.ui.sdui.BypassSwitch
 import org.olcbox.app.ui.sdui.InboxPanel
@@ -488,6 +489,27 @@ fun HomeScreen(
     val bypassMode by BypassMode.mode.collectAsState()
     var userStopped by remember { mutableStateOf(false) }
     var lastFallbackAt by remember { mutableStateOf(0L) }
+    val isRu = org.olcbox.app.ui.i18n.LocalizationState.effective == org.olcbox.app.ui.i18n.AppLanguage.Russian
+    // city storage id → its WDTT channel (see WdttCities), and back
+    val wdttByCity = remember(locations) { WdttCities.match(locations) }
+    val cityByWdtt = remember(wdttByCity) { wdttByCity.entries.associate { (city, w) -> w to city } }
+    // ON: the city rows show the crossed «БС» badge (cities without a channel are greyed out)
+    LaunchedEffect(bypassMode, wdttByCity) {
+        BypassCities.ids.value = if (bypassMode == BypassMode.ON) wdttByCity.keys else null
+    }
+    /** "🇵🇹 Lisbon" → "Lisbon". */
+    fun cityName(id: String?): String? = locations.firstOrNull { it.storageId == id }
+        ?.let { org.olcbox.app.util.parseEmojiAndName(it.fullName).second.trim() }?.takeIf { it.isNotBlank() }
+    /** The snackbar after a connect: a WDTT channel reads «Режим обхода блокировок (Город) подключён». */
+    fun connectedMessage(name: String?): String {
+        if (name == null) return s.autoConnectFailed
+        val wdttId = locations.firstOrNull { WdttCities.isWdtt(it) && it.config?.displayName() == name }?.storageId
+            ?: return s.autoConnectConnected(name)
+        val city = cityName(cityByWdtt[wdttId])
+            ?: name.replace(Regex("\\s*\\((WDTT|VK-TURN)\\)\\s*", RegexOption.IGNORE_CASE), "")
+                .replace(Regex("^\\s*IMBA\\s+", RegexOption.IGNORE_CASE), "").trim()
+        return org.olcbox.app.remote.AppConfig.tr(isRu, "Режим обхода блокировок ($city) подключён", "Block bypass mode ($city) connected")
+    }
     // Connect honouring «Обход блокировок»: AUTO = usual servers first, then WDTT; ON = WDTT only. OFF = as always.
     fun connectWithMode(preferWdtt: Boolean = false, reconnect: Boolean = false) {
         if (!reconnect && (state.isVpnConnected || state.isVpnLoading || bypassMode == BypassMode.OFF)) {
@@ -496,9 +518,12 @@ fun HomeScreen(
             return
         }
         val ready = locations.filter { it.config?.isComplete() == true }
-        val wdtt = ready.filter { it.config?.vkturn?.usesWdtt() == true }
-        val wdttIds = wdtt.map { it.storageId }.toSet()
         val selected = locationViewModel.selectedLocationId
+        // the selected city's own channel goes first
+        val preferredWdtt = wdttByCity[selected] ?: selected
+        val wdtt = ready.filter { it.config?.vkturn?.usesWdtt() == true }
+            .sortedBy { if (it.storageId == preferredWdtt) 0 else 1 }
+        val wdttIds = wdtt.map { it.storageId }.toSet()
         val normal = ready.filter { it.storageId !in wdttIds }.sortedBy { if (it.storageId == selected) 0 else 1 }
         val order = when {
             bypassMode == BypassMode.ON -> wdtt
@@ -516,8 +541,18 @@ fun HomeScreen(
         userStopped = false
         if (order.isEmpty()) { onToggleClick(); return }
         viewModel.autoConnectInOrder(order.map { it.storageId }) { name ->
-            scope.launch { snackbarHostState.showSnackbar(if (name != null) s.autoConnectConnected(name) else s.autoConnectFailed) }
+            scope.launch { snackbarHostState.showSnackbar(connectedMessage(name)) }
         }
+    }
+    // One WDTT channel per server: the account's links are re-imported (a changed password → a new link),
+    // which left copies with _2/_3 ids. Keep the last copy of each peer — the newest link.
+    LaunchedEffect(locations.size, locationViewModel.hasLoadedLocations, state.isVpnConnected, state.isVpnLoading) {
+        if (!locationViewModel.hasLoadedLocations || state.isVpnConnected || state.isVpnLoading) return@LaunchedEffect
+        val extra = locations.filter(WdttCities::isWdtt)
+            .groupBy { it.config?.vkturn?.wdttPeer.orEmpty() }
+            .values.flatMap { copies -> copies.dropLast(1) }
+            .map { it.storageId }
+        if (extra.isNotEmpty()) locationViewModel.deleteLocations(extra) { viewModel.loadCurrentConfig() }
     }
     // AUTO: when the connection drops by itself, bring it back through the WDTT channel (at most once a minute)
     var wasConnected by remember { mutableStateOf(false) }
@@ -796,12 +831,30 @@ fun HomeScreen(
                 twoColumns = twoColumns,
                 // the WDTT channels belong to the bypass switch: they stay out of every group (no empty «Свои локации»)
                 locations = locations.filter { it.config?.engine != org.olcbox.app.data.model.EngineType.VkTurn },
-                selectedLocationId = locationViewModel.selectedLocationId,
+                // connected through a WDTT channel (hidden from the list): its city is the one marked
+                selectedLocationId = locationViewModel.selectedLocationId?.let { cityByWdtt[it] ?: it },
                 pingsState = pingsState,
                 onLocationSelected = { id ->
-                    locationViewModel.selectLocation(id) {
-                        viewModel.loadCurrentConfig()
-                        viewModel.restartVpnIfRunning()
+                    if (bypassMode == BypassMode.ON) {
+                        // «Обход блокировок» ON: a city means its WDTT channel
+                        if (id !in wdttByCity) {
+                            scope.launch {
+                                snackbarHostState.showSnackbar(
+                                    org.olcbox.app.remote.AppConfig.tr(isRu, "Для этого города нет режима обхода блокировок", "This city has no block bypass mode")
+                                )
+                            }
+                        } else {
+                            val running = state.isVpnConnected || state.isVpnLoading
+                            locationViewModel.selectLocation(id) {
+                                viewModel.loadCurrentConfig()
+                                if (running) connectWithMode(reconnect = true)
+                            }
+                        }
+                    } else {
+                        locationViewModel.selectLocation(id) {
+                            viewModel.loadCurrentConfig()
+                            viewModel.restartVpnIfRunning()
+                        }
                     }
                 },
                 // The per-server settings screen (engines, DNS, routing...) is not for IMBA users: hidden unless
