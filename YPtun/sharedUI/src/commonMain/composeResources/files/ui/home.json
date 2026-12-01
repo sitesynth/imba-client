@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "rev": 100,
+  "rev": 101,
   "screen": "home",
   "top": [
     {
@@ -390,20 +390,12 @@
                       }
                     },
                     {
-                      "type": "menu",
-                      "children": [
-                        {
-                          "type": "button",
-                          "icon": "refresh",
-                          "i18n": {
-                            "ru": "Обновить подписку",
-                            "en": "Refresh subscription"
-                          },
-                          "action": {
-                            "name": "refresh_subscriptions"
-                          }
-                        }
-                      ]
+                      "type": "icon_button",
+                      "icon": "refresh",
+                      "size": 24,
+                      "action": {
+                        "name": "refresh_subscriptions"
+                      }
                     }
                   ]
                 },
@@ -777,20 +769,12 @@
                               }
                             },
                             {
-                              "type": "menu",
-                              "children": [
-                                {
-                                  "type": "button",
-                                  "icon": "refresh",
-                                  "i18n": {
-                                    "ru": "Обновить подписку",
-                                    "en": "Refresh subscription"
-                                  },
-                                  "action": {
-                                    "name": "refresh_subscriptions"
-                                  }
-                                }
-                              ]
+                              "type": "icon_button",
+                              "icon": "refresh",
+                              "size": 24,
+                              "action": {
+                                "name": "refresh_subscriptions"
+                              }
                             }
                           ]
                         },
