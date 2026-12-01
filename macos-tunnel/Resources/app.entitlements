@@ -9,9 +9,8 @@
     <array><string>packet-tunnel-provider-systemextension</string></array>
     <key>com.apple.security.application-groups</key>
     <array><string>group.live.imba.mac</string></array>
-    <!-- The bundled JVM + JNA-loaded cores (yptuncore, libimbatun) -->
+    <!-- JIT only: with the system-extension entitlements the kernel kills the app on any other
+         hardened-runtime relaxation. Natives load fine without disable-library-validation: all are team-signed. -->
     <key>com.apple.security.cs.allow-jit</key><true/>
-    <key>com.apple.security.cs.allow-unsigned-executable-memory</key><true/>
-    <key>com.apple.security.cs.disable-library-validation</key><true/>
 </dict>
 </plist>
