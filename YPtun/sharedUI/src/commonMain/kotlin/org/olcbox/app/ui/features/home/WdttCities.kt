@@ -16,6 +16,7 @@ internal object WdttCities {
         "прага" to "prague",
         "патры" to "patras",
         "джексонвилл" to "jacksonville",
+        "амстердам" to "amsterdam",
     )
 
     private val TAG = Regex("\\(\\s*(WDTT|VK-TURN)\\s*\\)", RegexOption.IGNORE_CASE)
