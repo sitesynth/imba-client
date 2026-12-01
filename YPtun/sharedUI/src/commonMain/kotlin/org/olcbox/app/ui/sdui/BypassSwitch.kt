@@ -98,12 +98,25 @@ internal fun BypassSwitch(mode: Int, onChange: (Int) -> Unit) {
     val density = androidx.compose.ui.platform.LocalDensity.current
 
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        androidx.compose.material3.Icon(
-            svgIconOrBlank("unlock"),
-            contentDescription = null,
-            tint = when (mode) { BypassMode.ON -> Color(0xFF1FA76B); BypassMode.AUTO -> ink; else -> Color(0xFF9A9A9A) },
-            modifier = Modifier.size(24.dp),
-        )
+        // the lock + its caption, centred together: the icon alone did not say what the switch is for
+        val titleTint = when (mode) { BypassMode.ON -> Color(0xFF1FA76B); BypassMode.AUTO -> ink; else -> Color(0xFF9A9A9A) }
+        androidx.compose.foundation.layout.Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            androidx.compose.material3.Icon(
+                svgIconOrBlank("unlock"),
+                contentDescription = null,
+                tint = titleTint,
+                modifier = Modifier.size(24.dp),
+            )
+            Text(
+                if (org.olcbox.app.ui.i18n.LocalizationState.effective == org.olcbox.app.ui.i18n.AppLanguage.Russian) "АнтиБС" else "AntiWL",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                color = titleTint,
+            )
+        }
         Box(
             Modifier
                 .width(trackW)
