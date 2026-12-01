@@ -115,14 +115,12 @@ jobs:
               || { echo "profile '$p' has no packet-tunnel-provider-systemextension entitlement"; exit 1; }
           done
 
-      - name: Assemble, sign, build the dmg${{ inputs.notarize && ', notarize' || '' }}
+      - name: Assemble, sign, build the dmg
         env:
           APP_SRC: ${{ github.workspace }}/YPtun/desktopApp/build/compose/binaries/main-release/app/IMBA.app
           OUT: ${{ github.workspace }}/macos-tunnel/build
           TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           BUILD: ${{ github.run_number }}
-          NOTARY_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          NOTARY_ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
         run: |
           set -e
           cd macos-tunnel
@@ -130,7 +128,22 @@ jobs:
           ./build.sh assemble
           ./build.sh sign
           ./build.sh dmg
-          if [ "${{ inputs.notarize }}" = "true" ]; then ./build.sh notarize; fi
+
+      # Saved before waiting for Apple: a dropped connection during notarization must not lose the file.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: imba-macos-tunnel-${{ matrix.arch }}-unnotarized
+          path: macos-tunnel/build/IMBA-*.dmg
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Notarize
+        if: inputs.notarize
+        env:
+          OUT: ${{ github.workspace }}/macos-tunnel/build
+          NOTARY_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+        run: cd macos-tunnel && ./build.sh notarize
 
       - name: Collect
         run: |
