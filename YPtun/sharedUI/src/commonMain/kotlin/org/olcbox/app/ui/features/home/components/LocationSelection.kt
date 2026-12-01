@@ -132,6 +132,8 @@ fun LazyListScope.locationSelectorContent(
     onShareSubscription: ((url: String) -> Unit)? = null,
     // Signed-in account: its subscription arrives by itself, so the manual «add» cards are hidden (JSON option hide_add).
     hideAddCards: Boolean = false,
+    // the subscription block above the servers is a JSON template: no card, header, buttons or traffic bar here
+    plainGroups: Boolean = false,
     // Pin / unpin one server of the free-servers list (a pinned one survives the next search).
     onToggleFreeServerPinned: (storageId: String, pinned: Boolean) -> Unit = { _, _ -> },
     // Servers a stopped free search has not checked yet; > 0 adds "continue the search" to that group's menu.
@@ -260,15 +262,16 @@ fun LazyListScope.locationSelectorContent(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
-                color = if (isFree) {
+                color = if (plainGroups) androidx.compose.ui.graphics.Color.Transparent else if (isFree) {
                     androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.surfaceContainer, androidx.compose.ui.graphics.Color(0xFF43A047), 0.22f)
                 } else MaterialTheme.colorScheme.surfaceContainer
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(14.dp)
+                        .padding(if (plainGroups) 0.dp else 14.dp)
                 ) {
+                  if (!plainGroups) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -350,6 +353,7 @@ fun LazyListScope.locationSelectorContent(
                     }
 
                     GroupPingProgress(groupIds = groupIds, pingsState = pingsState)
+                  }
 
                     if (isFree && !isCollapsed) {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

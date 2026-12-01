@@ -129,10 +129,12 @@ internal class SduiHost(
     val scope: kotlinx.coroutines.CoroutineScope,
     /** Runs a whitelisted action; the host decides how (unknown names are never passed in). */
     val onAction: (SduiAction) -> Unit,
+    /** Rows the app itself provides for `list` nodes with url "local:<name>" (e.g. "subscriptions"): no network, live. */
+    val sources: Map<String, () -> List<Map<String, String>>> = emptyMap(),
 ) {
     /** The same host with extra template values (list items: item.<field>). */
     fun withData(extra: Map<String, String>) =
-        SduiHost(env, widgets, lazyWidgets, data + extra, scrollState, uriHandler, form, scope, onAction)
+        SduiHost(env, widgets, lazyWidgets, data + extra, scrollState, uriHandler, form, scope, onAction, sources)
 
     /** {{form.x}} from the inputs, then {{key}} from [data]. */
     fun fill(s: String): String {
@@ -326,7 +328,8 @@ internal fun SduiNodeView(n0: SduiNode, host: SduiHost, extra0: Modifier) {
                     .background(Color(0xFFF3F0E9))
                     .border(1.5.dp, Color(0xFF111111), shape)
             ) {
-                if (frac > 0f) Box(Modifier.fillMaxHeight().fillMaxWidth(frac).background(sduiColor(n.color) ?: Color(0xFF111111), shape))
+                // the colour may come from data ("{{item.traffic_color}}": green -> red as the traffic runs out)
+                if (frac > 0f) Box(Modifier.fillMaxHeight().fillMaxWidth(frac).background(sduiColor(host.fill(n.color.orEmpty()).ifBlank { null }) ?: Color(0xFF111111), shape))
             }
         }
         "image" -> SduiImage(n, extra)
@@ -437,11 +440,13 @@ private fun SduiMenu(n: SduiNode, host: SduiHost, extra: Modifier) {
 private fun SduiApiList(n: SduiNode, host: SduiHost, extra: Modifier) {
     val path = host.fill(n.url ?: return)
     val tick = host.data["_v"]
+    val localName = path.takeIf { it.startsWith("local:") }?.removePrefix("local:")
     var items by androidx.compose.runtime.remember(path) { androidx.compose.runtime.mutableStateOf<List<Map<String, String>>?>(null) }
     androidx.compose.runtime.LaunchedEffect(path, host.env.loggedIn, tick) {
-        items = org.olcbox.app.ui.auth.ImbaAuth.getList(path)
+        if (localName == null) items = org.olcbox.app.ui.auth.ImbaAuth.getList(path)
     }
-    val all = items ?: return
+    // a local source is read during composition, so the node redraws whenever the app's own state changes
+    val all = (if (localName != null) host.sources[localName]?.invoke() else items) ?: return
     val list = remember(all, n.options, host.fill(n.options?.get("filter").orEmpty())) { listView(all, n.options, host.fill(n.options?.get("filter").orEmpty())) }
     // pick the first row by default (e.g. the first server) until the user chooses
     val selKey = n.options?.get("select_key")

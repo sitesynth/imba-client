@@ -37,6 +37,8 @@ internal data class AppConfigData(
     val texts: Map<String, Map<String, String>> = emptyMap(),
     /** City symbol by a word of the server name (any language, lower case): {"берлин": "berlin"}. Checked before the built-in list. */
     val cities: Map<String, String> = emptyMap(),
+    /** Named lookup tables for templates, e.g. "plan_icons": {"старт": "flag_start"}. */
+    val maps: Map<String, Map<String, String>> = emptyMap(),
 )
 
 @Serializable
@@ -70,6 +72,8 @@ object AppConfig {
 
     /** City symbol key for a server name from config.json "cities", or null. */
     fun cityFor(name: String): String? { val n = name.lowercase(); return data.cities.entries.firstOrNull { it.key.isNotBlank() && it.key.lowercase() in n }?.value }
+
+    fun mapValue(map: String, key: String): String? = data.maps[map]?.get(key.trim().lowercase())
 
     fun flag(key: String, default: Boolean) = data.flags[key] ?: default
     fun number(key: String, default: Double) = data.numbers[key] ?: default

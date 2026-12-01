@@ -737,6 +737,19 @@ fun HomeScreen(
 
         }
 
+        // Traffic "in real time": the subscription is re-read quietly (no VPN restart) every traffic_poll_s seconds from
+        // config.json (default 60, at least 15), so the traffic strip of the subscription block grows as it is used.
+        val pollToken by ImbaAuth.token.collectAsState()
+        LaunchedEffect(pollToken, locationViewModel.hasLoadedLocations) {
+            if (pollToken == null || !locationViewModel.hasLoadedLocations) return@LaunchedEffect
+            while (true) {
+                val everyMs = org.olcbox.app.remote.AppConfig.number("traffic_poll_s", 60.0).coerceAtLeast(15.0).toLong() * 1000L
+                kotlinx.coroutines.delay(everyMs)
+                val urls = locations.mapNotNull { it.subscriptionUrl?.trim()?.takeIf { u -> u.isNotEmpty() && u != FREE_SERVERS_URL } }.distinct()
+                urls.forEach { url -> viewModel.refreshSubscription(url) { locationViewModel.loadLocations() } }
+            }
+        }
+
         // The account's servers are measured as soon as the list is ready and then every minute (there is no ping
         // button in the IMBA list), so every row always shows a fresh latency.
         LaunchedEffect(locationViewModel.hasLoadedLocations, locations.isNotEmpty()) {
@@ -749,9 +762,10 @@ fun HomeScreen(
             }
         }
 
-        fun androidx.compose.foundation.lazy.LazyListScope.serverListItems(hideAdd: Boolean = false) {
+        fun androidx.compose.foundation.lazy.LazyListScope.serverListItems(hideAdd: Boolean = false, plainGroups: Boolean = false) {
             locationSelectorContent(
                 hideAddCards = hideAdd,
+                plainGroups = plainGroups,
                 onShareSubscription = onShareSubscriptionRequested,
                 selectionMode = selectionMode,
                 selectedIds = selectedIds,
@@ -990,7 +1004,7 @@ fun HomeScreen(
             put("selection_bar") { selectionBarItem() }
             put("server_list") { n ->
                 val opt = n.options?.get("hide_add")
-                serverListItems(hideAdd = opt == "always" || (opt == "logged_in" && authToken != null))
+                serverListItems(hideAdd = opt == "always" || (opt == "logged_in" && authToken != null), plainGroups = n.options?.get("plain_groups") == "1")
             }
         },
         data = mapOf("connection_status" to connectionStatusText, "servers_count" to locations.size.toString(), "_v" to accountVersion.toString(),
@@ -1018,6 +1032,7 @@ fun HomeScreen(
                 "set_theme" -> sduiPrefs.setLightTheme(a.url != "dark")
                 "open_logs" -> isLogsSheetOpen = true
                 "refresh_subscriptions" -> refreshSubscriptions()
+                "ping_servers" -> refreshHttpPings()
                 "copy_config" -> onCopyConfigRequested()
                 "exit" -> onExitClick?.invoke()
                 "paste_clipboard" -> onImportFromClipboardRequested(
@@ -1045,6 +1060,16 @@ fun HomeScreen(
             }
             Unit
         },
+        sources = mapOf(
+            // the account's subscriptions with every value formatted: the subscription block is a JSON template over this list
+            "subscriptions" to {
+                subscriptionRows(
+                    locations,
+                    authProfile["me_plan_name"].orEmpty(),
+                    org.olcbox.app.ui.i18n.LocalizationState.effective == org.olcbox.app.ui.i18n.AppLanguage.Russian,
+                )
+            },
+        ),
     )
     val sdui = sduiScreen
     val signInScreens = setOfNotNull(sdui?.gate?.screen, "login", "register") + (sdui?.gate?.authScreens ?: emptyList())

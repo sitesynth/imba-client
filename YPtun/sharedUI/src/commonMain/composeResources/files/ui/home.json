@@ -1,6 +1,6 @@
 {
-  "schema": 1,
-  "rev": 91,
+  "schema": 3,
+  "rev": 100,
   "screen": "home",
   "top": [
     {
@@ -10,7 +10,7 @@
       "padding_start": 12,
       "padding_end": 4,
       "padding_v": 6,
-      "spacing": 2,
+      "spacing": 10,
       "children": [
         {
           "type": "box",
@@ -25,15 +25,22 @@
           ]
         },
         {
+          "type": "spacer",
+          "width": 18
+        },
+        {
+          "type": "spacer",
+          "weight": 1
+        },
+        {
           "type": "row",
-          "weight": 1,
           "align": "center",
-          "spacing": 10,
+          "spacing": 8,
           "bg": "#FFD731",
           "radius": 26,
-          "padding_start": 18,
-          "padding_end": 6,
-          "padding_v": 6,
+          "padding_start": 19,
+          "padding_end": 15,
+          "padding_v": 8,
           "when": {
             "logged_in": true
           },
@@ -54,26 +61,16 @@
               "text": "{{me_balance_text}}"
             },
             {
-              "type": "spacer",
-              "weight": 1
-            },
-            {
-              "type": "box",
-              "width": 34,
-              "height": 34,
-              "radius": 17,
-              "bg": "#111111",
-              "align": "center",
-              "children": [
-                {
-                  "type": "icon",
-                  "icon": "account",
-                  "size": 20,
-                  "color": "#FFD731"
-                }
-              ]
+              "type": "icon",
+              "icon": "account",
+              "size": 22,
+              "color": "#111111"
             }
           ]
+        },
+        {
+          "type": "spacer",
+          "weight": 1
         },
         {
           "type": "widget",
@@ -341,10 +338,191 @@
           "widget": "selection_bar"
         },
         {
+          "type": "list",
+          "url": "local:subscriptions",
+          "fill": "width",
+          "spacing": 10,
+          "children": [
+            {
+              "type": "card",
+              "fill": "width",
+              "padding": 16,
+              "radius": 24,
+              "bg": "#FFFFFF",
+              "spacing": 12,
+              "children": [
+                {
+                  "type": "row",
+                  "fill": "width",
+                  "align": "center",
+                  "spacing": 4,
+                  "children": [
+                    {
+                      "type": "icon",
+                      "icon": "infinity",
+                      "size": 34,
+                      "show_if": "{{item.unlimited}}==1"
+                    },
+                    {
+                      "type": "icon",
+                      "icon": "{{item.plan_icon}}",
+                      "size": 34,
+                      "show_if": "{{item.unlimited}}!=1"
+                    },
+                    {
+                      "type": "spacer",
+                      "weight": 1
+                    },
+                    {
+                      "type": "icon_button",
+                      "icon": "bolt",
+                      "size": 24,
+                      "action": {
+                        "name": "auto_connect"
+                      }
+                    },
+                    {
+                      "type": "icon_button",
+                      "icon": "speed",
+                      "size": 24,
+                      "action": {
+                        "name": "ping_servers"
+                      }
+                    },
+                    {
+                      "type": "menu",
+                      "children": [
+                        {
+                          "type": "button",
+                          "icon": "refresh",
+                          "i18n": {
+                            "ru": "Обновить подписку",
+                            "en": "Refresh subscription"
+                          },
+                          "action": {
+                            "name": "refresh_subscriptions"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "row",
+                  "fill": "width",
+                  "align": "center",
+                  "spacing": 8,
+                  "children": [
+                    {
+                      "type": "row",
+                      "align": "center",
+                      "spacing": 6,
+                      "bg": "#F1EFE8",
+                      "radius": 16,
+                      "padding_h": 10,
+                      "padding_v": 5,
+                      "children": [
+                        {
+                          "type": "icon",
+                          "icon": "calendar",
+                          "size": 15,
+                          "color": "#111111"
+                        },
+                        {
+                          "type": "text",
+                          "size": 12,
+                          "bold": true,
+                          "text": "{{item.updated}}"
+                        },
+                        {
+                          "type": "spacer",
+                          "width": 4
+                        },
+                        {
+                          "type": "icon",
+                          "icon": "timer",
+                          "size": 15,
+                          "color": "#111111"
+                        },
+                        {
+                          "type": "text",
+                          "size": 12,
+                          "bold": true,
+                          "text": "{{item.interval}}"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "row",
+                      "align": "center",
+                      "spacing": 6,
+                      "bg": "#F1EFE8",
+                      "radius": 16,
+                      "padding_h": 10,
+                      "padding_v": 5,
+                      "children": [
+                        {
+                          "type": "icon",
+                          "icon": "expiry",
+                          "size": 15,
+                          "color": "#111111"
+                        },
+                        {
+                          "type": "text",
+                          "size": 12,
+                          "bold": true,
+                          "text": "{{item.expires}}"
+                        }
+                      ],
+                      "show_if": "{{item.expires}}!="
+                    }
+                  ]
+                },
+                {
+                  "type": "progress",
+                  "value": "{{item.left_pct}}",
+                  "max": "100",
+                  "size": 12,
+                  "color": "{{item.traffic_color}}",
+                  "show_if": "{{item.unlimited}}!=1"
+                },
+                {
+                  "type": "progress",
+                  "value": "0",
+                  "max": "100",
+                  "size": 6,
+                  "show_if": "{{item.unlimited}}==1"
+                },
+                {
+                  "type": "text",
+                  "size": 13,
+                  "color": "onSurfaceVariant",
+                  "show_if": "{{item.unlimited}}!=1",
+                  "i18n": {
+                    "ru": "осталось {{item.left_text}} из {{item.total}}",
+                    "en": "{{item.left_text}} left of {{item.total}}"
+                  }
+                },
+                {
+                  "type": "text",
+                  "size": 13,
+                  "color": "onSurfaceVariant",
+                  "show_if": "{{item.unlimited}}==1",
+                  "i18n": {
+                    "ru": "израсходовано {{item.used}}",
+                    "en": "used {{item.used}}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
           "type": "widget",
           "widget": "server_list",
           "options": {
-            "hide_add": "always"
+            "hide_add": "always",
+            "plain_groups": "1"
           }
         },
         {
@@ -547,10 +725,191 @@
                   "widget": "selection_bar"
                 },
                 {
+                  "type": "list",
+                  "url": "local:subscriptions",
+                  "fill": "width",
+                  "spacing": 10,
+                  "children": [
+                    {
+                      "type": "card",
+                      "fill": "width",
+                      "padding": 16,
+                      "radius": 24,
+                      "bg": "#FFFFFF",
+                      "spacing": 12,
+                      "children": [
+                        {
+                          "type": "row",
+                          "fill": "width",
+                          "align": "center",
+                          "spacing": 4,
+                          "children": [
+                            {
+                              "type": "icon",
+                              "icon": "infinity",
+                              "size": 34,
+                              "show_if": "{{item.unlimited}}==1"
+                            },
+                            {
+                              "type": "icon",
+                              "icon": "{{item.plan_icon}}",
+                              "size": 34,
+                              "show_if": "{{item.unlimited}}!=1"
+                            },
+                            {
+                              "type": "spacer",
+                              "weight": 1
+                            },
+                            {
+                              "type": "icon_button",
+                              "icon": "bolt",
+                              "size": 24,
+                              "action": {
+                                "name": "auto_connect"
+                              }
+                            },
+                            {
+                              "type": "icon_button",
+                              "icon": "speed",
+                              "size": 24,
+                              "action": {
+                                "name": "ping_servers"
+                              }
+                            },
+                            {
+                              "type": "menu",
+                              "children": [
+                                {
+                                  "type": "button",
+                                  "icon": "refresh",
+                                  "i18n": {
+                                    "ru": "Обновить подписку",
+                                    "en": "Refresh subscription"
+                                  },
+                                  "action": {
+                                    "name": "refresh_subscriptions"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "row",
+                          "fill": "width",
+                          "align": "center",
+                          "spacing": 8,
+                          "children": [
+                            {
+                              "type": "row",
+                              "align": "center",
+                              "spacing": 6,
+                              "bg": "#F1EFE8",
+                              "radius": 16,
+                              "padding_h": 10,
+                              "padding_v": 5,
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "icon": "calendar",
+                                  "size": 15,
+                                  "color": "#111111"
+                                },
+                                {
+                                  "type": "text",
+                                  "size": 12,
+                                  "bold": true,
+                                  "text": "{{item.updated}}"
+                                },
+                                {
+                                  "type": "spacer",
+                                  "width": 4
+                                },
+                                {
+                                  "type": "icon",
+                                  "icon": "timer",
+                                  "size": 15,
+                                  "color": "#111111"
+                                },
+                                {
+                                  "type": "text",
+                                  "size": 12,
+                                  "bold": true,
+                                  "text": "{{item.interval}}"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "row",
+                              "align": "center",
+                              "spacing": 6,
+                              "bg": "#F1EFE8",
+                              "radius": 16,
+                              "padding_h": 10,
+                              "padding_v": 5,
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "icon": "expiry",
+                                  "size": 15,
+                                  "color": "#111111"
+                                },
+                                {
+                                  "type": "text",
+                                  "size": 12,
+                                  "bold": true,
+                                  "text": "{{item.expires}}"
+                                }
+                              ],
+                              "show_if": "{{item.expires}}!="
+                            }
+                          ]
+                        },
+                        {
+                          "type": "progress",
+                          "value": "{{item.left_pct}}",
+                          "max": "100",
+                          "size": 12,
+                          "color": "{{item.traffic_color}}",
+                          "show_if": "{{item.unlimited}}!=1"
+                        },
+                        {
+                          "type": "progress",
+                          "value": "0",
+                          "max": "100",
+                          "size": 6,
+                          "show_if": "{{item.unlimited}}==1"
+                        },
+                        {
+                          "type": "text",
+                          "size": 13,
+                          "color": "onSurfaceVariant",
+                          "show_if": "{{item.unlimited}}!=1",
+                          "i18n": {
+                            "ru": "осталось {{item.left_text}} из {{item.total}}",
+                            "en": "{{item.left_text}} left of {{item.total}}"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "size": 13,
+                          "color": "onSurfaceVariant",
+                          "show_if": "{{item.unlimited}}==1",
+                          "i18n": {
+                            "ru": "израсходовано {{item.used}}",
+                            "en": "used {{item.used}}"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
                   "type": "widget",
                   "widget": "server_list",
                   "options": {
-                    "hide_add": "always"
+                    "hide_add": "always",
+                    "plain_groups": "1"
                   }
                 },
                 {
