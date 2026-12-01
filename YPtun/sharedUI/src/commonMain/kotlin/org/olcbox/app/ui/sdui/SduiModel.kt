@@ -133,7 +133,7 @@ internal data class SduiWhen(
 
 internal object SduiSchema {
     /** Engine version. A screen file with a larger "schema" is ignored by this app; the site can publish `<screen>.e<N>.json` for engine N. */
-    const val SUPPORTED = 2
+    const val SUPPORTED = 3
     const val MAX_CHARS = 256_000
     private const val MAX_NODES = 500
     private const val MAX_DEPTH = 24
@@ -148,7 +148,7 @@ internal object SduiSchema {
     val actions = setOf(
         "connect_toggle", "auto_connect", "open_add_sheet", "open_settings", "open_logs", "open_url",
         "open_screen", "back", "paste_clipboard", "refresh_subscriptions", "copy_config", "exit",
-        "open_cabinet", "login", "login_code", "logout", "api", "refresh_account", "set", "switch_screen", "home", "copy", "set_language", "set_theme",
+        "open_cabinet", "login", "login_code", "logout", "api", "refresh_account", "set", "switch_screen", "home", "copy", "set_language", "set_theme", "ping_servers",
     )
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true; coerceInputValues = true }
