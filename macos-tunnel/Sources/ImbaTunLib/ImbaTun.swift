@@ -174,14 +174,23 @@ private final class Controller: NSObject, OSSystemExtensionRequestDelegate {
             lastError = error.localizedDescription; return 1
         }
         // startVPNTunnel returns at once; wait for the extension to say connected (or die).
-        let deadline = Date().addingTimeInterval(30)
+        // The status right after startVPNTunnel() is still the old "disconnected": it only counts as a
+        // failure once the system has moved past it (or a few seconds went by without any change).
+        let begin = Date()
+        var started = false
+        let deadline = begin.addingTimeInterval(30)
         while Date() < deadline {
             switch manager.connection.status {
             case .connected: return 0
             case .disconnected, .invalid:
-                lastError = lastDisconnectError(manager) ?? "Туннель остановился при запуске"
-                return 1
-            default: Thread.sleep(forTimeInterval: 0.2)
+                if started || Date().timeIntervalSince(begin) > 5 {
+                    lastError = lastDisconnectError(manager) ?? "Туннель остановился при запуске"
+                    return 1
+                }
+                Thread.sleep(forTimeInterval: 0.2)
+            default:
+                started = true
+                Thread.sleep(forTimeInterval: 0.2)
             }
         }
         lastError = "Туннель не поднялся за 30 секунд"

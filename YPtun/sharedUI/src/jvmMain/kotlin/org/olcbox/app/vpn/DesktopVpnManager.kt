@@ -585,7 +585,9 @@ class DesktopVpnManager private constructor(
                 runCatching { java.net.URI(vk.uri).host }.getOrNull()?.takeIf { it.isNotBlank() }?.let { add(it) }
                 // WDTT dials the wdtt-server directly by address instead of through a freeturn URI.
                 if (vk.usesWdtt()) {
-                    vk.wdttPeer.takeIf { it.isNotBlank() }?.let { add(it) }
+                    // wdttPeer is "host:port" — strip the port, or the lookup fails and nothing is carved out.
+                    vk.wdttPeer.substringBeforeLast(':').removePrefix("[").removeSuffix("]")
+                        .takeIf { it.isNotBlank() }?.let { add(it) }
                 }
                 // csqtt too: the Rust client dials its server directly.
                 if (vk.usesCsqtt()) {
@@ -788,18 +790,28 @@ class DesktopVpnManager private constructor(
         // looks exactly like a broken YPtun. Ask about it BEFORE anything is started.
         resolveConflictingVpnClients()
 
-        // macOS: the first tunnel connect installs the system extension; macOS shows its approval dialog.
+        // macOS: the first tunnel connect of each launch activates the system extension. The first time ever
+        // macOS shows its approval dialog; after an app update this is what swaps in the new extension.
         if (DesktopPaths.os == DesktopOs.MacOS && connectionModeProvider() == AndroidConnectionMode.Tun &&
-            MacTunnel.isSupported && !MacTunnel.isReady()
+            MacTunnel.needsActivation()
         ) {
-            addLog("macOS tunnel: installing the system extension — approve it in System Settings → Privacy & Security")
-            val error = MacTunnel.ensureInstalled()
+            val wasReady = MacTunnel.isReady()
+            addLog(
+                if (wasReady) "macOS tunnel: checking the system extension version"
+                else "macOS tunnel: installing the system extension — approve it in System Settings → Privacy & Security"
+            )
+            // Already installed: a version check answers at once, so don't hold the connect for long.
+            val error = if (wasReady) MacTunnel.ensureInstalled(timeoutMs = 30_000) else MacTunnel.ensureInstalled()
             if (error != null) {
-                setStatus(VpnStatus.Error(error))
-                addLog("macOS tunnel: not installed — $error")
-                return
+                addLog("macOS tunnel: activation failed — $error")
+                // An already installed extension still works; only a missing one blocks the connect.
+                if (!wasReady) {
+                    setStatus(VpnStatus.Error(error))
+                    return
+                }
+            } else {
+                addLog("macOS tunnel: extension ready")
             }
-            addLog("macOS tunnel: extension installed")
         }
 
         try {

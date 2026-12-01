@@ -115,12 +115,27 @@ internal object MacTunnel {
         }
     }
 
+    @Volatile private var activatedThisLaunch = false
+
+    /**
+     * True until the activation request went through once in this process. An existing VPN configuration
+     * alone is not enough: after an app update the system keeps running the OLD extension until the app
+     * submits an activation request (same version → finishes at once, no dialog; newer → replaced).
+     */
+    fun needsActivation(): Boolean = isSupported && !activatedThisLaunch
+
     /** Suspending [install]: null once the extension is installed and approved, else the error text. */
-    suspend fun ensureInstalled(): String? {
-        if (isReady()) return null
-        return kotlinx.coroutines.suspendCancellableCoroutine { cont ->
-            install { ok, error -> if (cont.isActive) cont.resumeWith(Result.success(if (ok) null else error)) }
+    suspend fun ensureInstalled(timeoutMs: Long = INSTALL_TIMEOUT_MS): String? {
+        if (activatedThisLaunch && isReady()) return null
+        // Wrapped in Result so that a successful null is not mistaken for withTimeoutOrNull's timeout.
+        val outcome: Result<String?>? = kotlinx.coroutines.withTimeoutOrNull(timeoutMs) {
+            kotlinx.coroutines.suspendCancellableCoroutine<Result<String?>> { cont ->
+                install { ok, error -> if (cont.isActive) cont.resumeWith(Result.success(Result.success(if (ok) null else error))) }
+            }
         }
+        val error = if (outcome == null) "Система не ответила на запрос активации расширения" else outcome.getOrNull()
+        if (error == null) activatedThisLaunch = true
+        return error
     }
 
     /**

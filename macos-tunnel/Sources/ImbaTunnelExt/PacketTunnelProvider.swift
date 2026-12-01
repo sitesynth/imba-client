@@ -80,7 +80,12 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                 // Blocks until hev_socks5_tunnel_quit() or an error.
                 let code = hev_socks5_tunnel_main_from_file(path, fd)
                 NSLog("IMBA tunnel: hev-socks5-tunnel exited with \(code)")
-                self?.hevRunning = false
+                guard let self else { return }
+                self.hevRunning = false
+                // Exited on its own (not via stopTunnel): the utun would swallow all traffic — close it.
+                if self.configPath != nil {
+                    self.cancelTunnelWithError(Self.error("Туннель hev завершился (код \(code))"))
+                }
             }
             self.startWatchdog(port: params.socksPort)
             completionHandler(nil)
@@ -123,9 +128,11 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         NSLog("IMBA tunnel: stopping (reason \(reason.rawValue))")
         watchdog?.cancel()
         watchdog = nil
-        hev_socks5_tunnel_quit()
-        if let configPath { try? FileManager.default.removeItem(atPath: configPath) }
+        // Cleared BEFORE quitting hev: its thread reads configPath == nil as "stopped on purpose".
+        let path = configPath
         configPath = nil
+        hev_socks5_tunnel_quit()
+        if let path { try? FileManager.default.removeItem(atPath: path) }
         completionHandler()
     }
 
