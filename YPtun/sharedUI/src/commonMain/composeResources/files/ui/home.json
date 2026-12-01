@@ -507,6 +507,8 @@
                   "type": "text",
                   "size": 13,
                   "color": "onSurfaceVariant",
+                  "fill": "width",
+                  "align": "center",
                   "show_if": "{{item.unlimited}}==1",
                   "i18n": {
                     "ru": "израсходовано {{item.used}}",
@@ -894,6 +896,8 @@
                           "type": "text",
                           "size": 13,
                           "color": "onSurfaceVariant",
+                          "fill": "width",
+                          "align": "center",
                           "show_if": "{{item.unlimited}}==1",
                           "i18n": {
                             "ru": "израсходовано {{item.used}}",
