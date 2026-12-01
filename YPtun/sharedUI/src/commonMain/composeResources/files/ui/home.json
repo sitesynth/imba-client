@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 93,
+  "rev": 94,
   "screen": "home",
   "top": [
     {
@@ -26,6 +26,10 @@
         },
         {
           "type": "spacer",
+          "width": 18
+        },
+        {
+          "type": "spacer",
           "weight": 1
         },
         {
@@ -34,8 +38,8 @@
           "spacing": 8,
           "bg": "#FFD731",
           "radius": 26,
-          "padding_start": 14,
-          "padding_end": 10,
+          "padding_start": 19,
+          "padding_end": 15,
           "padding_v": 8,
           "when": {
             "logged_in": true
