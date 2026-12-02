@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CreateNewFolder
+import androidx.compose.material.icons.rounded.CellTower
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Settings
@@ -617,6 +618,7 @@ private fun sduiIcon(name: String?): ImageVector? = svgIcon(name) ?: when (name)
     "bolt" -> Icons.Rounded.Bolt
     "settings" -> Icons.Outlined.Settings
     "public" -> Icons.Rounded.Public
+    "antenna" -> Icons.Rounded.CellTower
     "refresh" -> Icons.Rounded.Refresh
     "close" -> Icons.Rounded.Close
     "add" -> Icons.Rounded.Add

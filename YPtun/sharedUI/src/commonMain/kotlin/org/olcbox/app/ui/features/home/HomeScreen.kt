@@ -1072,7 +1072,7 @@ fun HomeScreen(
                 serverListItems(hideAdd = opt == "always" || (opt == "logged_in" && authToken != null), plainGroups = n.options?.get("plain_groups") == "1")
             }
         },
-        data = mapOf("connection_status" to connectionStatusText, "servers_count" to locations.size.toString(), "_v" to accountVersion.toString(),
+        data = mapOf("vpn_connected" to (if (state.isVpnConnected) "1" else "0"), "connection_status" to connectionStatusText, "servers_count" to locations.size.toString(), "_v" to accountVersion.toString(),
         // highlight of the current tab in the top strip
         "panel_notice" to (panelMessages.firstOrNull()?.second?.replace(Regex("\\s+"), " ")?.trim() ?: ""),
         "tab_bg_vpn" to (if (sduiOverlay == null) "#FFD731" else ""),
@@ -1098,6 +1098,7 @@ fun HomeScreen(
                 "open_logs" -> isLogsSheetOpen = true
                 "refresh_subscriptions" -> refreshSubscriptions()
                 "ping_servers" -> refreshHttpPings()
+                "open_session" -> if (state.isVpnConnected) isSessionSheetOpen = true
                 "copy_config" -> onCopyConfigRequested()
                 "exit" -> onExitClick?.invoke()
                 "paste_clipboard" -> onImportFromClipboardRequested(

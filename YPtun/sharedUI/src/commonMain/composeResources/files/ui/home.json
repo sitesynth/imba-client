@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "rev": 101,
+  "rev": 102,
   "screen": "home",
   "top": [
     {
@@ -331,10 +331,6 @@
         },
         {
           "type": "widget",
-          "widget": "session_chip"
-        },
-        {
-          "type": "widget",
           "widget": "selection_bar"
         },
         {
@@ -388,6 +384,22 @@
                       "action": {
                         "name": "ping_servers"
                       }
+                    },
+                    {
+                      "type": "icon_button",
+                      "icon": "antenna",
+                      "size": 24,
+                      "show_if": "{{vpn_connected}}==1",
+                      "action": {
+                        "name": "open_session"
+                      }
+                    },
+                    {
+                      "type": "icon_button",
+                      "icon": "antenna",
+                      "size": 24,
+                      "color": "#B5B5B5",
+                      "show_if": "{{vpn_connected}}!=1"
                     },
                     {
                       "type": "icon_button",
@@ -689,10 +701,6 @@
             },
             {
               "type": "widget",
-              "widget": "session_chip"
-            },
-            {
-              "type": "widget",
               "widget": "connection_status"
             }
           ]
@@ -769,6 +777,22 @@
                               "action": {
                                 "name": "ping_servers"
                               }
+                            },
+                            {
+                              "type": "icon_button",
+                              "icon": "antenna",
+                              "size": 24,
+                              "show_if": "{{vpn_connected}}==1",
+                              "action": {
+                                "name": "open_session"
+                              }
+                            },
+                            {
+                              "type": "icon_button",
+                              "icon": "antenna",
+                              "size": 24,
+                              "color": "#B5B5B5",
+                              "show_if": "{{vpn_connected}}!=1"
                             },
                             {
                               "type": "icon_button",
