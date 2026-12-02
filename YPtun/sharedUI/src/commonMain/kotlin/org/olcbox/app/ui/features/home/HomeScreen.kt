@@ -529,8 +529,19 @@ fun HomeScreen(
             .sortedBy { if (it.storageId == preferredWdtt) 0 else 1 }
         val wdttIds = wdtt.map { it.storageId }.toSet()
         val normal = ready.filter { it.storageId !in wdttIds }.sortedBy { if (it.storageId == selected) 0 else 1 }
+        // ON = the selected city's own channel only. Trying every city's channel in turn made a failed connect
+        // hop the selection from city to city (it ended up on whichever was tried last, e.g. Jacksonville).
+        val selectedIsCity = selected != null && selected !in wdtt.map { it.storageId }
+        if (bypassMode == BypassMode.ON && selectedIsCity && selected !in wdttByCity && wdtt.isNotEmpty()) {
+            scope.launch {
+                snackbarHostState.showSnackbar(
+                    org.olcbox.app.remote.AppConfig.tr(isRu, "Для этого города нет режима обхода блокировок", "This city has no block bypass mode")
+                )
+            }
+            return
+        }
         val order = when {
-            bypassMode == BypassMode.ON -> wdtt
+            bypassMode == BypassMode.ON -> wdtt.filter { it.storageId == preferredWdtt }.ifEmpty { wdtt.take(1) }
             preferWdtt -> wdtt + normal
             else -> normal + wdtt
         }

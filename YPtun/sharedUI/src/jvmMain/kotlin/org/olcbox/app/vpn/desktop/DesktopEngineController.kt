@@ -1222,10 +1222,7 @@ internal class DesktopEngineController(
                 }
                 !profile?.rawOutbound.isNullOrBlank() ->
                     log("VK-TURN WDTT: no GETCONF — falling back to the stored WireGuard config")
-                else -> throw IllegalStateException(
-                    "WDTT: no WireGuard config from server (GETCONF) and none stored" +
-                        YpTunCore.wdttLastError().takeIf { it.isNotBlank() }?.let { " — $it" }.orEmpty()
-                )
+                else -> throw IllegalStateException(wdttNoConfigReason(vk.vkLink))
             }
         } else if (awaitVkTurnRelayReady(VKTURN_RELAY_READY_TIMEOUT_MS)) {
             log("VK-TURN relay up (${YpTunCore.ftConnectedStreams()} stream(s)); starting WireGuard")
@@ -1494,6 +1491,24 @@ internal class DesktopEngineController(
      * but through VK TURN + DTLS + RTP-obf the real path MTU is well under that and 1280 black-holes
      * large packets (uploads / TLS handshakes stall).
      */
+    /**
+     * Why WDTT got no config. The core keeps retrying VK on its own and leaves no "last error" for a VK
+     * refusal, so the user saw a bare "no GETCONF". Ask VK about the call directly and say what it answered.
+     */
+    private fun wdttNoConfigReason(vkLink: String): String {
+        val core = YpTunCore.wdttLastError()
+        if (core.isNotBlank()) return "WDTT: no WireGuard config from server (GETCONF) — $core"
+        val vk = YpTunCore.wdttCheckHashes(vkLink).lines()
+            .mapNotNull { it.split('|').takeIf { p -> p.size >= 4 && p[2] == "error" }?.get(3) }
+            .firstOrNull()
+        return when {
+            vk == null -> "WDTT: сервер обхода не ответил (GETCONF). Попробуй другой город или позже."
+            "9005" in vk || "anonymous calls are disabled" in vk ->
+                "WDTT: VK закрыл анонимный вход в звонок (ошибка 9005) — канал обхода временно недоступен"
+            else -> "WDTT: VK не пустил в звонок — $vk"
+        }
+    }
+
     private fun buildWdttWgProfile(wgConf: String, listenPort: Int): ProxyProfile {
         var priv = ""
         var pub = ""

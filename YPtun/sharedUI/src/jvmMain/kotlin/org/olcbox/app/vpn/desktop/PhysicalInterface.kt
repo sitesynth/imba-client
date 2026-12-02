@@ -30,8 +30,23 @@ internal object PhysicalInterface {
         val names = listOfNotNull(nic.name, nic.displayName)
         val tunNames = listOf(WindowsTunController.TUN_NAME, LinuxTunController.TUN_NAME)
         if (names.any { name -> tunNames.any { name.contains(it, ignoreCase = true) } }) return 0
+        // macOS: the default route can still be a utun — our system tunnel tearing down between two
+        // connects, or another VPN app. Pinning the cores to it sends their traffic into a tunnel; take
+        // the first real uplink (en0 …) instead.
+        if (MAC_TUNNEL_NAME.containsMatchIn(nic.name)) return firstUplink()
         nic.index.takeIf { it > 0 } ?: 0
     }.getOrDefault(0)
+
+    /** Index of the first up, non-virtual adapter with an IPv4 address (macOS en0 / en1 …), or 0. */
+    private fun firstUplink(): Int = runCatching {
+        NetworkInterface.getNetworkInterfaces().toList()
+            .filter { it.isUp && !it.isLoopback && !it.isVirtual && !it.isPointToPoint }
+            .filter { nic -> !VIRTUAL_NAME.containsMatchIn("${nic.name} ${nic.displayName}") && !MAC_TUNNEL_NAME.containsMatchIn(nic.name) }
+            .filter { nic -> nic.inetAddresses.toList().any { it is Inet4Address && !it.isLinkLocalAddress && !it.isLoopbackAddress } }
+            .minByOrNull { it.index }?.index ?: 0
+    }.getOrDefault(0)
+
+    private val MAC_TUNNEL_NAME = Regex("^(utun|ipsec|ppp)\\d*", RegexOption.IGNORE_CASE)
 
     /**
      * Fingerprint of the real uplinks: up, non-tunnel, non-virtual adapters with an IPv4 address.

@@ -64,6 +64,7 @@ internal interface YpTunCoreLib : Library {
     fun YpWdttRunning(): Int
     fun YpWdttPushCaptcha(token: String)
     fun YpWdttVersion(): Pointer?
+    fun YpWdttCheckHashes(vkHashes: String): Pointer?
 
     fun YpMasterDnsStart(
         workDir: String,
@@ -326,6 +327,10 @@ internal object YpTunCore {
 
     /** Why the core stopped on its own ("" while fine). */
     fun wdttLastError(): String = takeString(libOrNull?.YpWdttLastError()).orEmpty()
+
+    /** Probes the VK call hashes: "index|hash|status|message" lines. Blocks (a few seconds). */
+    fun wdttCheckHashes(vkHashes: String): String =
+        runCatching { takeString(libOrNull?.YpWdttCheckHashes(vkHashes)) }.getOrNull().orEmpty()
 
     /** The wdtt-server's WireGuard config (GETCONF), or null if it didn't arrive within [timeoutMs]. */
     fun wdttWaitConfig(timeoutMs: Int): String? =
