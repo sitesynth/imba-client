@@ -75,6 +75,9 @@ object AppConfig {
 
     fun mapValue(map: String, key: String): String? = data.maps[map]?.get(key.trim().lowercase())
 
+    /** All keys of a lookup table (lower case), e.g. the words of "auto_exclude". */
+    fun mapKeys(map: String): Set<String> = data.maps[map]?.keys.orEmpty().filter { it.isNotBlank() }.map { it.trim().lowercase() }.toSet()
+
     fun flag(key: String, default: Boolean) = data.flags[key] ?: default
     fun number(key: String, default: Double) = data.numbers[key] ?: default
     /** Only https links to the project's own domains and social pages are accepted from the file. */

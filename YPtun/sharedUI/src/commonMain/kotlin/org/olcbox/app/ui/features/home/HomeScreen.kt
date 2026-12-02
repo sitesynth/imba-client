@@ -384,8 +384,12 @@ fun HomeScreen(
     // advances on failure. App-level only; nothing about the running tunnel is touched.
     fun autoConnectFastest(onlyIds: Collection<String>? = null) {
         if (autoRunning) return
+        // config.json -> maps.auto_exclude {"🇷🇺": "1"}: the lightning never picks a server whose name has one of
+        // these words (the Russian flag = every Russian server). They stay in the list; only the auto pick skips them.
+        val skip = org.olcbox.app.remote.AppConfig.mapKeys("auto_exclude")
         val candidates = locations.filter {
-            it.config?.isComplete() == true && (onlyIds == null || it.storageId in onlyIds)
+            it.config?.isComplete() == true && (onlyIds == null || it.storageId in onlyIds) &&
+                (skip.isEmpty() || skip.none { w -> it.fullName.lowercase().contains(w) })
         }
         if (candidates.isEmpty()) {
             scope.launch { snackbarHostState.showSnackbar(s.autoConnectNoServers) }
