@@ -290,7 +290,11 @@ fun LocationRow(
         val iconResult = LocalPingResultDisplay.current != AppBehaviorSettings.PING_RESULT_TIME
 
         when {
-            hasBypass == true -> WhitelistBypassBadge()
+            // the crossed «БС» badge next to the ping, not instead of it
+            hasBypass == true -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (pingMs != null) PingLamp(PingOkGreen, "$pingMs ms", MaterialTheme.colorScheme.onSurfaceVariant)
+                WhitelistBypassBadge()
+            }
 
             hasBypass == false -> Unit
 
@@ -663,7 +667,10 @@ private fun CompactPingIndicator(
     val bypassCities by BypassCities.ids.collectAsState()
     val hasBypass = bypassCities?.contains(location.storageId)
     when {
-        hasBypass == true -> WhitelistBypassBadge()
+        hasBypass == true -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (pingMs != null) Text("$pingMs ms", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            WhitelistBypassBadge()
+        }
 
         hasBypass == false -> Unit
 
