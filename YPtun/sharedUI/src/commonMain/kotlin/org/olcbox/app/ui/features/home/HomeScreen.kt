@@ -1175,6 +1175,11 @@ fun HomeScreen(
         if (authToken != null && next != null && (sduiOverlay == g.screen || sduiOverlay in g.authScreens)) {
             overlayStack.clear()
             sduiOverlay = next
+        } else if (authToken != null && sduiOverlay != null && sduiOverlay in signInScreens) {
+            // No `after_login` screen in the template: the sign-in screen used to stay on top of a signed-in
+            // account (the toast said «Вы вошли», the window still showed the login form). Back to home.
+            overlayStack.clear()
+            sduiOverlay = null
         }
     }
 
