@@ -572,6 +572,13 @@ fun HomeScreen(
             }
         }
     }
+    // Bypass not ON: the selection must be a city, not the hidden WDTT channel the bypass mode left behind —
+    // otherwise the big button keeps dialling that channel with the switch OFF. (Not while a connection runs.)
+    LaunchedEffect(bypassMode, cityByWdtt, locationViewModel.selectedLocationId, state.isVpnConnected, state.isVpnLoading) {
+        if (bypassMode == BypassMode.ON || state.isVpnConnected || state.isVpnLoading) return@LaunchedEffect
+        val city = locationViewModel.selectedLocationId?.let { cityByWdtt[it] } ?: return@LaunchedEffect
+        locationViewModel.selectLocation(city) { viewModel.loadCurrentConfig() }
+    }
     // ON while already connected through a usual location: switch to the WDTT channel right away
     // (autoConnectInOrder stops the current connection first). AUTO/OFF leave a working connection alone.
     var prevBypassMode by remember { mutableStateOf(bypassMode) }
