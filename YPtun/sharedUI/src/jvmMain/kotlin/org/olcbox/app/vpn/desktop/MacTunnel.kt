@@ -24,6 +24,10 @@ internal interface ImbaTunLib : Library {
     fun imba_tun_uninstall()
     fun imba_tun_last_error(): Pointer?
     fun imba_tun_free(p: Pointer?)
+    fun imba_vkweb_open(json: String): Int
+    fun imba_vkweb_poll(): Pointer?
+    fun imba_vkweb_close()
+    fun imba_vkweb_clear_cookies()
 }
 
 /**
@@ -55,6 +59,21 @@ internal object MacTunnel {
         val contents = File(launcher).canonicalFile.parentFile?.parentFile ?: return null
         return File(contents, "Frameworks/libimbatun.dylib").takeIf(File::isFile)
     }
+
+    /** The АнтиБС VK window (WebKit) lives in the same dylib; false on an old dylib or off macOS. */
+    val vkWebAvailable: Boolean get() = lib != null
+
+    fun vkWebOpen(json: String): Boolean = runCatching { lib?.imba_vkweb_open(json) == 0 }.getOrDefault(false)
+
+    fun vkWebPoll(): String? {
+        val l = lib ?: return null
+        val p = runCatching { l.imba_vkweb_poll() }.getOrNull() ?: return null
+        return try { p.getString(0, "UTF-8") } finally { l.imba_tun_free(p) }
+    }
+
+    fun vkWebClose() { runCatching { lib?.imba_vkweb_close() } }
+
+    fun vkWebClearCookies() { runCatching { lib?.imba_vkweb_clear_cookies() } }
 
     /** Cheap: is this process able to install the tunnel at all (no system call). */
     val isSupported: Boolean get() = lib != null

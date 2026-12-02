@@ -99,6 +99,7 @@ import org.olcbox.app.ui.i18n.LocalizationState
 import org.olcbox.app.ui.auth.ImbaAuth
 import org.olcbox.app.ui.sdui.SduiOverlayScreen
 import org.olcbox.app.ui.sdui.LocalSduiActions
+import kotlinx.datetime.toLocalDateTime
 import org.olcbox.app.ui.sdui.LocalSduiOs
 import org.olcbox.app.ui.sdui.LocalSduiPlatform
 import org.olcbox.app.ui.sdui.BypassCities
@@ -1094,12 +1095,23 @@ fun HomeScreen(
                 serverListItems(hideAdd = opt == "always" || (opt == "logged_in" && authToken != null), plainGroups = n.options?.get("plain_groups") == "1")
             }
         },
-        data = mapOf("vpn_connected" to (if (state.isVpnConnected) "1" else "0"), "connection_status" to connectionStatusText, "servers_count" to locations.size.toString(), "_v" to accountVersion.toString(),
-        // highlight of the current tab in the top strip
-        "panel_notice" to (panelMessages.firstOrNull()?.second?.replace(Regex("\\s+"), " ")?.trim() ?: ""),
-        "tab_bg_vpn" to (if (sduiOverlay == null) "#FFD731" else ""),
-        "tab_bg_esim" to (if (sduiOverlay == "esim") "#FFD731" else ""),
-        "tab_bg_card" to (if (sduiOverlay == "card") "#FFD731" else "")) + authProfile,
+        data = run {
+            val vkExpiry = org.olcbox.app.ui.sdui.LocalVkCookieExpiryMs.current
+            val nowMs = kotlin.time.Clock.System.now().toEpochMilliseconds()
+            val vkActive = vkExpiry > 0 && vkExpiry > nowMs
+            val vkDate = if (vkExpiry > 0) {
+                val inst = kotlinx.datetime.Instant.fromEpochMilliseconds(vkExpiry)
+                val ld = inst.toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault()).date
+                "${ld.dayOfMonth.toString().padStart(2, '0')}.${ld.monthNumber.toString().padStart(2, '0')}.${ld.year}"
+            } else ""
+            mapOf("vpn_connected" to (if (state.isVpnConnected) "1" else "0"), "connection_status" to connectionStatusText, "servers_count" to locations.size.toString(), "_v" to accountVersion.toString(),
+            "panel_notice" to (panelMessages.firstOrNull()?.second?.replace(Regex("\\s+"), " ")?.trim() ?: ""),
+            "tab_bg_vpn" to (if (sduiOverlay == null) "#FFD731" else ""),
+            "tab_bg_esim" to (if (sduiOverlay == "esim") "#FFD731" else ""),
+            "tab_bg_card" to (if (sduiOverlay == "card") "#FFD731" else ""),
+            "vk_cookie_active" to (if (vkActive) "1" else "0"),
+            "vk_cookie_expiry_date" to vkDate) + authProfile
+        },
         scrollState = scrollState,
         uriHandler = sduiUriHandler,
         form = sduiForm,

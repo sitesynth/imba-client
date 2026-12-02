@@ -39,6 +39,8 @@ internal data class AppConfigData(
     val cities: Map<String, String> = emptyMap(),
     /** Named lookup tables for templates, e.g. "plan_icons": {"старт": "flag_start"}. */
     val maps: Map<String, Map<String, String>> = emptyMap(),
+    /** АнтиБС: URL входа VK/OK ({hash}), cookie_days, ok_links, intercept_js, join_js, join_try_js. Read with [AppConfig.antibs]. */
+    val antibs: Map<String, String> = emptyMap(),
 )
 
 @Serializable
@@ -82,6 +84,16 @@ object AppConfig {
     fun number(key: String, default: Double) = data.numbers[key] ?: default
     /** Only https links to the project's own domains and social pages are accepted from the file. */
     fun link(key: String, default: String) = data.links[key]?.takeIf { sduiUrlAllowed(it) } ?: default
+
+    private val antibsHosts = listOf("vk.com", "vk.ru", "ok.ru")
+
+    /** АнтиБС value from config.json "antibs"; *_url keys are accepted only as https to VK/OK, else [default]. */
+    fun antibs(key: String, default: String): String {
+        val v = data.antibs[key]?.takeIf { it.isNotBlank() } ?: return default
+        if (!key.endsWith("_url")) return v
+        val host = v.removePrefix("https://").takeWhile { it != '/' && it != '?' && it != '#' }.lowercase()
+        return if (v.startsWith("https://") && '@' !in host && ':' !in host && antibsHosts.any { host == it || host.endsWith(".$it") }) v else default
+    }
 
     private fun parse(text: String): AppConfigData? =
         if (text.length > MAX_BYTES) null else runCatching { json.decodeFromString<AppConfigData>(text) }.getOrNull()

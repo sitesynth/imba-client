@@ -293,6 +293,11 @@ data class VkTurnConfig(
             put("obfs", if (p.obfsVideo) "video" else "audio")
             put("go_dns", p.goDns.trim())
             put("vk_anon_path", if (p.vkAnonLegacy) "legacy" else "vkcalls")
+            put("vk_auth", if (p.vkAuthAccount) "account" else "anonymous")
+            // АнтиБС: OK calls are joined as a guest by the core itself; the request URLs come from config.json.
+            put("ok_links", p.okLinks)
+            put("ok_page_url", org.olcbox.app.remote.AppConfig.antibs("ok_page_url", ""))
+            put("ok_join_url", org.olcbox.app.remote.AppConfig.antibs("ok_join_url", ""))
         }.toString()
     }
 
@@ -384,6 +389,12 @@ data class WdttPlusOptions(
     /** The older anonymous TURN credential path (`legacy`) instead of VK Calls. */
     @SerialName("vk_anon_legacy")
     val vkAnonLegacy: Boolean = false,
+    /** Use VK account login (WebView) instead of anonymous auth for TURN credentials. */
+    @SerialName("vk_auth_account")
+    val vkAuthAccount: Boolean = true,
+    /** Call links (comma-separated) that are OK.ru calls (ok.ru/joincall/<link>): joined as a guest, no login. */
+    @SerialName("ok_links")
+    val okLinks: String = "",
     /** TURN server IP / port override (blank = the ones VK hands out). */
     @SerialName("turn_host")
     val turnHost: String = "",

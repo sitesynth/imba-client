@@ -360,14 +360,45 @@ func (s wdttSink) OnConfig(wgConf string) {
 	}
 }
 
+// wdttVKAuth parks the core's "need a VK login for this call link" requests (account mode, АнтиБС)
+// until the host polls them with WdttTakeVKAuth; the host answers with WdttPushTurnCreds.
+type wdttVKAuth struct{}
+
+var wdttVKAuthPending = make(chan string, 4)
+
+func (wdttVKAuth) OnVKAuthRequired(link string) {
+	PushLog("wdtt", "VK login requested by the core")
+	select {
+	case wdttVKAuthPending <- link:
+	default:
+	}
+}
+
 // WdttStart starts WDTT Plus from a wdttmobile.Options JSON.
 func WdttStart(optionsJSON string) error {
 	wdttMu.Lock()
 	ch := make(chan string, 1)
 	wdttConfigCh = ch
 	wdttMu.Unlock()
+	for len(wdttVKAuthPending) > 0 {
+		<-wdttVKAuthPending
+	}
+	wdttmobile.SetVKAuthHandler(wdttVKAuth{})
 	return wdttmobile.Start(optionsJSON, wdttSink{ch: ch})
 }
+
+// WdttTakeVKAuth waits up to timeoutMs for a pending VK-login request; the call link, or "".
+func WdttTakeVKAuth(timeoutMs int) string {
+	select {
+	case link := <-wdttVKAuthPending:
+		return link
+	case <-time.After(time.Duration(timeoutMs) * time.Millisecond):
+		return ""
+	}
+}
+
+// WdttPushTurnCreds answers a VK-login request: "link|base64json" ({"u","p","urls"}) or "link|error:…".
+func WdttPushTurnCreds(payload string) { wdttmobile.PushTurnCreds(payload) }
 
 // WdttLastError is why the core stopped on its own ("" while fine).
 func WdttLastError() string { return wdttmobile.LastError() }
@@ -392,6 +423,7 @@ func WdttWaitConfig(timeoutMs int) string {
 }
 
 func WdttStop() {
+	wdttmobile.SetVKAuthHandler(nil)
 	wdttmobile.Stop()
 	wdttMu.Lock()
 	wdttConfigCh = nil

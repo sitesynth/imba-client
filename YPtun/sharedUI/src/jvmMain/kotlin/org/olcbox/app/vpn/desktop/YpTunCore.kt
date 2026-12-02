@@ -65,6 +65,8 @@ internal interface YpTunCoreLib : Library {
     fun YpWdttPushCaptcha(token: String)
     fun YpWdttVersion(): Pointer?
     fun YpWdttCheckHashes(vkHashes: String): Pointer?
+    fun YpWdttTakeVKAuth(timeoutMs: Int): Pointer?
+    fun YpWdttPushTurnCreds(payload: String)
 
     fun YpMasterDnsStart(
         workDir: String,
@@ -335,6 +337,13 @@ internal object YpTunCore {
     /** The wdtt-server's WireGuard config (GETCONF), or null if it didn't arrive within [timeoutMs]. */
     fun wdttWaitConfig(timeoutMs: Int): String? =
         takeString(lib().YpWdttWaitConfig(timeoutMs))?.takeIf { it.isNotBlank() }
+
+    /** The call link the WDTT core wants a VK login for (АнтиБС account mode), or null after [timeoutMs]. */
+    fun wdttTakeVKAuth(timeoutMs: Int): String? =
+        takeString(lib().YpWdttTakeVKAuth(timeoutMs))?.takeIf { it.isNotBlank() }
+
+    /** Answers [wdttTakeVKAuth]: "link|base64json" or "link|error:…". */
+    fun wdttPushTurnCreds(payload: String) = lib().YpWdttPushTurnCreds(payload)
 
     fun wdttStop() = libOrNull?.YpWdttStop() ?: Unit
     fun wdttRunning(): Boolean = libOrNull?.YpWdttRunning() == 1

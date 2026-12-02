@@ -165,6 +165,7 @@ internal class DesktopEngineController(
         csqtt.stop()
         roomPool?.stop()
         roomPool = null
+        DesktopVkAuth.stopListening()
         YpTunCore.stopAll()
         // [start] is the only other place these are reset, and the olcRTC (Stealth) path never calls
         // it — it runs the olcrtc subprocess instead. So a stale tunHandledInCore=true, left by the
@@ -1165,6 +1166,7 @@ internal class DesktopEngineController(
                     "workers=${vk.wdttWorkers.takeIf { it > 0 }?.toString() ?: "auto"}, " +
                     "turn-tcp=${vk.wdttPlus.rtNetworkMode}, obfs=${if (vk.wdttPlus.obfsVideo) "video" else "audio"})"
             )
+            DesktopVkAuth.startListening()
             YpTunCore.wdttStart(
                 vk.wdttCoreOptionsJson(
                     listen = coreListen,
@@ -1496,6 +1498,7 @@ internal class DesktopEngineController(
      * refusal, so the user saw a bare "no GETCONF". Ask VK about the call directly and say what it answered.
      */
     private fun wdttNoConfigReason(vkLink: String): String {
+        DesktopVkAuth.lastFailure?.let { return it }
         val core = YpTunCore.wdttLastError()
         if (core.isNotBlank()) return "WDTT: no WireGuard config from server (GETCONF) — $core"
         val vk = YpTunCore.wdttCheckHashes(vkLink).lines()

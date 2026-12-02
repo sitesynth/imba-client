@@ -213,10 +213,16 @@ type Config struct {
 	VKAuthMode  string // anonymous/account [-vk-auth], default anonymous
 	VKAnonPath  string // vkcalls/legacy [-vk-anon-path], default vkcalls
 	VKCredsFile string // TURN creds from a VK account [-vk-creds-file] (account mode)
-	GoDNS       string // DNS for VK: yandex/cloudflare/google, doh-*, custom:IP, doh:URL [-go-dns]
-	Obfs        string // audio/video RTP camouflage [-obfs], default audio
-	TurnHost    string // TURN IP override [-turn]
-	TurnPort    string // TURN port override [-port]
+	// OKLinks lists call links in VKHashes that are OK.ru calls, joined as a guest (АнтиБС). A hash
+	// written as https://ok.ru/joincall/<id> is an OK call without being listed here.
+	OKLinks string
+	// OKPageURL / OKJoinURL override OK's guest-join requests ({link} = call id); blank = built in.
+	OKPageURL string
+	OKJoinURL string
+	GoDNS     string // DNS for VK: yandex/cloudflare/google, doh-*, custom:IP, doh:URL [-go-dns]
+	Obfs      string // audio/video RTP camouflage [-obfs], default audio
+	TurnHost  string // TURN IP override [-turn]
+	TurnPort  string // TURN port override [-port]
 	// NoDTLS is the direct mode: RTP-obfs AEAD without DTLS over TURN [-notls]; the server must run
 	// with -listen-direct.
 	NoDTLS bool
@@ -265,6 +271,7 @@ func Run(parent context.Context, cfg Config) error {
 		anonPath = "vkcalls"
 	}
 	activeVkAnonPath := setVkAnonPath(anonPath)
+	setOKLinks(cfg.OKLinks, cfg.OKPageURL, cfg.OKJoinURL)
 	if err := loadVkCredsFile(cfg.VKCredsFile); err != nil {
 		return fmt.Errorf("wdtt: vk-creds-file: %w", err)
 	}

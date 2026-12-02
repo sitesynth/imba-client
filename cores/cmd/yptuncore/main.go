@@ -333,6 +333,15 @@ func YpWdttRunning() C.int { return cbool(coreapi.WdttRunning()) }
 //export YpWdttPushCaptcha
 func YpWdttPushCaptcha(token *C.char) { coreapi.WdttPushCaptcha(gs(token)) }
 
+// YpWdttTakeVKAuth waits up to timeoutMs for the core asking for a VK login (АнтиБС); the call link
+// or NULL. The host opens its VK window and answers with YpWdttPushTurnCreds.
+//
+//export YpWdttTakeVKAuth
+func YpWdttTakeVKAuth(timeoutMs C.int) *C.char { return csOrNil(coreapi.WdttTakeVKAuth(int(timeoutMs))) }
+
+//export YpWdttPushTurnCreds
+func YpWdttPushTurnCreds(payload *C.char) { coreapi.WdttPushTurnCreds(gs(payload)) }
+
 //export YpWdttVersion
 func YpWdttVersion() *C.char { return cs(coreapi.WdttVersion()) }
 

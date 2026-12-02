@@ -1060,6 +1060,7 @@ private fun runApp(args: Array<String>) = application {
                         setLightTheme = dependencies.settings::setLightTheme,
                     ),
                 ) {
+                org.olcbox.app.ui.sdui.ProvideDesktopAntiBs {
                 OlcboxAppContent(
                     homeViewModel = dependencies.homeViewModel,
                     onExitClick = { quitApplication(dependencies) },
@@ -1296,6 +1297,7 @@ private fun runApp(args: Array<String>) = application {
                         )
                     }
                 )
+                } // ProvideDesktopAntiBs
                 }
 
                 if (showDesktopSettings) {

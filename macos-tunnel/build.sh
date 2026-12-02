@@ -73,7 +73,7 @@ build_native() {
   # shellcheck disable=SC2046
   swiftc -O -emit-library -module-name ImbaTun -target "$ARCH-apple-macos$MIN_MACOS" -o "$OUT/native/libimbatun.dylib" \
     "$HERE"/Sources/ImbaTunLib/*.swift $(swift_flags) \
-    -framework NetworkExtension -framework SystemExtensions -framework Foundation \
+    -framework NetworkExtension -framework SystemExtensions -framework Foundation -framework AppKit -framework WebKit \
     -Xlinker -install_name -Xlinker @rpath/libimbatun.dylib
   file "$OUT/native/$EXT_ID" "$OUT/native/libimbatun.dylib"
 }

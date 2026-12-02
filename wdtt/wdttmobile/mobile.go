@@ -19,6 +19,13 @@ type ConfigSink interface {
 	OnConfig(wgConf string)
 }
 
+// VKAuthHandler is called when the core needs a VK account login for TURN credentials.
+// The host opens a VK WebView, the user logs in, and the host feeds the TURN credentials back
+// via PushTurnCreds. link is the VK call hash the core is trying to join.
+type VKAuthHandler interface {
+	OnVKAuthRequired(link string)
+}
+
 // Options mirrors core.Config; the JSON names are what the Kotlin side writes (the shared ones are the
 // same as for the former WDTT Plus core, so stored locations keep working).
 type Options struct {
@@ -39,12 +46,29 @@ type Options struct {
 	GoDNS string `json:"go_dns"`
 	// VKAnonPath is the anonymous TURN credential path: "vkcalls" (default) or "legacy".
 	VKAnonPath string `json:"vk_anon_path"`
+	// VKAuth is the VK authentication mode: "anonymous" (default) or "account".
+	// "account" requires a VKAuthHandler to be set via SetVKAuthHandler before Start.
+	VKAuth string `json:"vk_auth"`
+	// OKLinks lists the call links in VKHashes that are OK.ru calls, joined as a guest by the core
+	// (АнтиБС); comma/space/newline separated.
+	OKLinks string `json:"ok_links"`
+	// OKPageURL / OKJoinURL override OK's guest-join requests ({link} = call id), from the remote config.
+	OKPageURL string `json:"ok_page_url"`
+	OKJoinURL string `json:"ok_join_url"`
 	// Raw is qWDTT's Raw mode (no WireGuard): Peer is the server's raw port and Listen becomes a local
 	// SOCKS5; the sink then gets "RAWCONF:…" instead of a WireGuard config.
 	Raw bool `json:"raw"`
 	// RawTun (with Raw): no SOCKS — the host builds its TUN from the "RAWCONF:…" the sink gets and hands
 	// the fd over with AttachTunFd. Android only.
 	RawTun bool `json:"raw_tun"`
+}
+
+func (o Options) vkAuthMode() string {
+	m := strings.TrimSpace(o.VKAuth)
+	if m == "account" {
+		return "account"
+	}
+	return "anonymous"
 }
 
 func (o Options) config() core.Config {
@@ -64,8 +88,10 @@ func (o Options) config() core.Config {
 		VKAnonPath:     o.VKAnonPath,
 		RawMode:        o.Raw,
 		RawTunFromHost: o.Raw && o.RawTun,
-		// Anonymous VK only: an account login needs upstream's WebView flow, which no host of ours has.
-		VKAuthMode: "anonymous",
+		VKAuthMode:     o.vkAuthMode(),
+		OKLinks:        o.OKLinks,
+		OKPageURL:      o.OKPageURL,
+		OKJoinURL:      o.OKJoinURL,
 	}
 }
 
@@ -143,6 +169,25 @@ func LastError() string {
 func CheckHashes(vkHashes string) string {
 	return strings.Join(core.CheckHashes(context.Background(), vkHashes), "\n")
 }
+
+// SetVKAuthHandler installs the VK account login bridge. When the core needs TURN credentials and
+// VKAuth is "account", it calls handler.OnVKAuthRequired(link). The host opens a VK WebView, the
+// user logs in and joins the call, and the host feeds the resulting TURN credentials back via
+// PushTurnCreds. Pass nil to remove the handler.
+func SetVKAuthHandler(handler VKAuthHandler) {
+	if handler == nil {
+		core.SetVKAuthRequestHook(nil)
+		return
+	}
+	core.SetVKAuthRequestHook(func(link string) {
+		handler.OnVKAuthRequired(link)
+	})
+}
+
+// PushTurnCreds feeds TURN credentials obtained from a VK account login back into the core.
+// payload is "link|base64json" where base64json decodes to {"u":"…","p":"…","urls":["turn:…"]}.
+// Call with "link|error:…" to signal failure.
+func PushTurnCreds(payload string) { core.PushTurnCreds(payload) }
 
 // PushCaptcha feeds a captcha token solved outside the core into the VK auth flow.
 func PushCaptcha(token string) { core.PushCaptchaResult(token) }

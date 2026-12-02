@@ -291,6 +291,17 @@ func normalizeVKJoinHash(input string) string {
 	}
 
 	lower := strings.ToLower(s)
+	if idx := strings.Index(lower, "ok.ru/joincall/"); idx >= 0 {
+		// АнтиБС: an OK call, joined as a guest (see creds_ok.go).
+		s = s[idx+len("ok.ru/joincall/"):]
+		if i := strings.IndexAny(s, "?#/"); i != -1 {
+			s = s[:i]
+		}
+		if s = strings.TrimSpace(s); s == "" {
+			return ""
+		}
+		return okLinkPrefix + s
+	}
 	if idx := strings.Index(lower, "/call/join/"); idx >= 0 {
 		s = s[idx+len("/call/join/"):]
 	} else if strings.HasPrefix(lower, "http://") || strings.HasPrefix(lower, "https://") {
