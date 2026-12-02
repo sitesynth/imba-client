@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "rev": 102,
+  "rev": 103,
   "screen": "home",
   "top": [
     {
@@ -185,65 +185,6 @@
       "align": "center",
       "spacing": 12,
       "children": [
-        {
-          "type": "list",
-          "url": "/v1/me/vpn/first-month-offer",
-          "fill": "width",
-          "when": {
-            "logged_in": true
-          },
-          "children": [
-            {
-              "type": "card",
-              "fill": "width",
-              "padding": 16,
-              "spacing": 8,
-              "bg": "#FFF0B8",
-              "show_if": "{{item.available}}",
-              "children": [
-                {
-                  "type": "text",
-                  "i18n": {
-                    "ru": "Первый месяц — {{item.price_rub}} ₽",
-                    "en": "First month — {{item.price_rub}} ₽"
-                  },
-                  "style": "title",
-                  "bold": true,
-                  "size": 18
-                },
-                {
-                  "type": "text",
-                  "i18n": {
-                    "ru": "вместо {{item.full_price_rub}} ₽ · один раз на аккаунт",
-                    "en": "instead of {{item.full_price_rub}} ₽ · once per account"
-                  },
-                  "size": 13,
-                  "color": "onSurfaceVariant"
-                },
-                {
-                  "type": "button",
-                  "fill": "width",
-                  "bg": "#111111",
-                  "color": "#FFFFFF",
-                  "icon": "bolt",
-                  "i18n": {
-                    "ru": "Подключить",
-                    "en": "Activate"
-                  },
-                  "action": {
-                    "name": "api",
-                    "url": "/v1/me/vpn/trial-activate",
-                    "success_text": "Готово: первый месяц подключён, подписка уже в приложении.",
-                    "then": {
-                      "name": "refresh_account"
-                    }
-                  },
-                  "radius": 24
-                }
-              ]
-            }
-          ]
-        },
         {
           "type": "widget",
           "widget": "connection_timer"
@@ -555,65 +496,6 @@
           "arrange": "center",
           "spacing": 12,
           "children": [
-            {
-              "type": "list",
-              "url": "/v1/me/vpn/first-month-offer",
-              "fill": "width",
-              "when": {
-                "logged_in": true
-              },
-              "children": [
-                {
-                  "type": "card",
-                  "fill": "width",
-                  "padding": 16,
-                  "spacing": 8,
-                  "bg": "#FFF0B8",
-                  "show_if": "{{item.available}}",
-                  "children": [
-                    {
-                      "type": "text",
-                      "i18n": {
-                        "ru": "Первый месяц — {{item.price_rub}} ₽",
-                        "en": "First month — {{item.price_rub}} ₽"
-                      },
-                      "style": "title",
-                      "bold": true,
-                      "size": 18
-                    },
-                    {
-                      "type": "text",
-                      "i18n": {
-                        "ru": "вместо {{item.full_price_rub}} ₽ · один раз на аккаунт",
-                        "en": "instead of {{item.full_price_rub}} ₽ · once per account"
-                      },
-                      "size": 13,
-                      "color": "onSurfaceVariant"
-                    },
-                    {
-                      "type": "button",
-                      "fill": "width",
-                      "bg": "#111111",
-                      "color": "#FFFFFF",
-                      "icon": "bolt",
-                      "i18n": {
-                        "ru": "Подключить",
-                        "en": "Activate"
-                      },
-                      "action": {
-                        "name": "api",
-                        "url": "/v1/me/vpn/trial-activate",
-                        "success_text": "Готово: первый месяц подключён, подписка уже в приложении.",
-                        "then": {
-                          "name": "refresh_account"
-                        }
-                      },
-                      "radius": 24
-                    }
-                  ]
-                }
-              ]
-            },
             {
               "type": "widget",
               "widget": "connection_timer"
