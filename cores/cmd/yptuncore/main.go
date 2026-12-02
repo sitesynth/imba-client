@@ -337,7 +337,9 @@ func YpWdttPushCaptcha(token *C.char) { coreapi.WdttPushCaptcha(gs(token)) }
 // or NULL. The host opens its VK window and answers with YpWdttPushTurnCreds.
 //
 //export YpWdttTakeVKAuth
-func YpWdttTakeVKAuth(timeoutMs C.int) *C.char { return csOrNil(coreapi.WdttTakeVKAuth(int(timeoutMs))) }
+func YpWdttTakeVKAuth(timeoutMs C.int) *C.char {
+	return csOrNil(coreapi.WdttTakeVKAuth(int(timeoutMs)))
+}
 
 //export YpWdttPushTurnCreds
 func YpWdttPushTurnCreds(payload *C.char) { coreapi.WdttPushTurnCreds(gs(payload)) }
