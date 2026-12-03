@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 45,
+  "rev": 46,
   "screen": "login",
   "top": [
     {
@@ -221,10 +221,9 @@
                   "align": "center",
                   "action": {
                     "name": "api",
-                    "url": "/v1/auth/magic-link",
+                    "url": "/v1/auth/app/email-code",
                     "body": {
-                      "email": "{{form.magic}}",
-                      "frontend_url": "https://www.imba.run"
+                      "email": "{{form.magic}}"
                     },
                     "then": {
                       "name": "set",
@@ -265,8 +264,8 @@
                   "weight": 1,
                   "size": 14,
                   "i18n": {
-                    "ru": "Проверь почту. Ссылка действительна в течение 15 минут. Вставь ссылку или код из письма ниже.",
-                    "en": "Check your inbox. The link is valid for 15 minutes. Paste the link or code from the e-mail below."
+                    "ru": "Проверь почту: мы отправили код из 6 цифр. Он действует 15 минут. Введи его ниже.",
+                    "en": "Check your inbox: we sent a 6-digit code. It is valid for 15 minutes. Enter it below."
                   }
                 }
               ]
@@ -295,8 +294,8 @@
                     "radius": "23"
                   },
                   "i18n": {
-                    "ru": "Ссылка или код из письма",
-                    "en": "Link or code from the e-mail"
+                    "ru": "Код из письма",
+                    "en": "Code from the e-mail"
                   }
                 },
                 {
@@ -308,9 +307,10 @@
                   "align": "center",
                   "action": {
                     "name": "api",
-                    "url": "/v1/auth/magic-link/verify",
+                    "url": "/v1/auth/app/email-code/verify",
                     "body": {
-                      "token": "{{form.magic_code}}"
+                      "email": "{{form.magic}}",
+                      "code": "{{form.magic_code}}"
                     },
                     "login": true
                   },
