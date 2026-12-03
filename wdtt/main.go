@@ -219,10 +219,12 @@ type Config struct {
 	// OKPageURL / OKJoinURL override OK's guest-join requests ({link} = call id); blank = built in.
 	OKPageURL string
 	OKJoinURL string
-	GoDNS     string // DNS for VK: yandex/cloudflare/google, doh-*, custom:IP, doh:URL [-go-dns]
-	Obfs      string // audio/video RTP camouflage [-obfs], default audio
-	TurnHost  string // TURN IP override [-turn]
-	TurnPort  string // TURN port override [-port]
+	// VKFallback is the VK call joined with the user's VK sign-in when the OK guest join fails.
+	VKFallback string
+	GoDNS      string // DNS for VK: yandex/cloudflare/google, doh-*, custom:IP, doh:URL [-go-dns]
+	Obfs       string // audio/video RTP camouflage [-obfs], default audio
+	TurnHost   string // TURN IP override [-turn]
+	TurnPort   string // TURN port override [-port]
 	// NoDTLS is the direct mode: RTP-obfs AEAD without DTLS over TURN [-notls]; the server must run
 	// with -listen-direct.
 	NoDTLS bool
@@ -271,7 +273,7 @@ func Run(parent context.Context, cfg Config) error {
 		anonPath = "vkcalls"
 	}
 	activeVkAnonPath := setVkAnonPath(anonPath)
-	setOKLinks(cfg.OKLinks, cfg.OKPageURL, cfg.OKJoinURL)
+	setOKLinks(cfg.OKLinks, cfg.OKPageURL, cfg.OKJoinURL, cfg.VKFallback)
 	if err := loadVkCredsFile(cfg.VKCredsFile); err != nil {
 		return fmt.Errorf("wdtt: vk-creds-file: %w", err)
 	}

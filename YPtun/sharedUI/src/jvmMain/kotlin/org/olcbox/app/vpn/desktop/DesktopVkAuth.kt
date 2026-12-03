@@ -48,8 +48,11 @@ internal object DesktopVkAuth {
     private fun cfg(key: String, default: String) = AppConfig.antibs(key, default)
 
     /** Starts answering the core's VK-login requests (call with the WDTT core start). */
+    @Volatile private var noticeShown = false
+
     fun startListening() {
         lastFailure = null
+        noticeShown = false
         if (listener?.isActive == true) return
         listener = scope.launch {
             while (isActive) {
@@ -70,6 +73,13 @@ internal object DesktopVkAuth {
     private suspend fun answer(link: String) {
         if (!isAvailable) {
             push(link, "error:VK login window is not available on this platform")
+            return
+        }
+        // No VK sign-in yet (or it expired): no window during a connect — the user signs in from
+        // Settings → АнтиБС when the message asks for it.
+        if (_cookieExpiryMs.value <= System.currentTimeMillis()) {
+            fail(link, "VK login required", cfg("msg_auth_only",
+                "Вход через OK больше не работает. Теперь нужна авторизация в VK: Настройки → АнтиБС."))
             return
         }
         val url = cfg("vk_url", "https://m.vk.ru/call/join/{hash}").replace("{hash}", link)
@@ -144,7 +154,11 @@ internal object DesktopVkAuth {
 
     private fun fail(link: String, reason: String, notice: String?) {
         lastFailure = notice ?: "WDTT: вход в звонок VK не удался ($reason)"
-        notice?.let { org.olcbox.app.ui.auth.ImbaAuth.notices.tryEmit(it) }
+        // The core retries; show the message once per connect, not on every retry.
+        if (notice != null && !noticeShown) {
+            noticeShown = true
+            org.olcbox.app.ui.auth.ImbaAuth.notices.tryEmit(notice)
+        }
         push(link, "error:$reason")
     }
 

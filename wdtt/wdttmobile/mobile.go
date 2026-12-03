@@ -55,6 +55,8 @@ type Options struct {
 	// OKPageURL / OKJoinURL override OK's guest-join requests ({link} = call id), from the remote config.
 	OKPageURL string `json:"ok_page_url"`
 	OKJoinURL string `json:"ok_join_url"`
+	// VKFallback is the VK call used with the VK sign-in when the OK guest join fails.
+	VKFallback string `json:"vk_fallback"`
 	// Raw is qWDTT's Raw mode (no WireGuard): Peer is the server's raw port and Listen becomes a local
 	// SOCKS5; the sink then gets "RAWCONF:…" instead of a WireGuard config.
 	Raw bool `json:"raw"`
@@ -92,6 +94,7 @@ func (o Options) config() core.Config {
 		OKLinks:        o.OKLinks,
 		OKPageURL:      o.OKPageURL,
 		OKJoinURL:      o.OKJoinURL,
+		VKFallback:     o.VKFallback,
 	}
 }
 

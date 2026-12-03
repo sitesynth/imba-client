@@ -37,13 +37,16 @@ var (
 	// from its remote config (АнтиБС) so a change on OK's side needs no new build.
 	okPageURL = okDefaultPageURL
 	okJoinURL = okDefaultJoinURL
+	// okFallbackVK is the VK call used when the OK guest join fails: account mode only, i.e. with
+	// the VK sign-in the user made in Settings → АнтиБС.
+	okFallbackVK string
 
 	okConversationRe = regexp.MustCompile(`data-conversation-by-link="([^"]+)"`)
 )
 
 // setOKLinks marks the call links (comma/space/newline separated, bare ids or ok.ru/joincall URLs)
 // that are OK calls. A hash in VKHashes written as https://ok.ru/joincall/<id> is an OK call anyway.
-func setOKLinks(raw, pageURL, joinURL string) {
+func setOKLinks(raw, pageURL, joinURL, fallbackVK string) {
 	set := map[string]struct{}{}
 	for _, l := range ParseHashes(raw) {
 		set[strings.TrimPrefix(l, okLinkPrefix)] = struct{}{}
@@ -52,6 +55,13 @@ func setOKLinks(raw, pageURL, joinURL string) {
 	okLinks = set
 	okPageURL = okURLOr(pageURL, okDefaultPageURL)
 	okJoinURL = okURLOr(joinURL, okDefaultJoinURL)
+	okFallbackVK = ""
+	for _, h := range ParseHashes(fallbackVK) {
+		if !strings.HasPrefix(h, okLinkPrefix) {
+			okFallbackVK = h
+			break
+		}
+	}
 	okLinksMu.Unlock()
 }
 
@@ -160,4 +170,21 @@ func getOKGuestCreds(ctx context.Context, callID string, streamID int) (string, 
 		}
 	}
 	return "", "", nil, fmt.Errorf("OK guest: missing turn_server in iceServers")
+}
+
+// getOKCreds is the АнтиБС path: the OK guest join, and when OK refuses, the VK call with the user's
+// VK sign-in (account mode with a fallback VK link); without either the OK error is returned.
+func getOKCreds(ctx context.Context, callID string, streamID int) (string, string, []string, error) {
+	u, p, addrs, err := getOKGuestCreds(ctx, callID, streamID)
+	if err == nil {
+		return u, p, addrs, nil
+	}
+	okLinksMu.RLock()
+	fb := okFallbackVK
+	okLinksMu.RUnlock()
+	if fb == "" || getVkAuthMode() != "account" {
+		return "", "", nil, err
+	}
+	log.Printf("[STREAM %d] [OK Auth] Guest join failed (%v), trying the VK call with the VK sign-in", streamID, err)
+	return fetchAccountVkCreds(ctx, fb, streamID)
 }

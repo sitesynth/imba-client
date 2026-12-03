@@ -281,7 +281,16 @@ data class VkTurnConfig(
         return buildJsonObject {
             put("peer", wdttDialAddr())
             put("raw", p.rawMode)
-            put("vk_hashes", vkLink)
+            // АнтиБС: the OK call (guest join) goes first; the location's VK call stays as the fallback
+            // used only with the VK sign-in from Settings → АнтиБС.
+            val okLink = p.okLinks.split(',', ' ', '\n', '\r', ';').map { it.trim() }.firstOrNull { it.isNotEmpty() }
+                ?: org.olcbox.app.remote.AppConfig.antibs("ok_link", "").trim().takeIf { it.isNotEmpty() }
+            if (okLink != null) {
+                put("vk_hashes", if ("ok.ru/joincall/" in okLink) okLink else "https://ok.ru/joincall/$okLink")
+                put("vk_fallback", vkLink)
+            } else {
+                put("vk_hashes", vkLink)
+            }
             put("password", wdttPassword)
             put("listen", listen)
             put("workers", wdttWorkers)
@@ -295,7 +304,6 @@ data class VkTurnConfig(
             put("vk_anon_path", if (p.vkAnonLegacy) "legacy" else "vkcalls")
             put("vk_auth", if (p.vkAuthAccount) "account" else "anonymous")
             // АнтиБС: OK calls are joined as a guest by the core itself; the request URLs come from config.json.
-            put("ok_links", p.okLinks)
             put("ok_page_url", org.olcbox.app.remote.AppConfig.antibs("ok_page_url", ""))
             put("ok_join_url", org.olcbox.app.remote.AppConfig.antibs("ok_join_url", ""))
         }.toString()
