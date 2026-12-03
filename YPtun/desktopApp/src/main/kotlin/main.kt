@@ -1061,6 +1061,9 @@ private fun runApp(args: Array<String>) = application {
                     ),
                 ) {
                 org.olcbox.app.ui.sdui.ProvideDesktopAntiBs {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    org.olcbox.app.ui.features.locations.components.LocalShowServerAddress provides false,
+                ) {
                 OlcboxAppContent(
                     homeViewModel = dependencies.homeViewModel,
                     onExitClick = { quitApplication(dependencies) },
@@ -1297,6 +1300,7 @@ private fun runApp(args: Array<String>) = application {
                         )
                     }
                 )
+                } // LocalShowServerAddress
                 } // ProvideDesktopAntiBs
                 }
 
