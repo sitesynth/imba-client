@@ -368,13 +368,22 @@ fun HomeScreen(
         }
     }
 
+    // «Обход блокировок» ON: a city row stands for its WDTT channel, so it shows that channel's ping (through the
+    // live tunnel when it's the connected one, a dash otherwise) — not the TCP time to the city's usual entry server.
+    fun pingConfigFor(config: org.olcbox.app.data.model.LocationConfig): org.olcbox.app.data.model.LocationConfig {
+        val cities = BypassCities.ids.value ?: return config
+        val city = locations.firstOrNull { it.config === config && it.storageId in cities } ?: return config
+        val wdttId = WdttCities.match(locations)[city.storageId] ?: return config
+        return locations.firstOrNull { it.storageId == wdttId }?.config ?: config
+    }
+
     fun refreshHttpPings(targetLocationIds: List<String>? = null) {
         locationViewModel.refreshPings(
             targetLocationIds = targetLocationIds,
             parallelism = pingParallelism,
             budgetMs = viewModel.pingBudgetMs,
             performPing = { config ->
-                viewModel.performPingFor(config)
+                viewModel.performPingFor(pingConfigFor(config))
             },
         )
     }
@@ -422,7 +431,7 @@ fun HomeScreen(
             // as the manual ping button, so users control both speeds in one place.
             parallelism = pingParallelism,
             budgetMs = viewModel.pingBudgetMs,
-            performPing = { config -> viewModel.performPingFor(config) },
+            performPing = { config -> viewModel.performPingFor(pingConfigFor(config)) },
             onComplete = { _, _ ->
                 val pings = (locationViewModel.pingsState as? org.olcbox.app.ui.features.locations.PingsState.Success)
                     ?.pings.orEmpty()
