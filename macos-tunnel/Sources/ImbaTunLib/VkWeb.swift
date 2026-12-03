@@ -74,8 +74,16 @@ private final class VkWeb: NSObject, WKNavigationDelegate, WKScriptMessageHandle
         w.contentView = root
         w.center()
         window = w; web = wv; status = label
-        NSApp.activate(ignoringOtherApps: true)
-        w.makeKeyAndOrderFront(nil)
+        if mode == "login" {
+            NSApp.activate(ignoringOtherApps: true)
+            w.makeKeyAndOrderFront(nil)
+        } else {
+            // Joining the call is background work: the page must load and run, but nobody needs to see it.
+            w.alphaValue = 0
+            w.ignoresMouseEvents = true
+            w.setFrameOrigin(NSPoint(x: -10000, y: -10000))
+            w.orderBack(nil)
+        }
         wv.load(URLRequest(url: url))
 
         let timeout = (opts["timeout_s"] as? Double) ?? 0
