@@ -8,7 +8,7 @@ import WebKit
 // (mode "login") is reused by every later call join (mode "call").
 //
 // Outcomes (imba_vkweb_poll): "creds:<json {username,credential,urls}>", "login_required",
-// "login_done", "closed".
+// "login_done:<session cookie expiry, ms; 0 = unknown>", "closed".
 
 private final class VkWeb: NSObject, WKNavigationDelegate, WKScriptMessageHandler, NSWindowDelegate {
     static let shared = VkWeb()
@@ -105,14 +105,16 @@ private final class VkWeb: NSObject, WKNavigationDelegate, WKScriptMessageHandle
         cookieTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
             guard let self, !self.finished, self.mode == "login" else { return }
             store.getAllCookies { cookies in
-                let signedIn = cookies.contains { c in
+                let session = cookies.filter { c in
                     names.contains(c.name) && !c.value.isEmpty && c.value != "DELETED" &&
                         (c.domain.hasSuffix("vk.com") || c.domain.hasSuffix("vk.ru")) &&
                         (c.expiresDate.map { $0 > Date() } ?? true)
                 }
-                guard signedIn, !self.finished else { return }
+                guard !session.isEmpty, !self.finished else { return }
+                // The real lifetime of the VK sign-in: the latest expiry of its session cookies (0 = unknown).
+                let until = session.compactMap { $0.expiresDate }.max().map { Int64($0.timeIntervalSince1970 * 1000) } ?? 0
                 self.status?.stringValue = self.str("done_text")
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in self?.finish("login_done") }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in self?.finish("login_done:\(until)") }
                 self.cookieTimer?.invalidate(); self.cookieTimer = nil
             }
         }
@@ -146,14 +148,8 @@ private final class VkWeb: NSObject, WKNavigationDelegate, WKScriptMessageHandle
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         guard let url = webView.url, !finished else { return }
-        let host = url.host?.lowercased() ?? ""
-        let onVK = host.hasSuffix("vk.com") || host.hasSuffix("vk.ru")
         if isLoginPage(url) {
             if mode == "call" { finish("login_required") }
-        } else if mode == "login", onVK {
-            // A VK page that is not the sign-in form: signed in (cookies are in the default store).
-            status?.stringValue = str("done_text")
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in self?.finish("login_done") }
         }
     }
 

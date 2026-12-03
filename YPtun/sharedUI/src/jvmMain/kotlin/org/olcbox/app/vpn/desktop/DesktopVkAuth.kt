@@ -102,7 +102,8 @@ internal object DesktopVkAuth {
         scope.launch {
             val url = cfg("vk_login_url", "https://m.vk.ru/login")
             if (!MacTunnel.vkWebOpen(windowOptions("login", url).toString())) return@launch
-            if (awaitOutcome() == "login_done") saveExpiry()
+            val outcome = awaitOutcome() ?: return@launch
+            if (outcome.startsWith("login_done")) saveExpiry(outcome.substringAfter(':', "").toLongOrNull() ?: 0L)
         }
     }
 
@@ -152,7 +153,6 @@ internal object DesktopVkAuth {
         }.toString()
         push(link, Base64.getEncoder().encodeToString(payload.toByteArray()))
         lastFailure = null
-        saveExpiry()
     }
 
     private fun fail(link: String, reason: String, notice: String?) {
@@ -167,9 +167,11 @@ internal object DesktopVkAuth {
 
     private fun push(link: String, tail: String) = runCatching { YpTunCore.wdttPushTurnCreds("$link|$tail") }
 
-    private fun saveExpiry() {
+    /** [cookieUntilMs] is the VK session cookie's own expiry; 0 = unknown, then `cookie_days` from now. */
+    private fun saveExpiry(cookieUntilMs: Long) {
         val days = (cfg("cookie_days", "7").toDoubleOrNull() ?: 7.0).coerceIn(0.1, 90.0)
-        val until = System.currentTimeMillis() + (days * 24 * 60 * 60 * 1000).toLong()
+        val until = cookieUntilMs.takeIf { it > System.currentTimeMillis() }
+            ?: (System.currentTimeMillis() + (days * 24 * 60 * 60 * 1000).toLong())
         prefs.putLong(KEY_EXPIRY, until)
         runCatching { prefs.flush() }
         _cookieExpiryMs.value = until
