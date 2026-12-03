@@ -70,6 +70,7 @@ type downlinkWorker struct {
 	deviceID string
 	sendCh   chan []byte
 	done     chan struct{}
+	lastRx   int64 // unix millis последнего пакета от клиента (WG-путь, см. wg_downlink.go)
 }
 
 func newDownlinkWorker(conn net.Conn, deviceID string) *downlinkWorker {

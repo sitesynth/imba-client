@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log"
 	"net"
 	"strings"
@@ -332,6 +333,17 @@ func handleConn(ctx context.Context, clientConn net.Conn, wgEndpoint string, wgD
 		wgConn.SetDeadline(time.Now())
 	})
 
+	// Downlink: WireGuard отвечает только в сокет последнего приславшего
+	// воркера, поэтому пакет не пишем в свой clientConn, а раздаём по всем
+	// соединениям устройства (см. wg_downlink.go). Без настоящего deviceID
+	// соединения разных клиентов не смешиваем — у такого своя группа.
+	dlKey := wrapKeyID(authenticatedPassword) + "|" + connDeviceID
+	if connDeviceID == "" || connDeviceID == "unknown" {
+		dlKey = fmt.Sprintf("conn|%p", clientConn)
+	}
+	dlWorker := wgDownlink.register(dlKey, clientConn)
+	defer wgDownlink.unregister(dlKey, dlWorker)
+
 	var proxyWg sync.WaitGroup
 	proxyWg.Add(2)
 
@@ -352,6 +364,7 @@ func handleConn(ctx context.Context, clientConn net.Conn, wgEndpoint string, wgD
 			if err != nil {
 				return
 			}
+			atomic.StoreInt64(&dlWorker.lastRx, time.Now().UnixMilli()) // жив: раздача downlink идёт только живым
 			// Skip keepalive packets: первый байт 0xFF, размер переменный
 			// (25-44 байта, было жёстко 1 байт) — см. комментарий в
 			// handleConnRaw. WireGuard-пакеты всегда начинаются с байта
@@ -372,17 +385,17 @@ func handleConn(ctx context.Context, clientConn net.Conn, wgEndpoint string, wgD
 	go func() {
 		defer proxyWg.Done()
 		defer pcancel()
-		b := getBuf()
-		defer putBuf(b)
 		for {
 			select {
 			case <-pctx.Done():
 				return
 			default:
 			}
+			b := getBuf2048()
 			wgConn.SetReadDeadline(time.Now().Add(30 * time.Minute))
-			nn, err := wgConn.Read(*b)
+			nn, err := wgConn.Read(b)
 			if err != nil {
+				putBuf2048(b)
 				if isNetTimeout(err) {
 					if pctx.Err() != nil {
 						return
@@ -391,12 +404,9 @@ func handleConn(ctx context.Context, clientConn net.Conn, wgEndpoint string, wgD
 				}
 				return
 			}
-			atomic.AddInt64(&totalBytesToClient, int64(nn))
-			// Учёт трафика теперь происходит через IpcGet()
-
-			if _, err := clientConn.Write((*b)[:nn]); err != nil {
-				return
-			}
+			// totalBytesToClient считает downlinkWorker при записи; учёт по
+			// устройствам — через IpcGet().
+			wgDownlink.send(dlKey, b[:nn])
 		}
 	}()
 
