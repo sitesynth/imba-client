@@ -20,6 +20,7 @@ private final class VkWeb: NSObject, WKNavigationDelegate, WKScriptMessageHandle
     private var mode = "call"
     private var finished = false
     private var joinTimer: Timer?
+    private var cookieTimer: Timer?
     private var joinTries = 0
     private let lock = NSLock()
     private var outcomes: [String] = []
@@ -77,6 +78,7 @@ private final class VkWeb: NSObject, WKNavigationDelegate, WKScriptMessageHandle
         if mode == "login" {
             NSApp.activate(ignoringOtherApps: true)
             w.makeKeyAndOrderFront(nil)
+            watchSessionCookie(cfg.websiteDataStore.httpCookieStore)
         } else {
             // Joining the call is background work: the page must load and run, but nobody needs to see it.
             w.alphaValue = 0
@@ -95,6 +97,27 @@ private final class VkWeb: NSObject, WKNavigationDelegate, WKScriptMessageHandle
         }
     }
 
+    // VK signs in without a page navigation (its pages change the address in place), so the sign-in
+    // is detected by its session cookie appearing in the store.
+    private func watchSessionCookie(_ store: WKHTTPCookieStore) {
+        let names = Set((opts["session_cookies"] as? [String]) ?? ["remixsid", "remixnsid", "remixsid6"])
+        cookieTimer?.invalidate()
+        cookieTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
+            guard let self, !self.finished, self.mode == "login" else { return }
+            store.getAllCookies { cookies in
+                let signedIn = cookies.contains { c in
+                    names.contains(c.name) && !c.value.isEmpty && c.value != "DELETED" &&
+                        (c.domain.hasSuffix("vk.com") || c.domain.hasSuffix("vk.ru")) &&
+                        (c.expiresDate.map { $0 > Date() } ?? true)
+                }
+                guard signedIn, !self.finished else { return }
+                self.status?.stringValue = self.str("done_text")
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in self?.finish("login_done") }
+                self.cookieTimer?.invalidate(); self.cookieTimer = nil
+            }
+        }
+    }
+
     private func finish(_ outcome: String) {
         if finished { return }
         finished = true
@@ -104,6 +127,7 @@ private final class VkWeb: NSObject, WKNavigationDelegate, WKScriptMessageHandle
 
     func close(silently: Bool) {
         joinTimer?.invalidate(); joinTimer = nil
+        cookieTimer?.invalidate(); cookieTimer = nil
         web?.configuration.userContentController.removeScriptMessageHandler(forName: "wdtt")
         web?.navigationDelegate = nil
         web?.stopLoading()
@@ -172,6 +196,7 @@ private final class VkWeb: NSObject, WKNavigationDelegate, WKScriptMessageHandle
         finished = true
         push("closed")
         joinTimer?.invalidate(); joinTimer = nil
+        cookieTimer?.invalidate(); cookieTimer = nil
         window = nil; web = nil; status = nil
     }
 

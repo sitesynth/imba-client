@@ -129,6 +129,9 @@ internal object DesktopVkAuth {
         put("join_try_js", cfg("join_try_js", AUTO_JOIN_TRY))
         cfg("user_agent", "").takeIf { it.isNotBlank() }?.let { put("user_agent", it) }
         put("timeout_s", if (mode == "call") (cfg("vk_timeout_s", "60").toDoubleOrNull() ?: 60.0).coerceIn(10.0, 600.0) else 0.0)
+        cfg("session_cookies", "").takeIf { it.isNotBlank() }?.let { m ->
+            put("session_cookies", JsonArray(m.split(',').map { JsonPrimitive(it.trim()) }.filter { it.content.isNotEmpty() }))
+        }
         cfg("login_markers", "").takeIf { it.isNotBlank() }?.let { m ->
             put("login_markers", JsonArray(m.split(',').map { JsonPrimitive(it.trim()) }.filter { it.content.isNotEmpty() }))
         }
