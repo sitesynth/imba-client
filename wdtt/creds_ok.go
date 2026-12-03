@@ -14,7 +14,6 @@ import (
 	"io"
 	"log"
 	neturl "net/url"
-	"os"
 	"regexp"
 	"strings"
 	"sync"
@@ -96,10 +95,6 @@ type okIceServer struct {
 
 // getOKGuestCreds joins the OK call as a guest and returns its TURN credentials.
 func getOKGuestCreds(ctx context.Context, callID string, streamID int) (string, string, []string, error) {
-	if os.Getenv("WDTT_OK_DISABLED") == "1" {
-		// Debug: behave as if OK closed guest joins too, to exercise the VK sign-in fallback.
-		return "", "", nil, fmt.Errorf("OK guest: disabled by WDTT_OK_DISABLED=1")
-	}
 	client, err := tlsclient.NewHttpClient(tlsclient.NewNoopLogger(),
 		tlsclient.WithTimeoutSeconds(20),
 		tlsclient.WithClientProfile(profiles.Chrome_146),
