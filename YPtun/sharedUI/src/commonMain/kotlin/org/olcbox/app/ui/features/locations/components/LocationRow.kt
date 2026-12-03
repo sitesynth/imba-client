@@ -109,8 +109,8 @@ val LocalShowSubscriptionIcons = staticCompositionLocalOf { true }
  */
 val LocalHideEndpointWhenDescription = staticCompositionLocalOf { true }
 
-/** Whether a location row's subtitle shows the server address (host/IP). Off on the desktop. */
-val LocalShowServerAddress = staticCompositionLocalOf { true }
+/** Whether a location row's subtitle shows the endpoint: protocol and server address (host/IP). Off on the desktop. */
+val LocalShowEndpoint = staticCompositionLocalOf { true }
 
 /** A live throughput sample (bytes per second) for the active connection. */
 data class SpeedSample(val downBytesPerSec: Long, val upBytesPerSec: Long)
@@ -242,7 +242,7 @@ fun LocationRow(
 
             // Protocol/IP "endpoint" subtitle — hidden when this location has a description and the
             // "hide endpoint when description" setting is on (default), so the description stands in for it.
-            val subtitle = locationSubtitle(location, LocalShowServerAddress.current)
+            val subtitle = locationSubtitle(location, LocalShowEndpoint.current)
             if (subtitle.isNotBlank() && (description == null || !LocalHideEndpointWhenDescription.current)) {
                 Text(
                     text = subtitle,
@@ -405,12 +405,12 @@ private fun WhitelistBypassBadge() {
     }
 }
 
-private fun locationSubtitle(location: LocationItem, showAddress: Boolean = true): String {
+private fun locationSubtitle(location: LocationItem, showEndpoint: Boolean = true): String {
     val config = location.config
     val metadata = location.metadata
-    val server = config?.proxy?.displayServer?.takeIf { showAddress }
+    val server = config?.proxy?.displayServer
 
-    val engineParts = when (config?.engine) {
+    val engineParts = if (!showEndpoint) emptyList() else when (config?.engine) {
         EngineType.Standard -> listOfNotNull(
             protocolLabel(config.proxy?.type),
             server
@@ -446,7 +446,7 @@ private fun locationSubtitle(location: LocationItem, showAddress: Boolean = true
 
     return (engineParts + listOfNotNull(
         metadata?.comment?.takeIf { it.isNotBlank() },
-        metadata?.ip?.takeIf { showAddress && it.isNotBlank() }?.let { "IP $it" },
+        metadata?.ip?.takeIf { showEndpoint && it.isNotBlank() }?.let { "IP $it" },
         quotaText(metadata?.used, metadata?.available)
     )).joinToString(" · ")
 }
@@ -590,7 +590,7 @@ fun LocationGridCell(
             if (description == null || !LocalHideEndpointWhenDescription.current) {
                 Spacer(modifier = Modifier.height(3.dp))
                 Text(
-                    text = locationSubtitle(location, LocalShowServerAddress.current),
+                    text = locationSubtitle(location, LocalShowEndpoint.current),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp,
                     lineHeight = 13.sp,
