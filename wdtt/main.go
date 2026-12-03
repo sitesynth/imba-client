@@ -321,7 +321,14 @@ func Run(parent context.Context, cfg Config) error {
 	if numW > maxWorkers {
 		numW = maxWorkers
 	}
-	if getVkAuthMode() == "account" {
+	// The VK account quota caps VK calls only: OK guest joins (АнтиБС) are not limited by it.
+	allOK := len(hashes) > 0
+	for _, h := range hashes {
+		if _, ok := okCallID(h); !ok {
+			allOK = false
+		}
+	}
+	if getVkAuthMode() == "account" && !allOK {
 		const accountMaxWorkers = 4
 		if numW > accountMaxWorkers {
 			log.Printf("[КЛИЕНТ] Аккаунт VK: TURN-квота ~%d relay на сессию, потоков %d -> %d", accountMaxWorkers, numW, accountMaxWorkers)
