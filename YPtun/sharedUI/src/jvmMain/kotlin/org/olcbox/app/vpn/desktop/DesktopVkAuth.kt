@@ -125,6 +125,7 @@ internal object DesktopVkAuth {
         put("status_text", cfg("status_text", "Подключение к VK…"))
         put("joining_text", cfg("joining_text", "Присоединение к звонку…"))
         put("done_text", cfg("done_text", "Готово"))
+        put("media_js", cfg("media_js", FAKE_MEDIA))
         put("intercept_js", cfg("intercept_js", INTERCEPTOR))
         put("join_js", cfg("join_js", AUTO_JOIN_SETUP))
         put("join_try_js", cfg("join_try_js", AUTO_JOIN_TRY))
@@ -266,6 +267,45 @@ internal object DesktopVkAuth {
                 return 'ready';
             })();
         """
+
+    // Silent fake microphone and blank camera: the call page enables «Присоединиться» only with devices.
+    private const val FAKE_MEDIA = """
+        (function() {
+            if (window.__imba_media) return; window.__imba_media = true;
+            function fakeStream(c) {
+                var tracks = [];
+                try {
+                    if (!c || c.audio) {
+                        var ac = new (window.AudioContext || window.webkitAudioContext)();
+                        var o = ac.createOscillator(), g = ac.createGain(); g.gain.value = 0;
+                        var d = ac.createMediaStreamDestination(); o.connect(g); g.connect(d); o.start();
+                        tracks = tracks.concat(d.stream.getAudioTracks());
+                    }
+                    if (c && c.video) {
+                        var cv = document.createElement('canvas'); cv.width = 320; cv.height = 240;
+                        cv.getContext('2d').fillRect(0, 0, 320, 240);
+                        tracks = tracks.concat(cv.captureStream(1).getVideoTracks());
+                    }
+                } catch (e) {}
+                return new MediaStream(tracks);
+            }
+            var md = navigator.mediaDevices || {};
+            try { Object.defineProperty(navigator, 'mediaDevices', { value: md, configurable: true }); } catch (e) {}
+            md.getUserMedia = function(c) { return Promise.resolve(fakeStream(c)); };
+            md.enumerateDevices = function() { return Promise.resolve([
+                { deviceId: 'imba-mic', kind: 'audioinput', label: 'Microphone', groupId: 'imba' },
+                { deviceId: 'imba-cam', kind: 'videoinput', label: 'Camera', groupId: 'imba' },
+                { deviceId: 'imba-out', kind: 'audiooutput', label: 'Speaker', groupId: 'imba' }]); };
+            if (!md.addEventListener) { md.addEventListener = function() {}; md.removeEventListener = function() {}; }
+            if (navigator.permissions && navigator.permissions.query) {
+                var q = navigator.permissions.query.bind(navigator.permissions);
+                navigator.permissions.query = function(d) {
+                    if (d && (d.name === 'microphone' || d.name === 'camera')) return Promise.resolve({ state: 'granted', onchange: null });
+                    return q(d);
+                };
+            }
+        })();
+    """
 
     private const val AUTO_JOIN_TRY =
         "(function(){ return (window.__imba_tryJoin && window.__imba_tryJoin()) || ''; })();"

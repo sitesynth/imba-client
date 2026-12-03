@@ -49,6 +49,11 @@ private final class VkWeb: NSObject, WKNavigationDelegate, WKScriptMessageHandle
         // The same JS as Android: it calls window.WdttVkAuth.onTurnServer(json).
         let shim = "window.WdttVkAuth={onTurnServer:function(j){window.webkit.messageHandlers.wdtt.postMessage(String(j));}};"
         ucc.addUserScript(WKUserScript(source: shim, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        // The call page keeps «Присоединиться» disabled until it gets a microphone/camera; give it
+        // silent fake devices (no real capture, no permission prompt).
+        if mode == "call", !str("media_js").isEmpty {
+            ucc.addUserScript(WKUserScript(source: str("media_js"), injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        }
         if mode == "call", !str("intercept_js").isEmpty {
             ucc.addUserScript(WKUserScript(source: str("intercept_js"), injectionTime: .atDocumentStart, forMainFrameOnly: false))
         }
@@ -164,15 +169,15 @@ private final class VkWeb: NSObject, WKNavigationDelegate, WKScriptMessageHandle
         let tryJs = str("join_try_js")
         guard !tryJs.isEmpty else { return }
         joinTimer?.invalidate()
-        joinTimer = Timer.scheduledTimer(withTimeInterval: joinTries < 3 ? 0.8 : 1.5, repeats: false) { [weak self] _ in
-            guard let self, !self.finished, self.joinTries <= 20 else { return }
+        joinTimer = Timer.scheduledTimer(withTimeInterval: joinTries < 3 ? 0.8 : 2.0, repeats: false) { [weak self] _ in
+            guard let self, !self.finished, self.joinTries <= 30 else { return }
             self.joinTries += 1
             self.web?.evaluateJavaScript(tryJs) { r, _ in
                 if let s = r as? String, s.hasPrefix("clicked") {
                     self.status?.stringValue = self.str("joining_text")
-                } else {
-                    self.scheduleJoin()
                 }
+                // Keep trying until the TURN data arrives: a click on a still-disabled button does nothing.
+                self.scheduleJoin()
             }
         }
     }
