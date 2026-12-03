@@ -201,6 +201,41 @@ private final class VkWeb: NSObject, WKNavigationDelegate, WKScriptMessageHandle
         window = nil; web = nil; status = nil
     }
 
+    // The VK user access token from the saved VK cookies (login.vk.ru/?act=web_token), no window:
+    // "token:<access_token>", "login_required" (no or expired VK sign-in) or "error:<reason>".
+    func webToken(_ o: [String: Any]) {
+        let urlStr = (o["url"] as? String) ?? "https://login.vk.ru/?act=web_token"
+        let body = (o["body"] as? String) ?? "version=1&app_id=7879029"
+        let origin = (o["origin"] as? String) ?? "https://m.vk.ru"
+        guard let url = URL(string: urlStr), url.scheme == "https" else { push("error:bad url"); return }
+        WKWebsiteDataStore.default().httpCookieStore.getAllCookies { cookies in
+            let host = url.host?.lowercased() ?? ""
+            let jar = cookies.filter { c in
+                let d = c.domain.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "."))
+                return (host == d || host.hasSuffix("." + d)) && (c.expiresDate.map { $0 > Date() } ?? true)
+            }
+            if jar.isEmpty { self.push("login_required"); return }
+            var req = URLRequest(url: url, timeoutInterval: 20)
+            req.httpMethod = "POST"
+            req.httpBody = body.data(using: .utf8)
+            req.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+            req.setValue(origin, forHTTPHeaderField: "Origin")
+            req.setValue(origin + "/", forHTTPHeaderField: "Referer")
+            for (k, v) in HTTPCookie.requestHeaderFields(with: jar) { req.setValue(v, forHTTPHeaderField: k) }
+            let cfg = URLSessionConfiguration.ephemeral
+            cfg.httpShouldSetCookies = false
+            URLSession(configuration: cfg).dataTask(with: req) { data, _, err in
+                if let err { self.push("error:" + err.localizedDescription); return }
+                let obj = data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+                if let d = obj?["data"] as? [String: Any], let t = d["access_token"] as? String, !t.isEmpty {
+                    self.push("token:" + t)
+                } else {
+                    self.push("login_required")
+                }
+            }.resume()
+        }
+    }
+
     // Sign out of VK: drop the VK cookies from the persistent store.
     func clearCookies() {
         let store = WKWebsiteDataStore.default()
@@ -233,3 +268,13 @@ public func imba_vkweb_close() { DispatchQueue.main.async { VkWeb.shared.close(s
 
 @_cdecl("imba_vkweb_clear_cookies")
 public func imba_vkweb_clear_cookies() { DispatchQueue.main.async { VkWeb.shared.clearCookies() } }
+
+/// Asks for the VK user access token from the saved VK cookies; the outcome arrives through
+/// imba_vkweb_poll ("token:…", "login_required", "error:…"). [json]: {url, body, origin} (optional).
+@_cdecl("imba_vkweb_token")
+public func imba_vkweb_token(_ json: UnsafePointer<CChar>?) -> Int32 {
+    let o = json.flatMap { String(cString: $0).data(using: .utf8) }
+        .flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
+    DispatchQueue.main.async { VkWeb.shared.webToken(o) }
+    return 0
+}

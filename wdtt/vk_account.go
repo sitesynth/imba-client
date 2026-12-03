@@ -163,6 +163,30 @@ func handleTurnCredsStdinLine(line string) {
 		return
 	}
 	link := strings.TrimSpace(parts[0])
+	if strings.HasPrefix(parts[1], "error:") {
+		// The host could not get credentials (no VK sign-in, cancelled …): unblock the waiting worker.
+		log.Printf("[VK Auth] host answered for link %s: %s", shortLink(link), parts[1])
+		drainTurnCredsResult()
+		TurnCredsResultChan <- turnCredsPayload{}
+		return
+	}
+	if token, ok := strings.CutPrefix(parts[1], "vktoken:"); ok {
+		// The host sent a VK user access token: join the call with it ourselves (creds_vkuser.go).
+		go func() {
+			ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+			defer cancel()
+			u, p, urls, err := getVKUserTurnCreds(ctx, strings.TrimSpace(token), link)
+			drainTurnCredsResult()
+			if err != nil {
+				log.Printf("[VK Auth] VK sign-in join failed for link %s: %v", shortLink(link), err)
+				TurnCredsResultChan <- turnCredsPayload{}
+				return
+			}
+			log.Printf("[VK Auth] VK sign-in join ok for link %s (urls=%d)", shortLink(link), len(urls))
+			TurnCredsResultChan <- turnCredsPayload{User: u, Pass: p, URLs: urls}
+		}()
+		return
+	}
 	payloadRaw, err := base64.StdEncoding.DecodeString(parts[1])
 	if err != nil {
 		log.Printf("[VK Auth] TURN_CREDS decode error: %v", err)

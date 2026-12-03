@@ -28,6 +28,7 @@ internal interface ImbaTunLib : Library {
     fun imba_vkweb_poll(): Pointer?
     fun imba_vkweb_close()
     fun imba_vkweb_clear_cookies()
+    fun imba_vkweb_token(json: String): Int
 }
 
 /**
@@ -70,6 +71,8 @@ internal object MacTunnel {
         val p = runCatching { l.imba_vkweb_poll() }.getOrNull() ?: return null
         return try { p.getString(0, "UTF-8") } finally { l.imba_tun_free(p) }
     }
+
+    fun vkWebToken(json: String): Boolean = runCatching { lib?.imba_vkweb_token(json) == 0 }.getOrDefault(false)
 
     fun vkWebClose() { runCatching { lib?.imba_vkweb_close() } }
 
