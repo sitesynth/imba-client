@@ -93,7 +93,7 @@ private const val SPEED_HOST = "https://speed.cloudflare.com"
 private const val PHASE_MS = 8_000L
 private const val WARMUP_MS = 1_500L
 private const val STREAMS = 4
-private const val UP_CHUNK = 1024 * 1024
+private const val UP_CHUNK = 256 * 1024
 
 /** Ping, then download, then upload against Cloudflare through [proxy]; [onUpdate] fires as numbers move. */
 suspend fun runSpeedTest(proxy: SubscriptionFetchProxy?, onUpdate: (SpeedProgress) -> Unit) {
@@ -166,8 +166,24 @@ private suspend fun measureRate(
         if (base < 0 && ms >= WARMUP_MS) { base = total; baseMs = ms }
         if (base >= 0 && ms - lastPush >= 250) { lastPush = ms; onRate(rate(ms)) }
     }
-    coroutineScope {
-        repeat(STREAMS) { launch { while (!over()) worker(add, over) } }
+    // The window ends on time: a request still in flight is cut off rather than waited for, and one stream
+    // failing (a timeout, a refused request) doesn't fail the test while the others keep measuring.
+    var lastError: Exception? = null
+    withTimeoutOrNull(PHASE_MS) {
+        coroutineScope {
+            repeat(STREAMS) {
+                launch {
+                    try {
+                        while (!over()) worker(add, over)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        lastError = e
+                    }
+                }
+            }
+        }
     }
-    rate(t.elapsedNow().inWholeMilliseconds)
+    if (total == 0L) throw lastError ?: IllegalStateException("speed test: nothing transferred")
+    rate(t.elapsedNow().inWholeMilliseconds.coerceAtMost(PHASE_MS))
 }

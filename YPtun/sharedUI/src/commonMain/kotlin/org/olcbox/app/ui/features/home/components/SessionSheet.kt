@@ -68,25 +68,7 @@ fun SessionSheet(proxy: () -> SubscriptionFetchProxy?, onDismiss: () -> Unit) {
     val running = speed.phase == SpeedPhase.Ping || speed.phase == SpeedPhase.Download || speed.phase == SpeedPhase.Upload
 
     HomeSettingsSheet(title = s.sessionTitle, onDismiss = onDismiss) {
-        if (loading) LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 6.dp))
-        else Spacer(Modifier.height(10.dp))
-        SettingsCard {
-            val rows = listOf(
-                "IPv4" to info?.ipv4, "IPv6" to info?.ipv6, "ASN" to info?.asn,
-                s.sessionProvider to info?.provider, s.sessionCountry to info?.country,
-                s.sessionCity to info?.city, s.sessionRegion to info?.region,
-                s.sessionLatitude to info?.latitude, s.sessionLongitude to info?.longitude
-            )
-            rows.forEachIndexed { i, (label, value) ->
-                if (i > 0) SettingsCardDivider()
-                SessionRow(label, value)
-            }
-        }
-        SettingsNote(
-            text = if (failed) s.sessionFailed else s.sessionNote,
-            color = if (failed) MaterialTheme.colorScheme.error else Color.Unspecified
-        )
-
+        Spacer(Modifier.height(4.dp))
         SettingsCaption(s.speedTestTitle)
         SettingsCard {
             Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -112,6 +94,25 @@ fun SessionSheet(proxy: () -> SubscriptionFetchProxy?, onDismiss: () -> Unit) {
             }
         }
         SettingsNote(s.speedTestSubtitle)
+
+        if (loading) LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 6.dp))
+        else Spacer(Modifier.height(10.dp))
+        SettingsCard {
+            val rows = listOf(
+                "IPv4" to info?.ipv4, "IPv6" to info?.ipv6, "ASN" to info?.asn,
+                s.sessionProvider to info?.provider, s.sessionCountry to info?.country,
+                s.sessionCity to info?.city, s.sessionRegion to info?.region,
+                s.sessionLatitude to info?.latitude, s.sessionLongitude to info?.longitude
+            )
+            rows.forEachIndexed { i, (label, value) ->
+                if (i > 0) SettingsCardDivider()
+                SessionRow(label, value)
+            }
+        }
+        SettingsNote(
+            text = if (failed) s.sessionFailed else s.sessionNote,
+            color = if (failed) MaterialTheme.colorScheme.error else Color.Unspecified
+        )
     }
 }
 
