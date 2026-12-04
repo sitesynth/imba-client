@@ -1056,11 +1056,12 @@ fun HomeScreen(
             put("update_banner", SduiWidget(visible = { updateAvailable }) { updateBannerContent() })
             put("free_servers_strip", SduiWidget { freeStripContent() })
             put("nav_bar", SduiWidget(visible = { showAppSettingsButton }) { navBarContent() })
-            put("connection_timer", SduiWidget {
+            put("connection_timer", SduiWidget { n ->
                 ConnectionTimer(
                     isConnected = state.isVpnConnected,
                     connectedSinceEpochMs = state.connectedSinceEpochMs,
                     onSecretTap = onUnlockExperimental,
+                    options = n.options.orEmpty(),
                 )
             })
             put("connect_button", SduiWidget { startControls() })
@@ -1852,6 +1853,9 @@ private fun ConnectionTimer(
     isConnected: Boolean,
     connectedSinceEpochMs: Long = 0L,
     onSecretTap: () -> Unit = {},
+    // from the JSON node: style "flip" (default) | "plain"; card / ink / shadow colors;
+    // fx = a seasonal Lottie from imba.run/lottie/<fx>.json drawn over the timer, fx_loop = "false" plays once
+    options: Map<String, String> = emptyMap(),
 ) {
     var elapsed by remember { mutableStateOf(0L) }
     // Derive the elapsed time from the REAL connection start (persisted in the VPN service, not a
@@ -1884,24 +1888,39 @@ private fun ConnectionTimer(
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center
         )
-        Text(
-            text = time,
-            color = MaterialTheme.colorScheme.onSurface,
-            fontSize = 32.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 2.sp,
-            // Tap the timer 5× to unlock Experimental settings (Android dev-options style).
-            modifier = Modifier.clickable(
-                indication = null,
-                interactionSource = remember { MutableInteractionSource() }
-            ) {
-                taps++
-                if (taps >= 5) {
-                    taps = 0
-                    onSecretTap()
-                }
+        // Tap the timer 5× to unlock Experimental settings (Android dev-options style).
+        val secretTap = Modifier.clickable(
+            indication = null,
+            interactionSource = remember { MutableInteractionSource() }
+        ) {
+            taps++
+            if (taps >= 5) {
+                taps = 0
+                onSecretTap()
             }
-        )
+        }
+        Box(contentAlignment = Alignment.Center) {
+            if (options["style"] == "plain") {
+                Text(
+                    text = time,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 32.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 2.sp,
+                    modifier = secretTap
+                )
+            } else {
+                val colors = FlipColors(
+                    card = org.olcbox.app.ui.sdui.sduiColor(options["card"]) ?: androidx.compose.ui.graphics.Color.White,
+                    ink = org.olcbox.app.ui.sdui.sduiColor(options["ink"]) ?: androidx.compose.ui.graphics.Color.Black,
+                    shadow = org.olcbox.app.ui.sdui.sduiColor(options["shadow"]) ?: androidx.compose.ui.graphics.Color.Black,
+                )
+                FlipTimer(time, colors, secretTap.padding(top = 6.dp))
+            }
+            options["fx"]?.takeIf { it.isNotBlank() }?.let { fx ->
+                org.olcbox.app.ui.sdui.SduiLottieView(fx, options["fx_loop"] != "false", Modifier.matchParentSize())
+            }
+        }
     }
 }
 

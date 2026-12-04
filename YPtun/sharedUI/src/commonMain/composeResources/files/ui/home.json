@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "rev": 103,
+  "rev": 104,
   "screen": "home",
   "top": [
     {
@@ -187,7 +187,8 @@
       "children": [
         {
           "type": "widget",
-          "widget": "connection_timer"
+          "widget": "connection_timer",
+          "options": {"style": "flip", "card": "#FFFFFF", "ink": "#000000", "shadow": "#000000", "fx": ""}
         },
         {
           "type": "widget",
@@ -498,7 +499,8 @@
           "children": [
             {
               "type": "widget",
-              "widget": "connection_timer"
+              "widget": "connection_timer",
+              "options": {"style": "flip", "card": "#FFFFFF", "ink": "#000000", "shadow": "#000000", "fx": ""}
             },
             {
               "type": "widget",
