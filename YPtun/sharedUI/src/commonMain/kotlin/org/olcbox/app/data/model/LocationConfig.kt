@@ -309,6 +309,8 @@ data class VkTurnConfig(
             // Our server's accounts issue the OK call's TURN credentials first: "auto" = this location's
             // server, a URL = another one, "off" in config.json switches it off without a build.
             put("turn_issuer", org.olcbox.app.remote.AppConfig.antibs("turn_issuer", "auto").let { if (it == "off") "" else it })
+            // …and over DNS on white-list networks: each server answers its own zone ({ip} = its IPv4, dashed).
+            put("turn_issuer_dns", org.olcbox.app.remote.AppConfig.antibs("turn_issuer_dns", "{ip}.t.imba.live").let { if (it == "off") "" else it })
         }.toString()
     }
 

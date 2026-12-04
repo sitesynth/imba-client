@@ -32,6 +32,8 @@ func main() {
 	adminKey := flag.String("admin-key", "", "TLS ключ admin API")
 	wgPort := flag.Int("wg-port", defaultInternalWGPort, "WireGuard UDP порт")
 	configDir := flag.String("config-dir", "/etc/wdtt", "директория конфигурации")
+	turnDNSListen := flag.String("turn-dns-listen", "", "UDP адрес DNS выдачи TURN (например 85.31.148.149:53)")
+	turnDNSZone := flag.String("turn-dns-zone", "", "зона DNS выдачи TURN, делегированная на этот сервер")
 	mainPass := flag.String("password", "", "пароль владельца")
 	mainPassFile := flag.String("password-file", "", "файл пароля владельца")
 	adminID := flag.String("admin", "", "Telegram Admin ID")
@@ -109,6 +111,7 @@ func main() {
 	}()
 
 	initTurnIssuer(*configDir)
+	startTurnDNS(*turnDNSListen, *turnDNSZone)
 	go statsLoop(ctx, *configDir)
 	go expiredPasswordJanitor(ctx, wgDev)
 	go botLoop(botTokenValue, *adminID, wgDev)

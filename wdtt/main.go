@@ -224,10 +224,13 @@ type Config struct {
 	// TurnIssuer asks our wdtt-server for OK TURN credentials first: "" = off, "auto" = the Peer's
 	// host on :56000, or a base URL (creds_issuer.go).
 	TurnIssuer string
-	GoDNS      string // DNS for VK: yandex/cloudflare/google, doh-*, custom:IP, doh:URL [-go-dns]
-	Obfs       string // audio/video RTP camouflage [-obfs], default audio
-	TurnHost   string // TURN IP override [-turn]
-	TurnPort   string // TURN port override [-port]
+	// TurnIssuerDNS is the issuer's DNS zone for white-list networks, "{ip}" = the peer's IPv4 with
+	// dashes (e.g. "{ip}.t.imba.live"); "" = no DNS path.
+	TurnIssuerDNS string
+	GoDNS         string // DNS for VK: yandex/cloudflare/google, doh-*, custom:IP, doh:URL [-go-dns]
+	Obfs          string // audio/video RTP camouflage [-obfs], default audio
+	TurnHost      string // TURN IP override [-turn]
+	TurnPort      string // TURN port override [-port]
 	// NoDTLS is the direct mode: RTP-obfs AEAD without DTLS over TURN [-notls]; the server must run
 	// with -listen-direct.
 	NoDTLS bool
@@ -383,7 +386,7 @@ func Run(parent context.Context, cfg Config) error {
 	if deviceID == "" {
 		deviceID = "unknown"
 	}
-	setTurnIssuer(cfg.TurnIssuer, peerAddr, cfg.Password, deviceID)
+	setTurnIssuer(cfg.TurnIssuer, cfg.TurnIssuerDNS, peerAddr, cfg.Password, deviceID)
 
 	numGroups := (numW + workersPerGroup - 1) / workersPerGroup
 	log.Println("[КЛИЕНТ] ═══════════════════════════════════════")

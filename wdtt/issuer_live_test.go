@@ -2,6 +2,7 @@ package wdtt
 
 import (
 	"context"
+	"net"
 	"os"
 	"testing"
 )
@@ -12,7 +13,12 @@ func TestIssuerLive(t *testing.T) {
 	if base == "" || pw == "" {
 		t.Skip("WDTT_ISSUER / WDTT_PASSWORD not set")
 	}
-	setTurnIssuer(base, "", pw, "issuer-test")
+	if dns := os.Getenv("WDTT_DNS_SERVER"); dns != "" {
+		net.DefaultResolver = &net.Resolver{PreferGo: true, Dial: func(ctx context.Context, _, _ string) (net.Conn, error) {
+			return (&net.Dialer{}).DialContext(ctx, "udp", dns)
+		}}
+	}
+	setTurnIssuer(base, os.Getenv("WDTT_ISSUER_DNS"), os.Getenv("WDTT_PEER"), pw, "issuer-test")
 	u, p, urls, err := getIssuerTurnCreds(context.Background(), "ok:test", 0)
 	if err != nil {
 		t.Fatalf("issuer: %v", err)

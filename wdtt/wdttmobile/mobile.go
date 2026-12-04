@@ -59,6 +59,8 @@ type Options struct {
 	VKFallback string `json:"vk_fallback"`
 	// TurnIssuer: our server issues OK TURN credentials first — "" off, "auto" (Peer host :56000) or a URL.
 	TurnIssuer string `json:"turn_issuer"`
+	// TurnIssuerDNS: the issuer's DNS zone for white-list networks ("{ip}" = peer IPv4, dashed).
+	TurnIssuerDNS string `json:"turn_issuer_dns"`
 	// Raw is qWDTT's Raw mode (no WireGuard): Peer is the server's raw port and Listen becomes a local
 	// SOCKS5; the sink then gets "RAWCONF:…" instead of a WireGuard config.
 	Raw bool `json:"raw"`
@@ -98,6 +100,7 @@ func (o Options) config() core.Config {
 		OKJoinURL:      o.OKJoinURL,
 		VKFallback:     o.VKFallback,
 		TurnIssuer:     o.TurnIssuer,
+		TurnIssuerDNS:  o.TurnIssuerDNS,
 	}
 }
 
