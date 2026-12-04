@@ -560,10 +560,10 @@ private fun SduiButton(n: SduiNode, host: SduiHost, extra: Modifier) {
 private val imageCache = mutableMapOf<String, ImageBitmap>()
 
 @Composable
-internal fun SduiImage(n: SduiNode, extra: Modifier, anyHttps: Boolean = false) {
+private fun SduiImage(n: SduiNode, extra: Modifier) {
     val url = n.url ?: return
     val bmp by produceState<ImageBitmap?>(imageCache[url], url) {
-        if (value == null && (sduiUrlAllowed(url) || anyHttps && url.startsWith("https://"))) {
+        if (value == null && sduiUrlAllowed(url)) {
             value = runCatching {
                 val client = createProxyHttpClient(requestTimeoutMs = 15_000, socketTimeoutMs = 15_000)
                 try {

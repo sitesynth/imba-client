@@ -1854,7 +1854,7 @@ private fun ConnectionTimer(
     isConnected: Boolean,
     connectedSinceEpochMs: Long = 0L,
     onSecretTap: () -> Unit = {},
-    // from the JSON node: style "flip" (default) | "plain"; card / ink / shadow colors;
+    // from the JSON node: style "flip" (default, hours:minutes; seconds = "true" adds them) | "plain"; card / ink / shadow colors;
     // fx = a seasonal Lottie from imba.run/lottie/<fx>.json drawn over the timer, fx_loop = "false" plays once
     options: Map<String, String> = emptyMap(),
 ) {
@@ -1916,7 +1916,7 @@ private fun ConnectionTimer(
                     ink = org.olcbox.app.ui.sdui.sduiColor(options["ink"]) ?: androidx.compose.ui.graphics.Color.Black,
                     shadow = org.olcbox.app.ui.sdui.sduiColor(options["shadow"]) ?: androidx.compose.ui.graphics.Color.Black,
                 )
-                FlipTimer(time, colors, secretTap.padding(top = 6.dp))
+                FlipTimer(if (options["seconds"] == "true") time else time.substringBeforeLast(':'), colors, secretTap.padding(top = 6.dp))
             }
             options["fx"]?.takeIf { it.isNotBlank() }?.let { fx ->
                 org.olcbox.app.ui.sdui.SduiLottieView(fx, options["fx_loop"] != "false", Modifier.matchParentSize())
