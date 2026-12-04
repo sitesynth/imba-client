@@ -38,9 +38,9 @@ object RadioBridge {
  */
 @Composable
 internal fun SduiRadioWidget(options: Map<String, String>) {
-    // nothing of the station is built in: without url and icon in the JSON there is no widget
-    val url = options["url"]?.takeIf { sduiUrlAllowed(it) } ?: return
-    val icon = options["icon"]?.takeIf { sduiUrlAllowed(it) } ?: return
+    // nothing of the station is built in: without url and icon in the JSON (our own file) there is no widget
+    val url = options["url"]?.takeIf { it.startsWith("https://") } ?: return
+    val icon = options["icon"]?.takeIf { it.startsWith("https://") } ?: return
     val size = options["size"]?.toFloatOrNull() ?: 72f
     val now by RadioBridge.now.collectAsState()
     val line = now?.let { n -> listOf(n.artist, n.title).filter { it.isNotBlank() }.joinToString(" — ") }
@@ -51,7 +51,7 @@ internal fun SduiRadioWidget(options: Map<String, String>) {
             indication = null, interactionSource = remember { MutableInteractionSource() },
         ) { RadioBridge.open?.invoke(url) },
     ) {
-        SduiImage(SduiNode(type = "image", url = icon, width = size, height = size), Modifier)
+        SduiImage(SduiNode(type = "image", url = icon, width = size, height = size), Modifier, anyHttps = true)
         Text(
             text = line,
             color = MaterialTheme.colorScheme.onSurface,

@@ -219,9 +219,7 @@ internal fun sduiUrlAllowed(url: String): Boolean {
     val rest = url.removePrefix("https://")
     val host = rest.takeWhile { it != '/' && it != '?' && it != '#' }.lowercase()
     if (host.isEmpty() || '@' in host || ':' in host) return false
-    // more hosts can be allowed from config.json: "maps": {"extra_hosts": {"example.com": "1"}}
-    val extra = org.olcbox.app.remote.AppConfig.mapKeys("extra_hosts")
-    return (allowedHosts + extra).any { host == it || host.endsWith(".$it") }
+    return allowedHosts.any { host == it || host.endsWith(".$it") }
 }
 
 private val known = SduiSchema.containers + SduiSchema.leaves
@@ -562,10 +560,10 @@ private fun SduiButton(n: SduiNode, host: SduiHost, extra: Modifier) {
 private val imageCache = mutableMapOf<String, ImageBitmap>()
 
 @Composable
-internal fun SduiImage(n: SduiNode, extra: Modifier) {
+internal fun SduiImage(n: SduiNode, extra: Modifier, anyHttps: Boolean = false) {
     val url = n.url ?: return
     val bmp by produceState<ImageBitmap?>(imageCache[url], url) {
-        if (value == null && sduiUrlAllowed(url)) {
+        if (value == null && (sduiUrlAllowed(url) || anyHttps && url.startsWith("https://"))) {
             value = runCatching {
                 val client = createProxyHttpClient(requestTimeoutMs = 15_000, socketTimeoutMs = 15_000)
                 try {

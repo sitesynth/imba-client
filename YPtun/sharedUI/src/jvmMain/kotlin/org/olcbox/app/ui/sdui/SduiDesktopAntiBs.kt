@@ -45,7 +45,7 @@ private object DesktopRadio {
         if (!org.olcbox.app.vpn.desktop.MacTunnel.radioAvailable) return
         RadioBridge.control = { org.olcbox.app.vpn.desktop.MacTunnel.radioControl(it) }
         RadioBridge.open = { url ->
-            if (sduiUrlAllowed(url)) {
+            if (url.startsWith("https://")) {
                 val json = kotlinx.serialization.json.buildJsonObject {
                     put("url", kotlinx.serialization.json.JsonPrimitive(url))
                     put("back_text", kotlinx.serialization.json.JsonPrimitive(org.olcbox.app.remote.AppConfig.tr(

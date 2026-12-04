@@ -133,7 +133,7 @@ internal data class SduiWhen(
 
 internal object SduiSchema {
     /** Engine version. A screen file with a larger "schema" is ignored by this app; the site can publish `<screen>.e<N>.json` for engine N. */
-    const val SUPPORTED = 3
+    const val SUPPORTED = 4   // 4: the radio widget (files with it are skipped by older apps)
     const val MAX_CHARS = 256_000
     private const val MAX_NODES = 500
     private const val MAX_DEPTH = 24
