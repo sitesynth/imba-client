@@ -882,16 +882,17 @@ fun HomeScreen(
                                 )
                             }
                         } else {
-                            val running = state.isVpnConnected || state.isVpnLoading
+                            // a tap on a city connects to it (reconnects when something is already up)
                             locationViewModel.selectLocation(id) {
                                 viewModel.loadCurrentConfig()
-                                if (running) connectWithMode(reconnect = true)
+                                connectWithMode(reconnect = true)
                             }
                         }
                     } else {
+                        val running = state.isVpnConnected || state.isVpnLoading
                         locationViewModel.selectLocation(id) {
                             viewModel.loadCurrentConfig()
-                            viewModel.restartVpnIfRunning()
+                            if (running) viewModel.restartVpnIfRunning() else connectWithMode()
                         }
                     }
                 },
