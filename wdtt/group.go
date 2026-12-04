@@ -123,7 +123,7 @@ func WorkerGroup(
 
 	// Общий rate-limit на TURN Allocate по всей группе: не более одной новой
 	// аллокации за тик, независимо от того, сколько воркеров сейчас готовы
-	// её выполнить (стартовый stagger — отдельная вещь, см. workerDelay ниже —
+	// её выполнить (стартовый stagger — отдельная вещь, см. ramp-up ниже —
 	// он размазывает старт горутин, но не сами ретраи Allocate внутри уже
 	// запущенных). Без этого на нестабильной сети несколько воркеров всё
 	// равно накладываются друг на друга и вместе выжигают VK-квоту (error
@@ -132,17 +132,40 @@ func WorkerGroup(
 	allocateTicker := time.NewTicker(allocateGateInterval)
 	defer allocateTicker.Stop()
 
+	// Ramp-up: the first worker goes at once; the rest wait until some connection is up (the tunnel can start on
+	// it), then join one by one. While nothing is up, one more worker is let in every rampProbe, so a bad relay
+	// doesn't hold the start and nine Allocates don't hit a filtered line at the same moment.
+	firstUp := make(chan struct{})
+	go func() {
+		t := time.NewTicker(100 * time.Millisecond)
+		defer t.Stop()
+		for stats.ActiveConnections.Load() == 0 {
+			select {
+			case <-t.C:
+			case <-ctx.Done():
+				return
+			}
+		}
+		close(firstUp)
+	}()
+	const rampProbe = 4 * time.Second
+	const rampStep = 250 * time.Millisecond
+
 	for i, wid := range workerIDs {
 		wg.Add(1)
 
-		workerDelay := time.Duration(i) * 75 * time.Millisecond
-
-		go func(wid int, delay time.Duration) {
+		go func(wid int, i int) {
 			defer wg.Done()
 
-			if delay > 0 {
+			if i > 0 {
 				select {
-				case <-time.After(delay):
+				case <-firstUp:
+					select {
+					case <-time.After(time.Duration(i) * rampStep):
+					case <-ctx.Done():
+						return
+					}
+				case <-time.After(time.Duration(i) * rampProbe):
 				case <-ctx.Done():
 					return
 				}
@@ -258,7 +281,7 @@ func WorkerGroup(
 					return
 				}
 			}
-		}(wid, workerDelay)
+		}(wid, i)
 	}
 
 	wg.Wait()
