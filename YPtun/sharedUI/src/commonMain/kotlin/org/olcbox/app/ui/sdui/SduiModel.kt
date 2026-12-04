@@ -85,6 +85,13 @@ internal data class SduiNode(
     @SerialName("shadow_color") val shadowColor: String? = null,
     val border: Float? = null,
     val caps: Boolean? = null,
+    /** icon: SVG path data drawn in black (tinted by color) instead of a named icon; viewBox = icon_viewport (default 24). */
+    @SerialName("icon_path") val iconPath: String? = null,
+    @SerialName("icon_viewport") val iconViewport: Float? = null,
+    /** icon: turns while this template is "1" (e.g. {{radio_playing}}). */
+    val spin: String? = null,
+    /** text: one line that runs when it does not fit. */
+    val marquee: Boolean? = null,
     /** progress: filled share = value / max (templates allowed, e.g. {{item.used_gb}} / {{item.data_gb}}). */
     val value: String? = null,
     val max: String? = null,

@@ -1,5 +1,6 @@
 package org.olcbox.app.ui.sdui
 
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -283,7 +284,8 @@ internal fun SduiNodeView(n0: SduiNode, host: SduiHost, extra0: Modifier) {
         }
         "text" -> Text(
             text = host.text(n).let { if (n.caps == true) it.uppercase() else it },
-            modifier = n.mod(extra),
+            modifier = if (n.marquee == true) n.mod(extra).basicMarquee(iterations = Int.MAX_VALUE) else n.mod(extra),
+            maxLines = if (n.marquee == true) 1 else Int.MAX_VALUE,
             color = sduiColor(n.color) ?: Color.Unspecified,
             fontSize = n.size?.sp ?: TextUnit.Unspecified,
             fontWeight = if (n.bold == true) FontWeight.Bold else null,
@@ -299,7 +301,10 @@ internal fun SduiNodeView(n0: SduiNode, host: SduiHost, extra0: Modifier) {
         "button" -> SduiButton(n, host, extra)
         "icon" -> {
             val iconName = host.fill(n.icon.orEmpty())
-            if (isBrandIcon(iconName)) {
+            if (n.iconPath != null) {
+                SduiPathIcon(n.iconPath, n.iconViewport ?: 24f, host.fill(n.spin.orEmpty()) == "1",
+                    n.mod(extra).size((n.size ?: 24f).dp), sduiColor(n.color) ?: MaterialTheme.colorScheme.onSurface)
+            } else if (isBrandIcon(iconName)) {
                 Icon(brandIcon(iconName)!!, contentDescription = null, modifier = n.mod(extra).size((n.size ?: 24f).dp), tint = Color.Unspecified)
             } else if (iconName.startsWith("country:")) {
                 // round colored flag with an ink ring (bundled flag-icons), by ISO code: country:FR

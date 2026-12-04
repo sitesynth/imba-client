@@ -1065,7 +1065,6 @@ fun HomeScreen(
                 )
             })
             put("connect_button", SduiWidget { startControls() })
-            put("radio", SduiWidget(visible = { org.olcbox.app.ui.sdui.RadioBridge.open != null }) { n -> org.olcbox.app.ui.sdui.SduiRadioWidget(n.options.orEmpty()) })
             // like a phone's status bar: live speed while connected, traffic used / available of the subscription
             put("traffic_status", SduiWidget {
                 val speed = org.olcbox.app.ui.features.locations.components.LocalConnectedSpeed.current
@@ -1122,6 +1121,7 @@ fun HomeScreen(
                 "${ld.dayOfMonth.toString().padStart(2, '0')}.${ld.monthNumber.toString().padStart(2, '0')}.${ld.year}"
             } else ""
             val okExpiry = org.olcbox.app.ui.sdui.LocalOkCookieExpiryMs.current
+            val radioNow by org.olcbox.app.ui.sdui.RadioBridge.now.collectAsState()
             val okDate = if (okExpiry > 0) {
                 val ld = kotlinx.datetime.Instant.fromEpochMilliseconds(okExpiry).toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault()).date
                 "${ld.dayOfMonth.toString().padStart(2, '0')}.${ld.monthNumber.toString().padStart(2, '0')}.${ld.year}"
@@ -1134,7 +1134,11 @@ fun HomeScreen(
             "vk_cookie_active" to (if (vkActive) "1" else "0"),
             "vk_cookie_expiry_date" to vkDate,
             "ok_cookie_active" to (if (okExpiry > nowMs) "1" else "0"),
-            "ok_cookie_expiry_date" to okDate) + authProfile
+            "ok_cookie_expiry_date" to okDate,
+            // the radio over the app (macOS): {{radio_available}}, {{radio_playing}}, {{radio_track}}
+            "radio_available" to (if (org.olcbox.app.ui.sdui.RadioBridge.open != null) "1" else "0"),
+            "radio_playing" to (if (radioNow?.playing == true) "1" else "0"),
+            "radio_track" to (radioNow?.let { r -> listOf(r.artist, r.title).filter { it.isNotBlank() }.joinToString(" — ") } ?: "")) + authProfile
         },
         scrollState = scrollState,
         uriHandler = sduiUriHandler,
@@ -1854,7 +1858,7 @@ private fun ConnectionTimer(
     isConnected: Boolean,
     connectedSinceEpochMs: Long = 0L,
     onSecretTap: () -> Unit = {},
-    // from the JSON node: style "flip" (default, hours:minutes; seconds = "true" adds them) | "plain"; card / ink / shadow colors;
+    // from the JSON node: style "flip" (default, hours:minutes; seconds = "true" adds them; scale, default 0.75) | "plain"; card / ink / shadow colors;
     // fx = a seasonal Lottie from imba.run/lottie/<fx>.json drawn over the timer, fx_loop = "false" plays once
     options: Map<String, String> = emptyMap(),
 ) {
@@ -1916,7 +1920,8 @@ private fun ConnectionTimer(
                     ink = org.olcbox.app.ui.sdui.sduiColor(options["ink"]) ?: androidx.compose.ui.graphics.Color.Black,
                     shadow = org.olcbox.app.ui.sdui.sduiColor(options["shadow"]) ?: androidx.compose.ui.graphics.Color.Black,
                 )
-                FlipTimer(if (options["seconds"] == "true") time else time.substringBeforeLast(':'), colors, secretTap.padding(top = 6.dp))
+                FlipTimer(if (options["seconds"] == "true") time else time.substringBeforeLast(':'), colors, secretTap.padding(top = 6.dp),
+                    scale = options["scale"]?.toFloatOrNull()?.coerceIn(0.4f, 2f) ?: 0.75f)
             }
             options["fx"]?.takeIf { it.isNotBlank() }?.let { fx ->
                 org.olcbox.app.ui.sdui.SduiLottieView(fx, options["fx_loop"] != "false", Modifier.matchParentSize())

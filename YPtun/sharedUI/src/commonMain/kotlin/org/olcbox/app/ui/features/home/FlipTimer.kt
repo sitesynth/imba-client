@@ -38,29 +38,35 @@ import androidx.compose.ui.unit.sp
 /** Colors of the flip clock; all of them can be set from the widget's JSON options. */
 internal class FlipColors(val card: Color, val ink: Color, val shadow: Color)
 
-private val CardW = 30.dp
-private val CardH = 44.dp
-private val Shadow = 3.dp
+// sizes at scale 1; the JSON option "scale" shrinks or grows the whole clock
+private const val CARD_W = 30f
+private const val CARD_H = 44f
+private const val SHADOW = 3f
+private const val FONT = 28f
 
 /** «HH:MM:SS» as neubrutalist flip cards: white card, thick ink border, hard offset shadow. */
 @Composable
-internal fun FlipTimer(time: String, colors: FlipColors, modifier: Modifier = Modifier) {
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+internal fun FlipTimer(time: String, colors: FlipColors, modifier: Modifier = Modifier, scale: Float = 1f) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy((4 * scale).dp), verticalAlignment = Alignment.CenterVertically) {
         time.forEachIndexed { i, c ->
             if (c == ':') {
-                Column(Modifier.width(8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    repeat(2) { Box(Modifier.size(6.dp).background(colors.ink)) }
+                Column(Modifier.width((8 * scale).dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy((8 * scale).dp)) {
+                    repeat(2) { Box(Modifier.size((6 * scale).dp).background(colors.ink)) }
                 }
             } else {
                 // one card per position, so only the digits that change flip
-                androidx.compose.runtime.key(i) { FlipCard(c, colors) }
+                androidx.compose.runtime.key(i) { FlipCard(c, colors, scale) }
             }
         }
     }
 }
 
 @Composable
-private fun FlipCard(digit: Char, colors: FlipColors) {
+private fun FlipCard(digit: Char, colors: FlipColors, scale: Float) {
+    val CardW = (CARD_W * scale).dp
+    val CardH = (CARD_H * scale).dp
+    val Shadow = (SHADOW * scale).dp
+    val fontSize = FONT * scale
     var shown by remember { mutableStateOf(digit) }   // what the card shows when at rest
     var prev by remember { mutableStateOf(digit) }
     val flip = remember { Animatable(1f) }
@@ -78,16 +84,16 @@ private fun FlipCard(digit: Char, colors: FlipColors) {
         Box(Modifier.size(CardW, CardH).clip(shape).background(colors.card).border(2.dp, colors.ink, shape)) {
             Column {
                 // the new digit's top is already under the falling flap; the old bottom stays until covered
-                Half(shown, top = true, colors)
-                Half(if (p < 0.5f) prev else shown, top = false, colors)
+                Half(shown, top = true, colors, CardW, CardH, fontSize)
+                Half(if (p < 0.5f) prev else shown, top = false, colors, CardW, CardH, fontSize)
             }
             if (p < 1f) {
                 if (p < 0.5f) {
-                    Half(prev, top = true, colors, Modifier.graphicsLayer {
+                    Half(prev, top = true, colors, CardW, CardH, fontSize, Modifier.graphicsLayer {
                         transformOrigin = TransformOrigin(0.5f, 1f); rotationX = -180f * p; cameraDistance = 12f * density
                     })
                 } else {
-                    Half(shown, top = false, colors, Modifier.offset(y = CardH / 2).graphicsLayer {
+                    Half(shown, top = false, colors, CardW, CardH, fontSize, Modifier.offset(y = CardH / 2).graphicsLayer {
                         transformOrigin = TransformOrigin(0.5f, 0f); rotationX = 180f * (1f - p); cameraDistance = 12f * density
                     })
                 }
@@ -100,7 +106,7 @@ private fun FlipCard(digit: Char, colors: FlipColors) {
 
 /** The top or bottom half of a card showing [digit]. */
 @Composable
-private fun Half(digit: Char, top: Boolean, colors: FlipColors, modifier: Modifier = Modifier) {
+private fun Half(digit: Char, top: Boolean, colors: FlipColors, CardW: Dp, CardH: Dp, fontSize: Float, modifier: Modifier = Modifier) {
     val h: Dp = CardH / 2
     Box(modifier.size(CardW, h).clipToBounds().background(colors.card)) {
         Box(
@@ -109,7 +115,7 @@ private fun Half(digit: Char, top: Boolean, colors: FlipColors, modifier: Modifi
                 .height(CardH),
             contentAlignment = Alignment.Center,
         ) {
-            Text(digit.toString(), color = colors.ink, fontSize = 28.sp, fontWeight = FontWeight.Black)
+            Text(digit.toString(), color = colors.ink, fontSize = fontSize.sp, fontWeight = FontWeight.Black)
         }
     }
 }
