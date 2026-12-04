@@ -48,6 +48,8 @@ private final class Radio: NSObject, WKScriptMessageHandler, NSWindowDelegate {
         w.titlebarAppearsTransparent = true
         w.isReleasedWhenClosed = false
         w.delegate = self
+        // no window buttons: «Назад» sits at the very left edge
+        for b in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] { w.standardWindowButton(b)?.isHidden = true }
         let root = NSView(frame: w.contentView!.bounds)
         root.autoresizingMask = [.width, .height]
         let barH: CGFloat = 44
@@ -59,8 +61,7 @@ private final class Radio: NSObject, WKScriptMessageHandler, NSWindowDelegate {
         button.isBordered = false
         button.attributedTitle = NSAttributedString(string: back, attributes: [
             .foregroundColor: NSColor.white, .font: NSFont.systemFont(ofSize: 14, weight: .bold)])
-        // right of the traffic-light area, which the hidden title bar still reserves
-        button.frame = NSRect(x: 80, y: 8, width: 160, height: 28)
+        button.frame = NSRect(x: 12, y: 8, width: 180, height: 28)
         button.alignment = .left
         bar.addSubview(button)
         let wv = WKWebView(frame: NSRect(x: 0, y: 0, width: root.bounds.width, height: root.bounds.height - barH), configuration: cfg)
