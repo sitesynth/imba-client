@@ -9,7 +9,7 @@ import org.olcbox.app.vpn.desktop.DesktopVkAuth
 
 /**
  * АнтиБС on the desktop: the VK sign-in date for the Settings card ({{vk_cookie_active}},
- * {{vk_cookie_expiry_date}}) and its JSON action `vk_login`, which opens the VK window (macOS).
+ * {{vk_cookie_expiry_date}}) and its JSON actions `vk_login`, which opens the VK window (macOS), and `vk_logout`.
  */
 @Composable
 fun ProvideDesktopAntiBs(content: @Composable () -> Unit) {
@@ -17,6 +17,12 @@ fun ProvideDesktopAntiBs(content: @Composable () -> Unit) {
     LaunchedEffect(Unit) { DesktopVkAuth.check() }
     CompositionLocalProvider(
         LocalVkCookieExpiryMs provides expiry,
-        LocalSduiActions provides { a -> if (a.name == "vk_login") { DesktopVkAuth.login(); true } else false },
+        LocalSduiActions provides { a ->
+            when (a.name) {
+                "vk_login" -> { DesktopVkAuth.login(); true }
+                "vk_logout" -> { DesktopVkAuth.logout(); true }
+                else -> false
+            }
+        },
     ) { content() }
 }

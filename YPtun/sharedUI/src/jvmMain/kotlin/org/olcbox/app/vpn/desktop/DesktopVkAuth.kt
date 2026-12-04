@@ -128,6 +128,14 @@ internal object DesktopVkAuth {
         }
     }
 
+    /** Settings → АнтиБС → «Выйти из VK»: drops the saved VK cookies, so the next sign-in can be another account. */
+    fun logout() {
+        MacTunnel.vkWebClearCookies()
+        prefs.putLong(KEY_EXPIRY, 0L)
+        runCatching { prefs.flush() }
+        _cookieExpiryMs.value = 0L
+    }
+
     private suspend fun awaitOutcome(limitMs: Long = 10 * 60 * 1000L): String? {
         var waited = 0L
         while (waited < limitMs) {

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 102,
+  "rev": 103,
   "screen": "settings",
   "on_open": {
     "name": "refresh_account"
@@ -920,6 +920,21 @@
               },
               "action": {
                 "name": "vk_login"
+              }
+            },
+            {
+              "type": "button",
+              "when": { "os": ["macos"] },
+              "fill": "width",
+              "height": 40,
+              "variant": "text",
+              "show_if": "{{vk_cookie_active}}==1",
+              "i18n": {
+                "ru": "Выйти из VK",
+                "en": "Sign out of VK"
+              },
+              "action": {
+                "name": "vk_logout"
               }
             }
           ]
