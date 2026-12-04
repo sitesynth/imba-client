@@ -63,6 +63,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.zIndex
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -134,6 +140,8 @@ fun LazyListScope.locationSelectorContent(
     hideAddCards: Boolean = false,
     // the subscription block above the servers is a JSON template: no card, header, buttons or traffic bar here
     plainGroups: Boolean = false,
+    // Drag a row onto another to move it there (dragged id, target id); null = rows stay put.
+    onReorder: ((draggedId: String, targetId: String) -> Unit)? = null,
     // Pin / unpin one server of the free-servers list (a pinned one survives the next search).
     onToggleFreeServerPinned: (storageId: String, pinned: Boolean) -> Unit = { _, _ -> },
     // Servers a stopped free search has not checked yet; > 0 adds "continue the search" to that group's menu.
@@ -382,7 +390,7 @@ fun LazyListScope.locationSelectorContent(
         }
 
         if (!isCollapsed && !isFree) {
-            locationCards(orderedGroup, twoColumns, keyPrefix = "row") { location, cellModifier ->
+            locationCards(orderedGroup, twoColumns, keyPrefix = "row", onReorder = onReorder.takeUnless { isPingSorted }) { location, cellModifier ->
                 LocationSelectorRow(
                     location = location,
                     selectedLocationId = selectedLocationId,
@@ -658,7 +666,7 @@ fun LazyListScope.locationSelectorContent(
             }
         }
 
-        locationCards(orderedCustom, twoColumns, keyPrefix = "custom-row") { location, cellModifier ->
+        locationCards(orderedCustom, twoColumns, keyPrefix = "custom-row", onReorder = onReorder.takeUnless { customLocationsPingSorted }) { location, cellModifier ->
             LocationSelectorRow(
                 location = location,
                 selectedLocationId = selectedLocationId,
@@ -1931,6 +1939,7 @@ private fun LazyListScope.locationCards(
     items: List<LocationItem>,
     twoColumns: Boolean,
     keyPrefix: String,
+    onReorder: ((draggedId: String, targetId: String) -> Unit)? = null,
     cell: @Composable (LocationItem, Modifier) -> Unit
 ) {
     if (twoColumns) {
@@ -1959,11 +1968,64 @@ private fun LazyListScope.locationCards(
             }
         }
     } else {
+        val ids = items.map { it.storageId }
         items(
             items = items,
             key = { "$keyPrefix-${it.storageId}" }
-        ) { location -> cell(location, Modifier.fillMaxWidth()) }
+        ) { location ->
+            if (onReorder == null) cell(location, Modifier.fillMaxWidth())
+            else Box(Modifier.reorderDrag(location.storageId, ids, onReorder)) { cell(location, Modifier.fillMaxWidth()) }
+        }
     }
+}
+
+/**
+ * Drag-to-reorder for one row of a single-column list: the row follows the pointer, and each time it
+ * passes half of a neighbour it swaps with it ([onMove] reorders the list; the row keeps its key, so the
+ * drag goes on). Desktop: a plain vertical mouse drag (a click stays a click). Touch: after a long press,
+ * so scrolling the list is untouched.
+ */
+@Composable
+private fun Modifier.reorderDrag(id: String, ids: List<String>, onMove: (String, String) -> Unit): Modifier {
+    val latestIds by rememberUpdatedState(ids)
+    val latestMove by rememberUpdatedState(onMove)
+    var offset by remember(id) { mutableStateOf(0f) }
+    var dragging by remember(id) { mutableStateOf(false) }
+    var height by remember(id) { mutableStateOf(0) }
+    val step = with(androidx.compose.ui.platform.LocalDensity.current) { 10.dp.toPx() } // the list's spacing
+    val desktop = org.olcbox.app.data.identity.DeviceInfo.os.let { !it.startsWith("Android", true) && !it.startsWith("iOS", true) && !it.startsWith("iPadOS", true) }
+    val onDrag: (Float) -> Unit = { dy ->
+        offset += dy
+        val row = height + step
+        val i = latestIds.indexOf(id)
+        if (row > 0 && i >= 0) {
+            if (offset > row / 2 && i < latestIds.size - 1) {
+                latestMove(id, latestIds[i + 1]); offset -= row
+            } else if (offset < -row / 2 && i > 0) {
+                latestMove(id, latestIds[i - 1]); offset += row
+            }
+        }
+    }
+    return this
+        .zIndex(if (dragging) 1f else 0f)
+        .onSizeChanged { height = it.height }
+        .graphicsLayer {
+            translationY = if (dragging) offset else 0f
+            if (dragging) { scaleX = 1.02f; scaleY = 1.02f }
+        }
+        .pointerInput(id) {
+            val start: (androidx.compose.ui.geometry.Offset) -> Unit = { dragging = true; offset = 0f }
+            val end: () -> Unit = { dragging = false; offset = 0f }
+            if (desktop) {
+                detectVerticalDragGestures(
+                    onDragStart = start, onDragEnd = end, onDragCancel = end,
+                ) { change, dy -> change.consume(); onDrag(dy) }
+            } else {
+                detectDragGesturesAfterLongPress(
+                    onDragStart = start, onDragEnd = end, onDragCancel = end,
+                ) { change, d -> change.consume(); onDrag(d.y) }
+            }
+        }
 }
 
 /** Non-lazy [locationCards] for cards that live inside a folder's [Column] (already a single item). */

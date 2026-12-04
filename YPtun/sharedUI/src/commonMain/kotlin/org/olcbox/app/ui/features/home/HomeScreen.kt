@@ -501,6 +501,7 @@ fun HomeScreen(
     // screens opened on top of each other: back returns to the previous one
     val overlayStack = remember { mutableStateListOf<String>() }
     val bypassMode by BypassMode.mode.collectAsState()
+    val userOrder by LocationOrder.names.collectAsState()
     var userStopped by remember { mutableStateOf(false) }
     var lastFallbackAt by remember { mutableStateOf(0L) }
     val isRu = org.olcbox.app.ui.i18n.LocalizationState.effective == org.olcbox.app.ui.i18n.AppLanguage.Russian
@@ -842,6 +843,10 @@ fun HomeScreen(
         }
 
         fun androidx.compose.foundation.lazy.LazyListScope.serverListItems(hideAdd: Boolean = false, plainGroups: Boolean = false) {
+            // The user's dragged order; with «Обход блокировок» ON the cities without a WDTT channel go last.
+            val shownLocations = LocationOrder.apply(
+                locations.filter { it.config?.engine != org.olcbox.app.data.model.EngineType.VkTurn }, userOrder
+            ).let { list -> if (bypassMode == BypassMode.ON) list.sortedBy { it.storageId !in wdttByCity } else list }
             locationSelectorContent(
                 hideAddCards = hideAdd,
                 plainGroups = plainGroups,
@@ -862,7 +867,8 @@ fun HomeScreen(
                 hasLoaded = locationViewModel.hasLoadedLocations,
                 twoColumns = twoColumns,
                 // the WDTT channels belong to the bypass switch: they stay out of every group (no empty «Свои локации»)
-                locations = locations.filter { it.config?.engine != org.olcbox.app.data.model.EngineType.VkTurn },
+                locations = shownLocations,
+                onReorder = { dragged, target -> LocationOrder.move(shownLocations, dragged, target) },
                 // connected through a WDTT channel (hidden from the list): its city is the one marked
                 selectedLocationId = locationViewModel.selectedLocationId?.let { cityByWdtt[it] ?: it },
                 pingsState = pingsState,
