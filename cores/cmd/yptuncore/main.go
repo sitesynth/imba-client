@@ -35,6 +35,7 @@ import (
 
 	"github.com/xtls/xray-core/transport/internet"
 	"kazcores/coreapi"
+	wdtt "wg-turn-client"
 )
 
 func main() {} // required by -buildmode=c-shared; never called
@@ -141,6 +142,20 @@ func YpBindOutboundInterface(index C.int, pinUdp C.int) {
 			}
 			return bindSocketToInterface(conn, idx)
 		})
+		// The WDTT core's TURN sockets too (their UDP and TCP always go to a remote relay, so the
+		// xray-only UDP exception does not apply): another VPN's TUN must not carry the relay.
+		wdtt.SocketControl = func(network, address string, conn syscall.RawConn) error {
+			idx := bindIfIndex.Load()
+			host, _, err := net.SplitHostPort(address)
+			if err != nil {
+				host = address
+			}
+			ip := net.ParseIP(host)
+			if idx == 0 || ip == nil || ip.To4() == nil || ip.IsLoopback() || ip.IsUnspecified() {
+				return nil
+			}
+			return bindSocketToInterface(conn, idx)
+		}
 	})
 }
 
