@@ -34,10 +34,17 @@ import (
 
 var dnsB32 = base32.StdEncoding.WithPadding(base32.NoPadding)
 
+// Resolvers repeat a query (retries, several nodes): a repeat gets the first answer, not a refusal.
+type turnDNSEntry struct {
+	at   time.Time
+	done chan struct{}
+	ans  string
+}
+
 var turnDNSSeen = struct {
 	sync.Mutex
-	m map[string]time.Time
-}{m: map[string]time.Time{}}
+	m map[string]*turnDNSEntry
+}{m: map[string]*turnDNSEntry{}}
 
 func startTurnDNS(listen, zone string) {
 	zone = strings.ToLower(strings.Trim(strings.TrimSpace(zone), "."))
@@ -102,18 +109,32 @@ func turnDNSAnswer(b32 string) string {
 		return "e:clock"
 	}
 	tag := hex.EncodeToString(raw[1:9])
+	id := tag + hex.EncodeToString(raw[9:41])
 	turnDNSSeen.Lock()
 	now := time.Now()
-	for k, t := range turnDNSSeen.m {
-		if now.Sub(t) > 5*time.Minute {
+	for k, e := range turnDNSSeen.m {
+		if now.Sub(e.at) > 5*time.Minute {
 			delete(turnDNSSeen.m, k)
 		}
 	}
-	_, replay := turnDNSSeen.m[tag+hex.EncodeToString(raw[9:25])]
-	turnDNSSeen.Unlock()
-	if replay {
-		return "e:replay"
+	if e, ok := turnDNSSeen.m[id]; ok {
+		turnDNSSeen.Unlock()
+		select {
+		case <-e.done:
+			return e.ans
+		case <-time.After(4 * time.Second):
+			return "e:busy"
+		}
 	}
+	entry := &turnDNSEntry{at: now, done: make(chan struct{})}
+	turnDNSSeen.m[id] = entry
+	turnDNSSeen.Unlock()
+	entry.ans = turnDNSIssue(raw, tag)
+	close(entry.done)
+	return entry.ans
+}
+
+func turnDNSIssue(raw []byte, tag string) string {
 	keyPrefix := hex.EncodeToString(raw[9:25])
 	proof := raw[25:41]
 	password := ""
@@ -133,9 +154,6 @@ func turnDNSAnswer(b32 string) string {
 	if password == "" {
 		return "e:unauthorized"
 	}
-	turnDNSSeen.Lock()
-	turnDNSSeen.m[tag+keyPrefix] = now
-	turnDNSSeen.Unlock()
 	if !turnRateAllow(profileKeyID(password)) {
 		return "e:rate"
 	}
