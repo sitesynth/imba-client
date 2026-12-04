@@ -1065,6 +1065,7 @@ fun HomeScreen(
                 )
             })
             put("connect_button", SduiWidget { startControls() })
+            put("radio", SduiWidget(visible = { org.olcbox.app.ui.sdui.RadioBridge.open != null }) { n -> org.olcbox.app.ui.sdui.SduiRadioWidget(n.options.orEmpty()) })
             // like a phone's status bar: live speed while connected, traffic used / available of the subscription
             put("traffic_status", SduiWidget {
                 val speed = org.olcbox.app.ui.features.locations.components.LocalConnectedSpeed.current

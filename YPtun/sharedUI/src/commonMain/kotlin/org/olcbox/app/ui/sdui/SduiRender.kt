@@ -211,7 +211,7 @@ internal fun SduiNode.visible(host: SduiHost): Boolean {
     }
 }
 
-private val allowedHosts = listOf("imba.run", "imba.live", "usdc.lu", "t.me", "vk.com", "vk.ru")
+private val allowedHosts = listOf("imba.run", "imba.live", "usdc.lu", "t.me", "vk.com", "vk.ru", "tracksnack.live", "tracksnack.fm")
 
 /** Links from JSON open only over https to the project's own domains and its social pages. */
 internal fun sduiUrlAllowed(url: String): Boolean {
@@ -560,7 +560,7 @@ private fun SduiButton(n: SduiNode, host: SduiHost, extra: Modifier) {
 private val imageCache = mutableMapOf<String, ImageBitmap>()
 
 @Composable
-private fun SduiImage(n: SduiNode, extra: Modifier) {
+internal fun SduiImage(n: SduiNode, extra: Modifier) {
     val url = n.url ?: return
     val bmp by produceState<ImageBitmap?>(imageCache[url], url) {
         if (value == null && sduiUrlAllowed(url)) {

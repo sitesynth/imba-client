@@ -30,6 +30,9 @@ internal interface ImbaTunLib : Library {
     fun imba_vkweb_clear_cookies()
     fun imba_vkweb_clear_site_cookies(sites: String)
     fun imba_vkweb_token(json: String): Int
+    fun imba_radio_open(json: String)
+    fun imba_radio_state(): Pointer?
+    fun imba_radio_control(cmd: String)
 }
 
 /**
@@ -81,6 +84,21 @@ internal object MacTunnel {
 
     /** Drops the cookies of the comma-separated [sites] (OK sign-out); a no-op on an older dylib. */
     fun vkWebClearSiteCookies(sites: String) { runCatching { lib?.imba_vkweb_clear_site_cookies(sites) } }
+
+    /** The radio window (Radio.swift); false on a dylib built before it. */
+    val radioAvailable: Boolean by lazy {
+        lib != null && runCatching { com.sun.jna.NativeLibrary.getInstance(dylibFile()!!.absolutePath).getFunction("imba_radio_open") }.isSuccess
+    }
+
+    fun radioOpen(json: String) { runCatching { lib?.imba_radio_open(json) } }
+
+    fun radioState(): String? {
+        val l = lib ?: return null
+        val p = runCatching { l.imba_radio_state() }.getOrNull() ?: return null
+        return try { p.getString(0, "UTF-8") } finally { l.imba_tun_free(p) }
+    }
+
+    fun radioControl(cmd: String) { runCatching { lib?.imba_radio_control(cmd) } }
 
     /** Cheap: is this process able to install the tunnel at all (no system call). */
     val isSupported: Boolean get() = lib != null
