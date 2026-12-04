@@ -57,6 +57,8 @@ type Options struct {
 	OKJoinURL string `json:"ok_join_url"`
 	// VKFallback is the VK call used with the VK sign-in when the OK guest join fails.
 	VKFallback string `json:"vk_fallback"`
+	// TurnIssuer: our server issues OK TURN credentials first — "" off, "auto" (Peer host :56000) or a URL.
+	TurnIssuer string `json:"turn_issuer"`
 	// Raw is qWDTT's Raw mode (no WireGuard): Peer is the server's raw port and Listen becomes a local
 	// SOCKS5; the sink then gets "RAWCONF:…" instead of a WireGuard config.
 	Raw bool `json:"raw"`
@@ -95,6 +97,7 @@ func (o Options) config() core.Config {
 		OKPageURL:      o.OKPageURL,
 		OKJoinURL:      o.OKJoinURL,
 		VKFallback:     o.VKFallback,
+		TurnIssuer:     o.TurnIssuer,
 	}
 }
 

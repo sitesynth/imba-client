@@ -108,6 +108,7 @@ func main() {
 		runCmdSilent("ip", "link", "del", wgIfaceName)
 	}()
 
+	initTurnIssuer(*configDir)
 	go statsLoop(ctx, *configDir)
 	go expiredPasswordJanitor(ctx, wgDev)
 	go botLoop(botTokenValue, *adminID, wgDev)
@@ -117,6 +118,7 @@ func main() {
 		mux.HandleFunc("/api/profile/challenge", handleAPIProfileChallenge)
 		mux.HandleFunc("/api/profile/status", handleAPIProfileStatus)
 		mux.HandleFunc("/api/profile/unbind", handleAPIProfileUnbind)
+		mux.HandleFunc("/api/turn/creds", handleAPITurnCreds)
 
 		log.Printf("[API] Запуск HTTP API на %s (TCP)...", *listen)
 		server := &http.Server{

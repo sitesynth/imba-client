@@ -306,6 +306,9 @@ data class VkTurnConfig(
             // АнтиБС: OK calls are joined as a guest by the core itself; the request URLs come from config.json.
             put("ok_page_url", org.olcbox.app.remote.AppConfig.antibs("ok_page_url", ""))
             put("ok_join_url", org.olcbox.app.remote.AppConfig.antibs("ok_join_url", ""))
+            // Our server's accounts issue the OK call's TURN credentials first: "auto" = this location's
+            // server, a URL = another one, "off" in config.json switches it off without a build.
+            put("turn_issuer", org.olcbox.app.remote.AppConfig.antibs("turn_issuer", "auto").let { if (it == "off") "" else it })
         }.toString()
     }
 

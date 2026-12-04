@@ -177,9 +177,15 @@ func getOKGuestCreds(ctx context.Context, callID string, streamID int) (string, 
 	return "", "", nil, fmt.Errorf("OK guest: missing turn_server in iceServers")
 }
 
-// getOKCreds is the АнтиБС path: the OK guest join, and when OK refuses, the VK call with the user's
+// getOKCreds is the АнтиБС path: our server's accounts, then the OK guest join, and when OK refuses, the VK call with the user's
 // VK sign-in (account mode with a fallback VK link); without either the OK error is returned.
 func getOKCreds(ctx context.Context, callID string, streamID int) (string, string, []string, error) {
+	// Our server's accounts first (creds_issuer.go); its failure only falls through to the old paths.
+	if u, p, addrs, err := getIssuerTurnCreds(ctx, okLinkPrefix+callID, streamID); err == nil {
+		return u, p, addrs, nil
+	} else if !strings.HasSuffix(err.Error(), ": off") {
+		log.Printf("[STREAM %d] [Issuer] %v — trying the OK guest join", streamID, err)
+	}
 	u, p, addrs, err := getOKGuestCreds(ctx, callID, streamID)
 	if err == nil {
 		return u, p, addrs, nil

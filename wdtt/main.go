@@ -221,6 +221,9 @@ type Config struct {
 	OKJoinURL string
 	// VKFallback is the VK call joined with the user's VK sign-in when the OK guest join fails.
 	VKFallback string
+	// TurnIssuer asks our wdtt-server for OK TURN credentials first: "" = off, "auto" = the Peer's
+	// host on :56000, or a base URL (creds_issuer.go).
+	TurnIssuer string
 	GoDNS      string // DNS for VK: yandex/cloudflare/google, doh-*, custom:IP, doh:URL [-go-dns]
 	Obfs       string // audio/video RTP camouflage [-obfs], default audio
 	TurnHost   string // TURN IP override [-turn]
@@ -380,6 +383,7 @@ func Run(parent context.Context, cfg Config) error {
 	if deviceID == "" {
 		deviceID = "unknown"
 	}
+	setTurnIssuer(cfg.TurnIssuer, peerAddr, cfg.Password, deviceID)
 
 	numGroups := (numW + workersPerGroup - 1) / workersPerGroup
 	log.Println("[КЛИЕНТ] ═══════════════════════════════════════")
