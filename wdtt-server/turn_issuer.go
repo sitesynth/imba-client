@@ -225,13 +225,14 @@ func issueTurnCreds() (*turnCreds, error) {
 			st = &turnAccountState{}
 			turnIssuer.state[a.Name] = st
 		}
-		if st.creds != nil && now.Sub(st.credsAt) < turnCredsReuse {
+		if now.Before(st.coolUntil) {
+			continue
+		}
+		// Strictly round the accounts: the next one in turn answers, from its reused creds if fresh.
+		if len(order) == 0 && st.creds != nil && now.Sub(st.credsAt) < turnCredsReuse {
 			c := *st.creds
 			turnIssuer.Unlock()
 			return &c, nil
-		}
-		if now.Before(st.coolUntil) {
-			continue
 		}
 		order = append(order, pick{a, st})
 	}
