@@ -35,6 +35,10 @@ var (
 	issuerPassword string
 	issuerDevice   string
 	issuerDNSZone  string // the server's own DNS zone for white-list networks ("" = none)
+	// a failed ask is remembered for a minute: the other workers of this start go straight to the
+	// fallback instead of each waiting out the same HTTP + DNS timeouts one after another
+	issuerFailedAt  time.Time
+	issuerFailedErr error
 )
 
 // setTurnIssuer configures the issuer: "" = off, "auto" = http://<peer host>:56000, else a base URL.
@@ -62,6 +66,7 @@ func setTurnIssuer(spec, dnsTemplate, peer, password, deviceID string) {
 	}
 	issuerMu.Lock()
 	issuerBase, issuerPassword, issuerDevice, issuerDNSZone = base, password, deviceID, zone
+	issuerFailedErr = nil
 	issuerMu.Unlock()
 }
 
@@ -76,6 +81,9 @@ func getIssuerTurnCreds(ctx context.Context, link string, streamID int) (string,
 	if u, p, urls, ok := getInjectedTurnCreds(link); ok {
 		return u, p, urls, nil
 	}
+	if issuerFailedErr != nil && time.Since(issuerFailedAt) < time.Minute {
+		return "", "", nil, issuerFailedErr
+	}
 	creds, err := issuerOverHTTP(ctx)
 	if err != nil && issuerDNSZone != "" {
 		// White-list networks: the server's IP is unreachable, but DNS still resolves.
@@ -83,8 +91,12 @@ func getIssuerTurnCreds(ctx context.Context, link string, streamID int) (string,
 		creds, err = issuerOverDNS(ctx)
 	}
 	if err != nil {
+		if ctx.Err() == nil { // a cancelled start is not the server's failure
+			issuerFailedAt, issuerFailedErr = time.Now(), err
+		}
 		return "", "", nil, err
 	}
+	issuerFailedErr = nil
 	injectTurnCreds(link, creds.User, creds.Pass, creds.URLs)
 	log.Printf("[STREAM %d] [Issuer] TURN creds from our server (urls=%d)", streamID, len(creds.URLs))
 	if u, p, urls, ok := getInjectedTurnCreds(link); ok {

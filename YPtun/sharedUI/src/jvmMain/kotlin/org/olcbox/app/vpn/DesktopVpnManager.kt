@@ -588,6 +588,9 @@ class DesktopVpnManager private constructor(
                     // wdttPeer is "host:port" — strip the port, or the lookup fails and nothing is carved out.
                     vk.wdttPeer.substringBeforeLast(':').removePrefix("[").removeSuffix("]")
                         .takeIf { it.isNotBlank() }?.let { add(it) }
+                    // The TURN issuer's DNS path (white lists, a filtered direct line) asks the core's own
+                    // resolver; inside the TUN, which is not up yet, that query never comes back.
+                    addAll(wdttGoDnsHosts(vk.wdttPlus.goDns))
                 }
                 // csqtt too: the Rust client dials its server directly.
                 if (vk.usesCsqtt()) {
@@ -683,6 +686,19 @@ class DesktopVpnManager private constructor(
      * That is not a leak of anything the user wanted tunnelled: VK-TURN's entire premise is that this
      * traffic rides VK. Unresolvable ASNs are simply dropped.
      */
+    /** The resolvers the WDTT core uses (wdtt/creds.go goDNSServersForArg); DoH adds nothing. */
+    private fun wdttGoDnsHosts(goDns: String): List<String> {
+        val v = goDns.trim().lowercase()
+        return when {
+            v.startsWith("doh") -> emptyList()
+            v == "cloudflare" -> listOf("1.1.1.1", "1.0.0.1")
+            v == "google" -> listOf("8.8.8.8", "8.8.4.4")
+            v.startsWith("custom:") -> v.removePrefix("custom:").split(',').map { it.trim().substringBefore(':') }
+                .filter { it.isNotEmpty() && it.all { c -> c.isDigit() || c == '.' } }
+            else -> listOf("77.88.8.8", "77.88.8.1")   // yandex, the core's default
+        }
+    }
+
     private suspend fun vkTurnMediaPrefixes(config: LocationConfig): List<String> {
         if (config.vkturn == null) return emptyList()
         val cidrs = runCatching { JvmAsnResolver.ensure(VK_TURN_ASNS) }.getOrDefault(emptyMap())
