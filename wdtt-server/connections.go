@@ -134,105 +134,28 @@ func handleConn(ctx context.Context, clientConn net.Conn, wgEndpoint string, wgD
 	firstStr := string(firstPacket)
 
 	if strings.HasPrefix(firstStr, "GETCONF:") {
-		parts := strings.Split(strings.TrimSpace(strings.TrimPrefix(firstStr, "GETCONF:")), "|")
-		clientPort := "9000"
-		deviceID := "unknown"
-		password := ""
-		if len(parts) > 0 {
-			clientPort = parts[0]
-		}
-		if len(parts) > 1 {
-			deviceID = parts[1]
-		}
-		if len(parts) > 2 {
-			password = parts[2]
-		}
-		if !connectionCredentialMatches(clientConn, password) {
-			clientConn.Write([]byte("DENIED:wrong_password"))
+		dev, pass, ok := answerGetConf(clientConn, firstStr, wgDev, keys)
+		if !ok {
 			return
 		}
-
-		dbMutex.Lock()
-
-		// Проверяем пароль
-		isMainPass := password != "" && password == db.MainPassword
-		entry, isGenPass := db.Passwords[password]
-		valid := isMainPass || (isGenPass && !isPasswordExpired(entry))
-
-		if valid && isGenPass && entry.IsDeactivated {
-			clientConn.Write([]byte("DENIED:deactivated"))
-			log.Printf("[WG] Отказ: пароль %s деактивирован, запрос от %s", maskPassword(password), deviceID)
-			dbMutex.Unlock()
-			return
-		} else if valid && isGenPass && !entry.canConnectAndBind(deviceID) {
-			// Достигнут лимит устройств или привязано к другому устройству
-			clientConn.Write([]byte("DENIED:device_mismatch"))
-			log.Printf("[WG] Отказ: пароль %s достиг лимита устройств (%d), запрос от %s", maskPassword(password), entry.MaxDevices, deviceID)
-			dbMutex.Unlock()
-			return
-		} else if valid {
-			connDeviceID = deviceID
-			authenticatedPassword = password
-
-			// Сохраняем БД, так как canConnectAndBind мог внести привязку нового устройства
-			saveDB()
-
-			dev, exists := db.Devices[deviceID]
-			if !exists {
-				dev = &ClientDevice{DeviceID: deviceID, IP: getNextIP()}
-			}
-			setDeviceOwner(dev, password)
-			// Устройство могло быть создано раньше только Raw-путём
-			// (GETCONF_RAW, см. handleConnRaw) — там PrivKey/PubKey никогда
-			// не генерируются, только IP/RawIP. Без этой проверки такое
-			// устройство при первом переключении на VPN(WireGuard) получало
-			// бы конфиг с пустым PrivateKey навсегда (BadConfigException на
-			// клиенте при каждой попытке), потому что ветка ниже раньше
-			// генерировала ключи только для !exists.
-			if dev.PrivKey == "" || dev.PubKey == "" {
-				if dev.IP == "" {
-					dev.IP = getNextIP()
-				}
-				privB64, pubB64, keyErr := generateKeyPair()
-				if keyErr == nil && dev.IP != "" {
-					dev.PrivKey = privB64
-					dev.PubKey = pubB64
-					db.Devices[deviceID] = dev
-					saveDB()
-					log.Printf("[WG] Сгенерированы ключи для устройства %s (IP: %s)", deviceID, dev.IP)
-				} else {
-					dev = nil
-				}
-			}
-			if dev != nil {
-				upsertPeerInWG(wgDev, dev)
-				clientConn.Write([]byte(buildClientConfig(keys.serverPublic, dev.PrivKey, dev.IP, clientPort)))
-			} else {
-				clientConn.Write([]byte("NOCONF"))
-				dbMutex.Unlock()
+		connDeviceID, authenticatedPassword = dev, pass
+		// a repeated ask (our answer was lost) is answered again, not passed to WireGuard
+		for {
+			clientConn.SetReadDeadline(time.Now().Add(5 * time.Minute))
+			n, err = clientConn.Read(buf)
+			if err != nil {
 				return
 			}
-			dbMutex.Unlock()
-		} else {
-			if isGenPass && isPasswordExpired(entry) {
-				clientConn.Write([]byte("DENIED:expired"))
-				log.Printf("[WG] Отказ: пароль %s истёк, от %s", maskPassword(password), deviceID)
-			} else {
-				clientConn.Write([]byte("DENIED:wrong_password"))
-				log.Printf("[WG] Отказ (неверный пароль) от %s", deviceID)
+			clientConn.SetReadDeadline(time.Time{})
+			firstPacket = buf[:n]
+			firstStr = string(firstPacket)
+			if !strings.HasPrefix(firstStr, "GETCONF:") {
+				break
 			}
-			dbMutex.Unlock()
-			return
+			if _, _, ok := answerGetConf(clientConn, firstStr, wgDev, keys); !ok {
+				return
+			}
 		}
-
-		clientConn.SetReadDeadline(time.Now().Add(5 * time.Minute))
-		n, err = clientConn.Read(buf)
-		if err != nil {
-			return
-		}
-		clientConn.SetReadDeadline(time.Time{})
-		firstPacket = buf[:n]
-		firstStr = string(firstPacket)
 	} else if strings.HasPrefix(firstStr, "AUTH:") {
 		parts := strings.Split(strings.TrimSpace(strings.TrimPrefix(firstStr, "AUTH:")), "|")
 		deviceID := "unknown"
@@ -414,3 +337,99 @@ func handleConn(ctx context.Context, clientConn net.Conn, wgEndpoint string, wgD
 }
 
 const wrapKeyLen = 32
+
+// answerGetConf validates a "GETCONF:port|device|password" ask and writes the WireGuard config (or a refusal)
+// back. ok=false means the connection must close. The ask may come again on the same connection — the client
+// re-asks when its datagram was lost on the relay — and each one gets the same answer.
+func answerGetConf(clientConn net.Conn, firstStr string, wgDev *device.Device, keys *wgKeys) (deviceID, password string, ok bool) {
+	parts := strings.Split(strings.TrimSpace(strings.TrimPrefix(firstStr, "GETCONF:")), "|")
+	clientPort := "9000"
+	deviceID = "unknown"
+	password = ""
+	if len(parts) > 0 {
+		clientPort = parts[0]
+	}
+	if len(parts) > 1 {
+		deviceID = parts[1]
+	}
+	if len(parts) > 2 {
+		password = parts[2]
+	}
+	if !connectionCredentialMatches(clientConn, password) {
+		clientConn.Write([]byte("DENIED:wrong_password"))
+		return "", "", false
+	}
+
+	dbMutex.Lock()
+
+	// Проверяем пароль
+	isMainPass := password != "" && password == db.MainPassword
+	entry, isGenPass := db.Passwords[password]
+	valid := isMainPass || (isGenPass && !isPasswordExpired(entry))
+
+	if valid && isGenPass && entry.IsDeactivated {
+		clientConn.Write([]byte("DENIED:deactivated"))
+		log.Printf("[WG] Отказ: пароль %s деактивирован, запрос от %s", maskPassword(password), deviceID)
+		dbMutex.Unlock()
+		return "", "", false
+	} else if valid && isGenPass && !entry.canConnectAndBind(deviceID) {
+		// Достигнут лимит устройств или привязано к другому устройству
+		clientConn.Write([]byte("DENIED:device_mismatch"))
+		log.Printf("[WG] Отказ: пароль %s достиг лимита устройств (%d), запрос от %s", maskPassword(password), entry.MaxDevices, deviceID)
+		dbMutex.Unlock()
+		return "", "", false
+	} else if valid {
+
+		// Сохраняем БД, так как canConnectAndBind мог внести привязку нового устройства
+		saveDB()
+
+		dev, exists := db.Devices[deviceID]
+		if !exists {
+			dev = &ClientDevice{DeviceID: deviceID, IP: getNextIP()}
+		}
+		setDeviceOwner(dev, password)
+		// Устройство могло быть создано раньше только Raw-путём
+		// (GETCONF_RAW, см. handleConnRaw) — там PrivKey/PubKey никогда
+		// не генерируются, только IP/RawIP. Без этой проверки такое
+		// устройство при первом переключении на VPN(WireGuard) получало
+		// бы конфиг с пустым PrivateKey навсегда (BadConfigException на
+		// клиенте при каждой попытке), потому что ветка ниже раньше
+		// генерировала ключи только для !exists.
+		if dev.PrivKey == "" || dev.PubKey == "" {
+			if dev.IP == "" {
+				dev.IP = getNextIP()
+			}
+			privB64, pubB64, keyErr := generateKeyPair()
+			if keyErr == nil && dev.IP != "" {
+				dev.PrivKey = privB64
+				dev.PubKey = pubB64
+				db.Devices[deviceID] = dev
+				saveDB()
+				log.Printf("[WG] Сгенерированы ключи для устройства %s (IP: %s)", deviceID, dev.IP)
+			} else {
+				dev = nil
+			}
+		}
+		if dev != nil {
+			upsertPeerInWG(wgDev, dev)
+			clientConn.Write([]byte(buildClientConfig(keys.serverPublic, dev.PrivKey, dev.IP, clientPort)))
+		} else {
+			clientConn.Write([]byte("NOCONF"))
+			dbMutex.Unlock()
+			return "", "", false
+		}
+		dbMutex.Unlock()
+	} else {
+		if isGenPass && isPasswordExpired(entry) {
+			clientConn.Write([]byte("DENIED:expired"))
+			log.Printf("[WG] Отказ: пароль %s истёк, от %s", maskPassword(password), deviceID)
+		} else {
+			clientConn.Write([]byte("DENIED:wrong_password"))
+			log.Printf("[WG] Отказ (неверный пароль) от %s", deviceID)
+		}
+		dbMutex.Unlock()
+		return "", "", false
+	}
+
+	return deviceID, password, true
+}

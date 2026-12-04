@@ -1,6 +1,7 @@
 package wdtt
 
 import (
+	"errors"
 	"fmt"
 	"net"
 	"strconv"
@@ -11,15 +12,24 @@ import (
 // RequestConfig запрашивает WireGuard конфиг через DTLS-соединение.
 func RequestConfig(conn net.Conn, localPort, deviceID, password string) (string, error) {
 	payload := fmt.Sprintf("GETCONF:%s|%s|%s", localPort, deviceID, password)
-	if _, err := conn.Write([]byte(payload)); err != nil {
-		return "", fmt.Errorf("отправка GETCONF: %w", err)
-	}
-
 	b := make([]byte, 4096)
-	if err := conn.SetReadDeadline(time.Now().Add(45 * time.Second)); err != nil {
-		return "", fmt.Errorf("установка дедлайна: %w", err)
+	// The ask and the answer are single datagrams through the relay, and one of them can be lost. The ask is
+	// repeated until an answer comes: the server answers every ask on the connection the same way (an older
+	// server, which only reads the first packet, still answers a repeat when the first ask never reached it).
+	var n int
+	var err error
+	for try := 0; try < 15; try++ {
+		if _, err = conn.Write([]byte(payload)); err != nil {
+			return "", fmt.Errorf("отправка GETCONF: %w", err)
+		}
+		if err = conn.SetReadDeadline(time.Now().Add(3 * time.Second)); err != nil {
+			return "", fmt.Errorf("установка дедлайна: %w", err)
+		}
+		n, err = conn.Read(b)
+		if ne := net.Error(nil); !errors.As(err, &ne) || !ne.Timeout() {
+			break
+		}
 	}
-	n, err := conn.Read(b)
 	_ = conn.SetReadDeadline(time.Time{})
 	if err != nil {
 		return "", fmt.Errorf("чтение ответа конфига: %w", err)
