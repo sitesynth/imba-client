@@ -175,6 +175,7 @@ internal fun SplashMarquee(m: SplashMarqueeConfig, modifier: Modifier = Modifier
     val family = imbaDisplayFamily()
     val speedPxPerS = with(LocalDensity.current) { m.speedDpPerS.coerceIn(10f, 400f).dp.toPx() }
     var unitPx by remember { mutableIntStateOf(0) }
+    var boxPx by remember { mutableIntStateOf(0) }
     val shift = remember { Animatable(0f) }
 
     LaunchedEffect(unitPx, speedPxPerS) {
@@ -189,11 +190,14 @@ internal fun SplashMarquee(m: SplashMarqueeConfig, modifier: Modifier = Modifier
     }
 
     Box(
-        modifier.fillMaxWidth().height(38.dp).background(bg).clipToBounds(),
+        modifier.fillMaxWidth().height(38.dp).background(bg).clipToBounds().onSizeChanged { boxPx = it.width },
         contentAlignment = Alignment.CenterStart
     ) {
         Row(Modifier.wrapContentWidth(align = Alignment.Start, unbounded = true).graphicsLayer { translationX = -shift.value }) {
-            repeat(3) { copy ->           // one copy is measured, the others make the loop seamless
+            // one copy is measured; enough others to cover the bar while it shifts by one copy (a short text
+            // needs more than three, or the bar's right end stays empty)
+            val copies = if (unitPx > 0) (boxPx / unitPx + 2).coerceIn(3, 40) else 3
+            repeat(copies) { copy ->
                 Row(if (copy == 0) Modifier.onSizeChanged { unitPx = it.width } else Modifier) {
                     m.items.forEach { item ->
                         Text(
