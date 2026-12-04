@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rev": 103,
+  "rev": 104,
   "screen": "settings",
   "on_open": {
     "name": "refresh_account"
@@ -935,6 +935,62 @@
               },
               "action": {
                 "name": "vk_logout"
+              }
+            },
+            {
+              "type": "text",
+              "when": { "os": ["macos"] },
+              "size": 13,
+              "color": "onSurfaceVariant",
+              "padding_top": 6,
+              "i18n": {
+                "ru": "Или войди в OK — подойдёт любой из двух входов",
+                "en": "Or sign in to OK — either sign-in works"
+              }
+            },
+            {
+              "type": "text",
+              "when": { "os": ["macos"] },
+              "bold": true,
+              "color": "#2E7D32",
+              "show_if": "{{ok_cookie_active}}==1",
+              "i18n": {
+                "ru": "OK: вход выполнен",
+                "en": "OK: signed in"
+              }
+            },
+            {
+              "type": "button",
+              "when": { "os": ["macos"] },
+              "fill": "width",
+              "height": 48,
+              "radius": 24,
+              "bg": "#EE8208",
+              "color": "#FFFFFF",
+              "border": 2,
+              "shadow": 3,
+              "show_if": "{{ok_cookie_active}}!=1",
+              "i18n": {
+                "ru": "Войти в OK",
+                "en": "Sign in to OK"
+              },
+              "action": {
+                "name": "ok_login"
+              }
+            },
+            {
+              "type": "button",
+              "when": { "os": ["macos"] },
+              "fill": "width",
+              "height": 40,
+              "variant": "text",
+              "show_if": "{{ok_cookie_active}}==1",
+              "i18n": {
+                "ru": "Выйти из OK",
+                "en": "Sign out of OK"
+              },
+              "action": {
+                "name": "ok_logout"
               }
             }
           ]

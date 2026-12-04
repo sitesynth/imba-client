@@ -28,6 +28,7 @@ internal interface ImbaTunLib : Library {
     fun imba_vkweb_poll(): Pointer?
     fun imba_vkweb_close()
     fun imba_vkweb_clear_cookies()
+    fun imba_vkweb_clear_site_cookies(sites: String)
     fun imba_vkweb_token(json: String): Int
 }
 
@@ -77,6 +78,9 @@ internal object MacTunnel {
     fun vkWebClose() { runCatching { lib?.imba_vkweb_close() } }
 
     fun vkWebClearCookies() { runCatching { lib?.imba_vkweb_clear_cookies() } }
+
+    /** Drops the cookies of the comma-separated [sites] (OK sign-out); a no-op on an older dylib. */
+    fun vkWebClearSiteCookies(sites: String) { runCatching { lib?.imba_vkweb_clear_site_cookies(sites) } }
 
     /** Cheap: is this process able to install the tunnel at all (no system call). */
     val isSupported: Boolean get() = lib != null

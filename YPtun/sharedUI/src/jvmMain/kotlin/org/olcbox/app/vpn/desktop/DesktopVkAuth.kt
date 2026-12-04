@@ -19,9 +19,10 @@ import org.olcbox.app.remote.AppConfig
 /**
  * АнтиБС on the desktop: the Mac counterpart of Android's VkCallAuthActivity flow.
  *
- * OK call links are joined as a guest by the WDTT core itself. When OK refuses, the core (account mode)
- * asks the host for the VK call: we get a VK user token from the VK cookies saved by Settings →
- * АнтиБС → «Войти в VK» (no window) and the core joins the call with it. Every URL and text comes from
+ * The WDTT core first asks our server for TURN credentials (our own OK/VK accounts). When it has none,
+ * the core (account mode) asks the host for the user's own sign-in: with an OK sign-in (Settings →
+ * АнтиБС → «Войти в OK») we hand it the OK call token, else with a VK sign-in the VK user token — both
+ * read from the saved cookies, no window — and the core joins the call with it. Every URL and text comes from
  * config.json "antibs" ([AppConfig.antibs]); the values here are only the offline defaults.
  */
 internal object DesktopVkAuth {
@@ -32,6 +33,10 @@ internal object DesktopVkAuth {
     private val _cookieExpiryMs = MutableStateFlow(prefs.getLong(KEY_EXPIRY, 0L))
     /** When the saved VK sign-in is assumed to expire (ms since epoch); 0 = never signed in. */
     val cookieExpiryMs: StateFlow<Long> = _cookieExpiryMs
+
+    private val _okExpiryMs = MutableStateFlow(prefs.getLong(KEY_OK_EXPIRY, 0L))
+    /** Same for the OK sign-in (Settings → АнтиБС → «Войти в OK»). */
+    val okExpiryMs: StateFlow<Long> = _okExpiryMs
 
     /** Why the last VK window failed (shown instead of a bare GETCONF error), or null. */
     @Volatile var lastFailure: String? = null
@@ -69,11 +74,23 @@ internal object DesktopVkAuth {
             push(link, "error:VK login window is not available on this platform")
             return
         }
+        // The user's OK sign-in first: the core joins the OK call with its call token.
+        if (_okExpiryMs.value > System.currentTimeMillis()) {
+            if (MacTunnel.vkWebToken(okTokenRequest().toString())) {
+                val outcome = awaitOutcome(60_000L)
+                if (outcome != null && outcome.startsWith("token:")) {
+                    lastFailure = null
+                    push(link, "oktoken:" + outcome.removePrefix("token:"))
+                    return
+                }
+                if (outcome == "login_required") setOkExpiry(0L)
+            }
+        }
         // No VK sign-in yet (or it expired): no window during a connect — the user signs in from
         // Settings → АнтиБС when the message asks for it.
         if (_cookieExpiryMs.value <= System.currentTimeMillis()) {
             fail(link, "VK login required", cfg("msg_auth_only",
-                "Вход через OK больше не работает. Теперь нужна авторизация в VK: Настройки → АнтиБС."))
+                "Сервер не выдал доступ к звонку. Войди в VK или OK: Настройки → АнтиБС."))
             return
         }
         // The VK user token from the saved VK cookies (no window); the core joins the call with it.
@@ -96,7 +113,7 @@ internal object DesktopVkAuth {
                 _cookieExpiryMs.value = 0L
                 prefs.putLong(KEY_EXPIRY, 0L)
                 fail(link, "VK login required", cfg("msg_auth_only",
-                    "Вход через OK больше не работает. Теперь нужна авторизация в VK: Настройки → АнтиБС."))
+                    "Сервер не выдал доступ к звонку. Войди в VK или OK: Настройки → АнтиБС."))
             }
             else -> fail(link, outcome ?: "VK token timeout", null)
         }
@@ -104,7 +121,12 @@ internal object DesktopVkAuth {
 
     /** Settings check: is a VK token still issued for the saved cookies? If not, the card shows «Не активны». */
     fun check() {
-        if (!isAvailable || _cookieExpiryMs.value <= 0L) return
+        if (!isAvailable) return
+        if (_okExpiryMs.value > 0L) scope.launch {
+            if (!MacTunnel.vkWebToken(okTokenRequest().toString())) return@launch
+            if (awaitOutcome(30_000L) == "login_required") setOkExpiry(0L)
+        }
+        if (_cookieExpiryMs.value <= 0L) return
         scope.launch {
             if (!MacTunnel.vkWebToken("{}")) return@launch
             if (awaitOutcome(30_000L) == "login_required") {
@@ -134,6 +156,48 @@ internal object DesktopVkAuth {
         prefs.putLong(KEY_EXPIRY, 0L)
         runCatching { prefs.flush() }
         _cookieExpiryMs.value = 0L
+    }
+
+    /** Settings → АнтиБС → «Войти в OK»: the OK window; signed in once ok.ru issues a call token. */
+    fun okLogin() {
+        if (!isAvailable) return
+        scope.launch {
+            val url = cfg("ok_login_url", "https://ok.ru/")
+            val opts = buildJsonObject {
+                put("mode", "login")
+                put("url", url)
+                put("title", cfg("title_ok_login", "Вход в OK"))
+                put("status_text", cfg("status_text", "Подключение…"))
+                put("done_text", cfg("done_text", "Готово"))
+                cfg("user_agent", "").takeIf { it.isNotBlank() }?.let { put("user_agent", it) }
+                put("probe", okTokenRequest())
+            }
+            if (!MacTunnel.vkWebOpen(opts.toString())) return@launch
+            val outcome = awaitOutcome() ?: return@launch
+            if (outcome.startsWith("login_done")) {
+                val days = (cfg("ok_cookie_days", "30").toDoubleOrNull() ?: 30.0).coerceIn(0.1, 365.0)
+                setOkExpiry(System.currentTimeMillis() + (days * 24 * 60 * 60 * 1000).toLong())
+            }
+        }
+    }
+
+    /** Settings → АнтиБС → «Выйти из OK». */
+    fun okLogout() {
+        MacTunnel.vkWebClearSiteCookies("ok.ru")
+        setOkExpiry(0L)
+    }
+
+    private fun okTokenRequest() = buildJsonObject {
+        put("url", cfg("ok_token_url", "https://ok.ru/web-api/v2/videochat/getCallToken"))
+        put("body", cfg("ok_token_body", "{}"))
+        put("origin", "https://ok.ru")
+        put("content_type", "application/json")
+    }
+
+    private fun setOkExpiry(until: Long) {
+        prefs.putLong(KEY_OK_EXPIRY, until)
+        runCatching { prefs.flush() }
+        _okExpiryMs.value = until
     }
 
     private suspend fun awaitOutcome(limitMs: Long = 10 * 60 * 1000L): String? {
@@ -184,4 +248,5 @@ internal object DesktopVkAuth {
     }
 
     private const val KEY_EXPIRY = "vk_cookie_expiry"
+    private const val KEY_OK_EXPIRY = "ok_cookie_expiry"
 }

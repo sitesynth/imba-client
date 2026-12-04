@@ -1113,13 +1113,20 @@ fun HomeScreen(
                 val ld = inst.toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault()).date
                 "${ld.dayOfMonth.toString().padStart(2, '0')}.${ld.monthNumber.toString().padStart(2, '0')}.${ld.year}"
             } else ""
+            val okExpiry = org.olcbox.app.ui.sdui.LocalOkCookieExpiryMs.current
+            val okDate = if (okExpiry > 0) {
+                val ld = kotlinx.datetime.Instant.fromEpochMilliseconds(okExpiry).toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault()).date
+                "${ld.dayOfMonth.toString().padStart(2, '0')}.${ld.monthNumber.toString().padStart(2, '0')}.${ld.year}"
+            } else ""
             mapOf("vpn_connected" to (if (state.isVpnConnected) "1" else "0"), "connection_status" to connectionStatusText, "servers_count" to locations.size.toString(), "_v" to accountVersion.toString(),
             "panel_notice" to (panelMessages.firstOrNull()?.second?.replace(Regex("\\s+"), " ")?.trim() ?: ""),
             "tab_bg_vpn" to (if (sduiOverlay == null) "#FFD731" else ""),
             "tab_bg_esim" to (if (sduiOverlay == "esim") "#FFD731" else ""),
             "tab_bg_card" to (if (sduiOverlay == "card") "#FFD731" else ""),
             "vk_cookie_active" to (if (vkActive) "1" else "0"),
-            "vk_cookie_expiry_date" to vkDate) + authProfile
+            "vk_cookie_expiry_date" to vkDate,
+            "ok_cookie_active" to (if (okExpiry > nowMs) "1" else "0"),
+            "ok_cookie_expiry_date" to okDate) + authProfile
         },
         scrollState = scrollState,
         uriHandler = sduiUriHandler,

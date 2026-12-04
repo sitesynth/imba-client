@@ -41,6 +41,7 @@ var (
 	// okFallbackVK is the VK call used when the OK guest join fails: account mode only, i.e. with
 	// the VK sign-in the user made in Settings → АнтиБС.
 	okFallbackVK string
+	okActiveCall string
 
 	okConversationRe = regexp.MustCompile(`data-conversation-by-link="([^"]+)"`)
 )
@@ -177,25 +178,32 @@ func getOKGuestCreds(ctx context.Context, callID string, streamID int) (string, 
 	return "", "", nil, fmt.Errorf("OK guest: missing turn_server in iceServers")
 }
 
-// getOKCreds is the АнтиБС path: our server's accounts, then the OK guest join, and when OK refuses, the VK call with the user's
-// VK sign-in (account mode with a fallback VK link); without either the OK error is returned.
+// getOKCreds is the АнтиБС path: TURN credentials from our server's accounts (creds_issuer.go), and
+// when it has none, the user's own sign-in (account mode): the host answers with an OK call token
+// (the OK call itself is joined) or a VK one (the location's VK call, okFallbackVK). OK closed guest
+// joins, so getOKGuestCreds is no longer tried.
 func getOKCreds(ctx context.Context, callID string, streamID int) (string, string, []string, error) {
-	// Our server's accounts first (creds_issuer.go); its failure only falls through to the old paths.
-	if u, p, addrs, err := getIssuerTurnCreds(ctx, okLinkPrefix+callID, streamID); err == nil {
-		return u, p, addrs, nil
-	} else if !strings.HasSuffix(err.Error(), ": off") {
-		log.Printf("[STREAM %d] [Issuer] %v — trying the OK guest join", streamID, err)
-	}
-	u, p, addrs, err := getOKGuestCreds(ctx, callID, streamID)
+	u, p, addrs, err := getIssuerTurnCreds(ctx, okLinkPrefix+callID, streamID)
 	if err == nil {
 		return u, p, addrs, nil
 	}
-	okLinksMu.RLock()
-	fb := okFallbackVK
-	okLinksMu.RUnlock()
-	if fb == "" || getVkAuthMode() != "account" {
+	if getVkAuthMode() != "account" {
 		return "", "", nil, err
 	}
-	log.Printf("[STREAM %d] [OK Auth] Guest join failed (%v), trying the VK call with the VK sign-in", streamID, err)
-	return fetchAccountVkCreds(ctx, fb, streamID)
+	log.Printf("[STREAM %d] [Issuer] %v — asking for the user's VK/OK sign-in", streamID, err)
+	okLinksMu.Lock()
+	okActiveCall = callID
+	link := okFallbackVK
+	okLinksMu.Unlock()
+	if link == "" {
+		link = okLinkPrefix + callID
+	}
+	return fetchAccountVkCreds(ctx, link, streamID)
+}
+
+// activeOKCall is the OK call the user's OK sign-in joins (set by getOKCreds).
+func activeOKCall() string {
+	okLinksMu.RLock()
+	defer okLinksMu.RUnlock()
+	return okActiveCall
 }

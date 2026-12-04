@@ -170,6 +170,27 @@ func handleTurnCredsStdinLine(line string) {
 		TurnCredsResultChan <- turnCredsPayload{}
 		return
 	}
+	if token, ok := strings.CutPrefix(parts[1], "oktoken:"); ok {
+		// The host sent the call token of the user's OK sign-in: join the OK call with it (creds_vkuser.go).
+		go func() {
+			ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+			defer cancel()
+			call := activeOKCall()
+			if call == "" {
+				call = strings.TrimPrefix(link, okLinkPrefix)
+			}
+			u, p, urls, err := getOKUserTurnCreds(ctx, strings.TrimSpace(token), call)
+			drainTurnCredsResult()
+			if err != nil {
+				log.Printf("[VK Auth] OK sign-in join failed for call %s: %v", shortLink(call), err)
+				TurnCredsResultChan <- turnCredsPayload{}
+				return
+			}
+			log.Printf("[VK Auth] OK sign-in join ok for call %s (urls=%d)", shortLink(call), len(urls))
+			TurnCredsResultChan <- turnCredsPayload{User: u, Pass: p, URLs: urls}
+		}()
+		return
+	}
 	if token, ok := strings.CutPrefix(parts[1], "vktoken:"); ok {
 		// The host sent a VK user access token: join the call with it ourselves (creds_vkuser.go).
 		go func() {
@@ -201,11 +222,11 @@ func handleTurnCredsStdinLine(line string) {
 		log.Printf("[VK Auth] TURN_CREDS rejected: empty fields for link %s", link)
 		return
 	}
-		injectTurnCreds(link, payload.User, payload.Pass, payload.URLs)
-		normalized := turnURLsToAddresses(payload.URLs)
-		payload.URLs = cloneStringSlice(normalized)
-		drainTurnCredsResult()
-		TurnCredsResultChan <- payload
+	injectTurnCreds(link, payload.User, payload.Pass, payload.URLs)
+	normalized := turnURLsToAddresses(payload.URLs)
+	payload.URLs = cloneStringSlice(normalized)
+	drainTurnCredsResult()
+	TurnCredsResultChan <- payload
 	log.Printf("[VK Auth] Account TURN creds received for link %s (urls=%d)", link, len(payload.URLs))
 }
 
