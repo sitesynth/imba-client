@@ -140,8 +140,9 @@ fun LazyListScope.locationSelectorContent(
     hideAddCards: Boolean = false,
     // the subscription block above the servers is a JSON template: no card, header, buttons or traffic bar here
     plainGroups: Boolean = false,
-    // Drag a row onto another to move it there (dragged id, target id); null = rows stay put.
-    onReorder: ((draggedId: String, targetId: String) -> Unit)? = null,
+    // Drag a row onto another to move it there (the rows as shown, dragged id, target id); null = rows stay put.
+    // Dragging in a ping-sorted group turns its ping sort off: the order as shown becomes the user's order.
+    onReorder: ((visible: List<LocationItem>, draggedId: String, targetId: String) -> Unit)? = null,
     // Pin / unpin one server of the free-servers list (a pinned one survives the next search).
     onToggleFreeServerPinned: (storageId: String, pinned: Boolean) -> Unit = { _, _ -> },
     // Servers a stopped free search has not checked yet; > 0 adds "continue the search" to that group's menu.
@@ -224,6 +225,9 @@ fun LazyListScope.locationSelectorContent(
             .map { it.removePrefix(CustomGroup.MEMBER_LOC_PREFIX) }
     }.toSet()
 
+    // groups whose ping sort a drag has already turned off (an old lambda may run once more before recomposition)
+    val pingSortDropped = mutableSetOf<String>()
+
     fun groupsOf(list: List<LocationItem>): List<List<LocationItem>> = list
         .groupBy { it.subscriptionGroupKey() }
         .values
@@ -265,6 +269,7 @@ fun LazyListScope.locationSelectorContent(
         val orderedGroup = (if (isPingSorted) group.sortedWith(pingComparator(pingsState, isPingDescending)) else group)
             // Free servers: the pinned ones stay on top (stable sort keeps the rest in their order).
             .let { list -> if (isFree) list.sortedByDescending { it.metadata?.pinned == true } else list }
+            .bypassLast()
 
         item(key = "group-header-$groupKey") {
             Surface(
@@ -390,7 +395,10 @@ fun LazyListScope.locationSelectorContent(
         }
 
         if (!isCollapsed && !isFree) {
-            locationCards(orderedGroup, twoColumns, keyPrefix = "row", onReorder = onReorder.takeUnless { isPingSorted }) { location, cellModifier ->
+            locationCards(orderedGroup, twoColumns, keyPrefix = "row", onReorder = onReorder?.let { r -> { d: String, t: String ->
+                if (isPingSorted && pingSortDropped.add(groupKey)) onToggleGroupPingSort(groupKey)
+                r(orderedGroup, d, t)
+            } }) { location, cellModifier ->
                 LocationSelectorRow(
                     location = location,
                     selectedLocationId = selectedLocationId,
@@ -551,7 +559,7 @@ fun LazyListScope.locationSelectorContent(
                                                 mGroup.sortedWith(pingComparator(pingsState, mPingDesc))
                                             } else {
                                                 mGroup
-                                            }
+                                            }.bypassLast()
                                             LocationCardsColumn(ordered, twoColumns) { location, cellModifier ->
                                                 LocationSelectorRow(
                                                     location = location,
@@ -663,10 +671,13 @@ fun LazyListScope.locationSelectorContent(
             base.sortedBy { loc ->
                 val pinIndex = pinnedCustomLocations.indexOf(loc.storageId)
                 if (pinIndex >= 0) pinIndex else Int.MAX_VALUE
-            }
+            }.bypassLast()
         }
 
-        locationCards(orderedCustom, twoColumns, keyPrefix = "custom-row", onReorder = onReorder.takeUnless { customLocationsPingSorted }) { location, cellModifier ->
+        locationCards(orderedCustom, twoColumns, keyPrefix = "custom-row", onReorder = onReorder?.let { r -> { d: String, t: String ->
+            if (customLocationsPingSorted && pingSortDropped.add("custom")) onToggleCustomLocationsPingSort()
+            r(orderedCustom, d, t)
+        } }) { location, cellModifier ->
             LocationSelectorRow(
                 location = location,
                 selectedLocationId = selectedLocationId,
@@ -2142,6 +2153,10 @@ private fun LocationSelectorRow(
  * Orders locations fastest-first: known pings ascending, then not-yet-measured,
  * then offline (null ping) at the very bottom.
  */
+/** «Обход блокировок» ON: the cities without a WDTT channel go last, whatever the sort. */
+private fun List<LocationItem>.bypassLast(): List<LocationItem> =
+    org.olcbox.app.ui.sdui.BypassCities.ids.value?.let { b -> sortedBy { it.storageId !in b } } ?: this
+
 private fun pingComparator(pingsState: PingsState, descending: Boolean = false): Comparator<LocationItem> {
     return Comparator { a, b ->
         val ra = rankFor(pingsState, a)

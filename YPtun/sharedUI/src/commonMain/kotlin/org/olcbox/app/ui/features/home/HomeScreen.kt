@@ -843,10 +843,10 @@ fun HomeScreen(
         }
 
         fun androidx.compose.foundation.lazy.LazyListScope.serverListItems(hideAdd: Boolean = false, plainGroups: Boolean = false) {
-            // The user's dragged order; with «Обход блокировок» ON the cities without a WDTT channel go last.
+            // The user's dragged order (with «Обход блокировок» ON the list puts the cities without WDTT last).
             val shownLocations = LocationOrder.apply(
                 locations.filter { it.config?.engine != org.olcbox.app.data.model.EngineType.VkTurn }, userOrder
-            ).let { list -> if (bypassMode == BypassMode.ON) list.sortedBy { it.storageId !in wdttByCity } else list }
+            )
             locationSelectorContent(
                 hideAddCards = hideAdd,
                 plainGroups = plainGroups,
@@ -868,7 +868,7 @@ fun HomeScreen(
                 twoColumns = twoColumns,
                 // the WDTT channels belong to the bypass switch: they stay out of every group (no empty «Свои локации»)
                 locations = shownLocations,
-                onReorder = { dragged, target -> LocationOrder.move(shownLocations, dragged, target) },
+                onReorder = { visible, dragged, target -> LocationOrder.move(visible, dragged, target) },
                 // connected through a WDTT channel (hidden from the list): its city is the one marked
                 selectedLocationId = locationViewModel.selectedLocationId?.let { cityByWdtt[it] ?: it },
                 pingsState = pingsState,
