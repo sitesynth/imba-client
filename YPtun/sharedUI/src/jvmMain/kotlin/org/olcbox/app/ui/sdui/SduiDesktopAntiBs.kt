@@ -27,7 +27,7 @@ fun ProvideDesktopAntiBs(content: @Composable () -> Unit) {
                 "vk_logout" -> { DesktopVkAuth.logout(); true }
                 "ok_login" -> { DesktopVkAuth.okLogin(); true }
                 "ok_logout" -> { DesktopVkAuth.okLogout(); true }
-                "open_radio" -> { RadioBridge.open?.invoke(a.url ?: "https://tracksnack.live"); RadioBridge.open != null }
+                "open_radio" -> { a.url?.let { RadioBridge.open?.invoke(it) }; RadioBridge.open != null }
                 else -> false
             }
         },

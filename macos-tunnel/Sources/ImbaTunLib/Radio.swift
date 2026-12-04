@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 import WebKit
 
-// The radio (tracksnack.live) over the app: a WKWebView laid exactly over the app's window as its child
+// A web radio over the app (the URL comes from the JSON): a WKWebView laid exactly over the app's window as its child
 // window, with a «Назад» bar on top. «Назад» only hides it — the page keeps playing, and the app's small
 // widget shows the track. The site reports the track through the "imbaRadio" message handler and takes
 // commands through window.imbaRadio.{play,pause,next,prev}().

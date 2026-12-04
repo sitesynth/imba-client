@@ -211,7 +211,7 @@ internal fun SduiNode.visible(host: SduiHost): Boolean {
     }
 }
 
-private val allowedHosts = listOf("imba.run", "imba.live", "usdc.lu", "t.me", "vk.com", "vk.ru", "tracksnack.live", "tracksnack.fm")
+private val allowedHosts = listOf("imba.run", "imba.live", "usdc.lu", "t.me", "vk.com", "vk.ru")
 
 /** Links from JSON open only over https to the project's own domains and its social pages. */
 internal fun sduiUrlAllowed(url: String): Boolean {
@@ -219,7 +219,9 @@ internal fun sduiUrlAllowed(url: String): Boolean {
     val rest = url.removePrefix("https://")
     val host = rest.takeWhile { it != '/' && it != '?' && it != '#' }.lowercase()
     if (host.isEmpty() || '@' in host || ':' in host) return false
-    return allowedHosts.any { host == it || host.endsWith(".$it") }
+    // more hosts can be allowed from config.json: "maps": {"extra_hosts": {"example.com": "1"}}
+    val extra = org.olcbox.app.remote.AppConfig.mapKeys("extra_hosts")
+    return (allowedHosts + extra).any { host == it || host.endsWith(".$it") }
 }
 
 private val known = SduiSchema.containers + SduiSchema.leaves

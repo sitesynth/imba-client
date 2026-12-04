@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 data class RadioNow(val title: String, val artist: String, val playing: Boolean)
 
 /**
- * The radio (tracksnack.live) over the app. The platform that can show it sets [open] and [control]
+ * A web radio over the app (which one — only the JSON says). The platform that can show it sets [open] and [control]
  * (macOS for now) and keeps [now] current; elsewhere [open] stays null and the widget is hidden.
  */
 object RadioBridge {
@@ -38,8 +38,9 @@ object RadioBridge {
  */
 @Composable
 internal fun SduiRadioWidget(options: Map<String, String>) {
-    val url = options["url"]?.takeIf { sduiUrlAllowed(it) } ?: "https://tracksnack.live"
-    val icon = options["icon"]?.takeIf { sduiUrlAllowed(it) } ?: "https://tracksnack.live/tracksnack.png"
+    // nothing of the station is built in: without url and icon in the JSON there is no widget
+    val url = options["url"]?.takeIf { sduiUrlAllowed(it) } ?: return
+    val icon = options["icon"]?.takeIf { sduiUrlAllowed(it) } ?: return
     val size = options["size"]?.toFloatOrNull() ?: 72f
     val now by RadioBridge.now.collectAsState()
     val line = now?.let { n -> listOf(n.artist, n.title).filter { it.isNotBlank() }.joinToString(" — ") }
