@@ -313,12 +313,22 @@ internal fun SduiNodeView(n0: SduiNode, host: SduiHost, extra0: Modifier) {
                 Icon(it, contentDescription = null, modifier = n.mod(extra).size((n.size ?: 24f).dp), tint = sduiColor(n.color) ?: MaterialTheme.colorScheme.onSurface)
             }
         }
-        "marquee" -> org.olcbox.app.ui.splash.SplashMarquee(
-            org.olcbox.app.ui.splash.SplashMarqueeConfig(
-                items = host.fill(n.options?.get("items") ?: "").split("|").map { it.trim() }.filter { it.isNotEmpty() },
-            ),
-            n.mod(extra).fillMaxWidth(),
-        )
+        "marquee" -> {
+            // the look comes from the JSON too: speed (dp/s), bg, color, separator, separator_color
+            val o = n.options.orEmpty()
+            val d = org.olcbox.app.ui.splash.SplashMarqueeConfig()
+            org.olcbox.app.ui.splash.SplashMarquee(
+                d.copy(
+                    items = host.fill(o["items"] ?: "").split("|").map { it.trim() }.filter { it.isNotEmpty() },
+                    separator = o["separator"] ?: d.separator,
+                    speedDpPerS = o["speed"]?.toFloatOrNull() ?: d.speedDpPerS,
+                    background = o["bg"] ?: d.background,
+                    text = o["color"] ?: d.text,
+                    separatorColor = o["separator_color"] ?: d.separatorColor,
+                ),
+                n.mod(extra).fillMaxWidth(),
+            )
+        }
         "lottie" -> SduiLottieView(host.fill(n.url.orEmpty()).trim(), n.value != "once", n.mod(extra))
         "qr" -> {
             val code = host.fill(n.text.orEmpty()).trim()
