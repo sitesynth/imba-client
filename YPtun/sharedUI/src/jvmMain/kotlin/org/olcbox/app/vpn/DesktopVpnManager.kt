@@ -432,7 +432,14 @@ class DesktopVpnManager private constructor(
                 else -> return null
             }
             readExactly(inp, addrLen + 2)
-            return (System.nanoTime() - start) / 1_000_000L
+            val connectMs = (System.nanoTime() - start) / 1_000_000L
+            if (connectMs >= 2) return connectMs
+            // A core that answers CONNECT before reaching the target (WDTT raw) gives ~0 ms: time a real round
+            // trip instead — a few bytes the target rejects; its reply or its close is the far end answering.
+            val sent = System.nanoTime()
+            out.write("HEAD / HTTP/1.0\r\n\r\n".encodeToByteArray()); out.flush()
+            inp.read()
+            return ((System.nanoTime() - sent) / 1_000_000L).coerceAtLeast(1)
         }
     }
 
