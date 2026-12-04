@@ -673,7 +673,6 @@ fun HomeScreen(
                     }
     }
     val startControls: @Composable () -> Unit = {
-                val canAutoConnect = showAutoButton && locations.any { it.config?.isComplete() == true }
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     StartButton(
                         isActive = state.isVpnConnected,
@@ -691,34 +690,6 @@ fun HomeScreen(
                             }
                         }
                     )
-                    if (canAutoConnect) {
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.Center)
-                                .offset(x = 100.dp)
-                                .size(56.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                                .clickable(enabled = !autoRunning) { autoConnectFastest() },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (autoRunning) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(22.dp),
-                                    color = MaterialTheme.colorScheme.primary,
-                                    strokeWidth = 2.dp,
-                                )
-                            } else {
-                                Text(
-                                    text = s.autoButtonLabel,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontSize = 13.sp,
-                                    maxLines = 1,
-                                )
-                            }
-                        }
-                    }
                 }
     }
         // The connect controls (timer + start button + optional extras) and the locations list are
