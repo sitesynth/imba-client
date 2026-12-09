@@ -10,6 +10,7 @@
   <a href="https://github.com/sitesynth/imba-client/releases/latest"><img src="https://img.shields.io/github/v/release/sitesynth/imba-client?label=%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F&color=FFD731&labelColor=111111" alt="Версия"></a>
   <img src="https://img.shields.io/badge/macOS-12%2B-111111?logo=apple&logoColor=white" alt="macOS">
   <img src="https://img.shields.io/badge/Android-%D0%B4%D0%BE%D1%81%D1%82%D1%83%D0%BF%D0%BD%D0%BE-3DDC84?logo=android&logoColor=white" alt="Android">
+  <img src="https://img.shields.io/badge/Windows-%D1%81%D0%BA%D0%BE%D1%80%D0%BE-lightgrey?logo=windows" alt="Windows">
   <img src="https://img.shields.io/badge/iOS-%D1%81%D0%BA%D0%BE%D1%80%D0%BE-lightgrey?logo=apple" alt="iOS">
 </p>
 
@@ -35,7 +36,7 @@
 - **Уведомления сервиса** — входящие сообщения внутри приложения.
 - **Веб-прокси для Telegram** — бесплатно, без VPN и подписки; включается в [кабинете](https://imba.run/dashboard/vpn).
 
-В разработке: eSIM, карта покрытия, iOS.
+В разработке: Windows, iOS, eSIM, карта покрытия.
 
 ## Скачать
 
@@ -44,6 +45,7 @@
 | macOS, Apple Silicon (M1–M5) | [IMBA-macOS-AppleSilicon.dmg](https://github.com/sitesynth/imba-client/releases/latest/download/IMBA-macOS-AppleSilicon.dmg) |
 | macOS, Intel | [IMBA-macOS-Intel.dmg](https://github.com/sitesynth/imba-client/releases/latest/download/IMBA-macOS-Intel.dmg) |
 | Android | [IMBA-Android.apk](https://github.com/sitesynth/imba-client/releases/download/v4.0.0-android/IMBA-Android.apk) |
+| Windows | скоро |
 | iOS, Google Play | скоро |
 
 Все версии: [Releases](https://github.com/sitesynth/imba-client/releases).

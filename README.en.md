@@ -10,6 +10,7 @@
   <a href="https://github.com/sitesynth/imba-client/releases/latest"><img src="https://img.shields.io/github/v/release/sitesynth/imba-client?label=release&color=FFD731&labelColor=111111" alt="Release"></a>
   <img src="https://img.shields.io/badge/macOS-12%2B-111111?logo=apple&logoColor=white" alt="macOS">
   <img src="https://img.shields.io/badge/Android-available-3DDC84?logo=android&logoColor=white" alt="Android">
+  <img src="https://img.shields.io/badge/Windows-soon-lightgrey?logo=windows" alt="Windows">
   <img src="https://img.shields.io/badge/iOS-soon-lightgrey?logo=apple" alt="iOS">
 </p>
 
@@ -35,7 +36,7 @@
 - **Service notifications** — messages delivered inside the app.
 - **Telegram web proxy** — free, no VPN or subscription needed; enable it in the [dashboard](https://imba.run/dashboard/vpn).
 
-In progress: eSIM, coverage map, iOS.
+In progress: Windows, iOS, eSIM, coverage map.
 
 ## Download
 
@@ -44,6 +45,7 @@ In progress: eSIM, coverage map, iOS.
 | macOS, Apple Silicon (M1–M5) | [IMBA-macOS-AppleSilicon.dmg](https://github.com/sitesynth/imba-client/releases/latest/download/IMBA-macOS-AppleSilicon.dmg) |
 | macOS, Intel | [IMBA-macOS-Intel.dmg](https://github.com/sitesynth/imba-client/releases/latest/download/IMBA-macOS-Intel.dmg) |
 | Android | [IMBA-Android.apk](https://github.com/sitesynth/imba-client/releases/download/v4.0.0-android/IMBA-Android.apk) |
+| Windows | soon |
 | iOS, Google Play | soon |
 
 All versions: [Releases](https://github.com/sitesynth/imba-client/releases).
