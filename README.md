@@ -2,6 +2,8 @@
   <a href="https://imba.run"><img src="assets/logo.png" alt="IMBA" width="320"></a>
 </p>
 
+<p align="center"><b>Русский</b> · <a href="README.en.md">English</a></p>
+
 <h3 align="center">VPN, который подключается, даже когда остальные сдались</h3>
 
 <p align="center">
