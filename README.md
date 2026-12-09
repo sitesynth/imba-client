@@ -53,6 +53,6 @@
 |---|---|
 | **Mac** (Apple Silicon, M1–M4) | [Скачать](https://github.com/sitesynth/imba-client/releases/latest/download/IMBA-macOS-AppleSilicon.dmg) |
 | **Mac** (Intel) | [Скачать](https://github.com/sitesynth/imba-client/releases/latest/download/IMBA-macOS-Intel.dmg) |
-| **Android** | уже есть |
+| **Android** (APK, версия 4.0.0) | [Скачать](https://github.com/sitesynth/imba-client/releases/download/v4.0.0-android/IMBA-Android.apk) |
 
 Скоро в App Store и Google Play.
