@@ -1,78 +1,81 @@
 <p align="center">
-  <a href="https://imba.run"><img src="assets/logo.png" alt="IMBA" width="320"></a>
-</p>
-
-<p align="center"><a href="README.md">Русский</a> · <b>English</b></p>
-
-<h3 align="center">The VPN that connects when the others give up</h3>
-
-<p align="center">
-  One button. Zero setup. Works even where mobile internet only lets whitelisted sites through.
+  <a href="https://imba.run"><img src="assets/logo.png" alt="IMBA" width="300"></a>
 </p>
 
 <p align="center">
-  <a href="#download"><b>⬇ Download</b></a> &nbsp;·&nbsp; <a href="https://imba.run"><b>imba.run</b></a>
+  <b>VPN client for macOS and Android that bypasses mobile whitelists</b>
 </p>
 
 <p align="center">
-  <img src="assets/mac.png" alt="IMBA app for Mac" width="360">
+  <a href="https://github.com/sitesynth/imba-client/releases/latest"><img src="https://img.shields.io/github/v/release/sitesynth/imba-client?label=release&color=FFD731&labelColor=111111" alt="Release"></a>
+  <img src="https://img.shields.io/badge/macOS-12%2B-111111?logo=apple&logoColor=white" alt="macOS">
+  <img src="https://img.shields.io/badge/Android-available-3DDC84?logo=android&logoColor=white" alt="Android">
+  <img src="https://img.shields.io/badge/iOS-soon-lightgrey?logo=apple" alt="iOS">
 </p>
 
----
+<p align="center">
+  <a href="README.md">Русский</a> · <b>English</b>
+</p>
 
-## Sound familiar?
+<p align="center">
+  <img src="assets/mac.png" alt="IMBA for macOS" width="340">
+</p>
 
-You're on the go, you open your phone, and the internet only works for a handful of "approved" sites. Your VPN spins and spins and never connects. Telegram is stuck on "Connecting…".
+## Features
 
-**IMBA was built for exactly that moment.**
+- **AntiWL** — bypass mode for mobile carrier whitelists. Three positions:
+  - `OFF` — regular connection;
+  - `AUTO` — regular connection, falls back to the bypass channel automatically when blocked;
+  - `ON` — bypass channel only.
+- **System-wide VPN** — all device traffic is tunneled, not just the browser.
+- **Email code sign-in** — subscription and servers load automatically, no links or keys.
+- **Server selection** — locations with live ping.
+- **Network handover** — the connection survives switching between Wi-Fi and mobile data.
+- **In-app account** — balance, plan, traffic usage, renewal date, top-up.
+- **Service notifications** — messages delivered inside the app.
+- **Telegram web proxy** — free, no VPN or subscription needed; enable it in the [dashboard](https://imba.run/dashboard/vpn).
 
-## 🚀 AntiWL: the killer feature
-
-Right under the connect button sits the **AntiWL** switch (anti-whitelist). It decides how IMBA breaks through:
-
-- **OFF**: regular mode, full speed. For home and normal Wi-Fi.
-- **AUTO**: IMBA connects the usual way, and if the network starts cutting you off, it switches to the bypass channel on its own. *Set it once and forget it.*
-- **ON**: bypass channel straight away. For networks where everything else is blocked.
-
-No "try another protocol", no "change the port", no "paste this line". Just flip the switch.
-
-## ✨ What else is inside
-
-**Sign in in 10 seconds.** Enter your email, get a code, done: your servers and subscription are already in the app. No links, no keys, no QR codes.
-
-**Your whole device is protected.** Not just the browser: every app, messengers, games, updates.
-
-**See what's fastest.** Amsterdam, Geneva and more, each with a live ping. Pick the quickest.
-
-**Doesn't drop on the move.** Leave home, Wi-Fi turns into your phone's hotspot, and the VPN doesn't even blink.
-
-**Everything at a glance.** Balance, plan, traffic used and renewal date right on the home screen. Top up without opening the website.
-
-**News without spam.** Important updates from the service land right in the app, under the bell.
-
-**Coming soon:** travel eSIM and a coverage map.
-
-## 💬 Bonus: Telegram without a VPN
-
-A free web proxy for Telegram. No VPN, no subscription, no sign-up. Turn it on with one click in your [imba.run dashboard](https://imba.run/dashboard/vpn), and Telegram flies even on mobile data.
-
-## 🍏 Made properly for Mac
-
-- Installs like any app: drag it to Applications and you're done. No system extensions, no trips to security settings.
-- Signed and notarized by Apple.
-- Runs on any Mac: from the first M1 to the latest M5, and on Intel too.
-
----
+In progress: eSIM, coverage map, iOS.
 
 ## Download
 
-| | |
+| Platform | File |
 |---|---|
-| **Mac** with Apple chip (M1, M2, M3, M4, M5) | [⬇ Download .dmg](https://github.com/sitesynth/imba-client/releases/latest/download/IMBA-macOS-AppleSilicon.dmg) |
-| **Mac** with Intel | [⬇ Download .dmg](https://github.com/sitesynth/imba-client/releases/latest/download/IMBA-macOS-Intel.dmg) |
-| **Android** | [⬇ Download .apk](https://github.com/sitesynth/imba-client/releases/download/v4.0.0-android/IMBA-Android.apk) |
-| **iPhone** and **Google Play** | coming soon to the stores |
+| macOS, Apple Silicon (M1–M5) | [IMBA-macOS-AppleSilicon.dmg](https://github.com/sitesynth/imba-client/releases/latest/download/IMBA-macOS-AppleSilicon.dmg) |
+| macOS, Intel | [IMBA-macOS-Intel.dmg](https://github.com/sitesynth/imba-client/releases/latest/download/IMBA-macOS-Intel.dmg) |
+| Android | [IMBA-Android.apk](https://github.com/sitesynth/imba-client/releases/download/v4.0.0-android/IMBA-Android.apk) |
+| iOS, Google Play | soon |
 
-<sub>Not sure which Mac you have?  menu → "About This Mac" → the "Chip" line.</sub>
+All versions: [Releases](https://github.com/sitesynth/imba-client/releases).
 
-<p align="center"><b><a href="https://imba.run">imba.run</a></b></p>
+## Installation
+
+### macOS
+
+1. Download the `.dmg` for your chip ( → About This Mac → Chip).
+2. Drag **IMBA** to Applications.
+3. Sign in with your email and press connect. On the first connection macOS asks for the administrator password once.
+
+The app is signed and notarized by Apple. No system extension required.
+
+### Android
+
+1. Download the `.apk` and open it.
+2. Allow installs from this source if prompted.
+3. Sign in with your email and connect.
+
+## FAQ
+
+**What are whitelists?**
+A mode where the mobile carrier only allows access to approved sites. Regular VPN protocols can't connect there. AntiWL is made for these networks.
+
+**Which AntiWL mode should I use?**
+`AUTO` fits almost always: if the regular connection works, it is used.
+
+**Where do I get a subscription?**
+At [imba.run](https://imba.run) or right in the app.
+
+## Links
+
+- Website: [imba.run](https://imba.run)
+- Dashboard: [imba.run/dashboard](https://imba.run/dashboard/vpn)
