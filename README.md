@@ -45,8 +45,10 @@
 | macOS, Apple Silicon (M1–M5) | [IMBA-macOS-AppleSilicon.dmg](https://github.com/sitesynth/imba-client/releases/latest/download/IMBA-macOS-AppleSilicon.dmg) |
 | macOS, Intel | [IMBA-macOS-Intel.dmg](https://github.com/sitesynth/imba-client/releases/latest/download/IMBA-macOS-Intel.dmg) |
 | Android | [IMBA-Android.apk](https://github.com/sitesynth/imba-client/releases/download/v4.0.0-android/IMBA-Android.apk) |
-| Windows 10/11 | [IMBA-Windows-x64.exe](https://github.com/sitesynth/imba-client/releases/download/v4.0.0-windows/IMBA-Windows-x64.exe) |
-| Windows на ARM | [IMBA-Windows-ARM64.exe](https://github.com/sitesynth/imba-client/releases/download/v4.0.0-windows/IMBA-Windows-ARM64.exe) |
+| Windows 10/11 — установщик | [IMBA-4.0.0-x64-installer.exe](https://github.com/sitesynth/imba-client/releases/download/v4.0.0-windows/IMBA-4.0.0-x64-installer.exe) |
+| Windows 10/11 — portable | [YPtun-4.0.0-x64-portable.exe](https://github.com/sitesynth/imba-client/releases/download/v4.0.0-windows/YPtun-4.0.0-x64-portable.exe) |
+| Windows на ARM — установщик | [IMBA-4.0.0-arm64-installer.exe](https://github.com/sitesynth/imba-client/releases/download/v4.0.0-windows/IMBA-4.0.0-arm64-installer.exe) |
+| Windows на ARM — portable | [YPtun-4.0.0-arm64-portable.exe](https://github.com/sitesynth/imba-client/releases/download/v4.0.0-windows/YPtun-4.0.0-arm64-portable.exe) |
 | iOS, Google Play | скоро |
 
 Все версии: [Releases](https://github.com/sitesynth/imba-client/releases).
@@ -69,7 +71,10 @@
 
 ### Windows
 
-1. Скачайте `.exe` и запустите, установка не нужна.
+**Portable** (`YPtun-*-portable.exe`) — запускается без установки.  
+**Установщик** (`IMBA-*-installer.exe`) — устанавливает приложение с ярлыком и автозапуском.
+
+1. Скачайте нужный `.exe` и запустите.
 2. Если Windows покажет предупреждение: «Подробнее» → «Выполнить в любом случае».
 3. Войдите по почте и подключитесь.
 
