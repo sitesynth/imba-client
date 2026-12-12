@@ -31,6 +31,7 @@
 - **System-wide VPN** — all device traffic is tunneled, not just the browser.
 - **Email code sign-in** — subscription and servers load automatically, no links or keys.
 - **Server selection** — locations with live ping.
+- **Automatic channel failover** — the connection has a spare entry point; if the main one is unreachable or blocked, the app switches to the reserve within seconds and goes back once the main one works again. Nothing to tap.
 - **Network handover** — the connection survives switching between Wi-Fi and mobile data.
 - **In-app account** — balance, plan, traffic usage, renewal date, top-up.
 - **Service notifications** — messages delivered inside the app.
